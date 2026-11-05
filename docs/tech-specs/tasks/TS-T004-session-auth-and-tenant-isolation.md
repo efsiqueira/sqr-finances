@@ -194,8 +194,8 @@ Em `spec/requests/authentication_spec.rb`, testar sem depender de `Transaction` 
 
 ## 5. Definition of Done (DoD)
 
-- [ ] Fluxos de cadastro, login dual (`email` ou `username`) e logout funcionais.
-- [ ] `Current.user` hidratado automaticamente em requisições autenticadas.
-- [ ] `ActiveRecord::RecordNotFound` tratado com `404 Not Found`.
-- [ ] `bundle exec rspec spec/requests/authentication_spec.rb` passa com 0 falhas.
-- [ ] Formalizar a `docs/adrs/ADR-008-logical-multi-tenancy-and-404-indistinguishability.md` a partir do rascunho em `potential-adrs/must-document/AUTH/`.
+- [x] Fluxos de cadastro, login dual (`email` ou `username`) e logout funcionais.
+- [x] `Current.user` hidratado automaticamente em requisições autenticadas.
+- [x] `ActiveRecord::RecordNotFound` tratado com `404 Not Found`.
+- [x] `bundle exec rspec spec/requests/authentication_spec.rb` passa com 0 falhas.
+- [x] Formalizar a `docs/adrs/ADR-008-logical-multi-tenancy-and-404-indistinguishability.md` a partir do rascunho em `potential-adrs/must-document/AUTH/`.

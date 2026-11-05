@@ -1,0 +1,183 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe "Authentication and Tenant Isolation", type: :request do
+  describe "POST /signup (RegistrationsController)" do
+    let(:valid_params) do
+      {
+        user: {
+          name: "Ada Lovelace",
+          username: "adalovelace",
+          email: "ada@example.com",
+          password: "SecurePassword123!",
+          password_confirmation: "SecurePassword123!"
+        }
+      }
+    end
+
+    let(:invalid_params) do
+      {
+        user: {
+          name: "",
+          username: "invalid user!",
+          email: "not-an-email",
+          password: "short",
+          password_confirmation: "mismatch"
+        }
+      }
+    end
+
+    it "creates a new user, initiates session, and redirects to root" do
+      expect {
+        post signup_path, params: valid_params
+      }.to change(User, :count).by(1)
+
+      created_user = User.find_by(email: "ada@example.com")
+      expect(response).to redirect_to(root_path)
+      follow_redirect!
+      expect(response.body).to include("Conta criada com sucesso.")
+      expect(session[:user_id]).to eq(created_user.id)
+    end
+
+    it "renders new with 422 Unprocessable Entity on validation failure" do
+      expect {
+        post signup_path, params: invalid_params
+      }.not_to change(User, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(session[:user_id]).to be_nil
+    end
+  end
+
+  describe "POST /login (SessionsController)" do
+    let!(:user) do
+      create(:user, username: "validuser", email: "user@example.com", password: "Password123!", password_confirmation: "Password123!")
+    end
+
+    it "authenticates successfully using email" do
+      post login_path, params: { login: "user@example.com", password: "Password123!" }
+
+      expect(response).to redirect_to(root_path)
+      follow_redirect!
+      expect(response.body).to include("Login realizado com sucesso.")
+      expect(session[:user_id]).to eq(user.id)
+    end
+
+    it "authenticates successfully using username (case-insensitive)" do
+      post login_path, params: { login: "ValidUser", password: "Password123!" }
+
+      expect(response).to redirect_to(root_path)
+      expect(session[:user_id]).to eq(user.id)
+    end
+
+    it "fails authentication with invalid password and returns 422 Unprocessable Entity" do
+      post login_path, params: { login: user.email, password: "WrongPassword" }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Credenciais inválidas.")
+      expect(session[:user_id]).to be_nil
+    end
+
+    it "fails authentication with non-existent login" do
+      post login_path, params: { login: "nonexistent@example.com", password: "Password123!" }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Credenciais inválidas.")
+      expect(session[:user_id]).to be_nil
+    end
+  end
+
+  describe "DELETE /logout (SessionsController)" do
+    let!(:user) { create(:user) }
+
+    before do
+      post login_path, params: { login: user.email, password: user.password }
+      expect(session[:user_id]).to eq(user.id)
+    end
+
+    it "clears the session and redirects to login" do
+      delete logout_path
+
+      expect(response).to redirect_to(login_path)
+      expect(session[:user_id]).to be_nil
+    end
+  end
+
+  describe "Tenant Isolation and Current.user scoping (RF-002)" do
+    before(:all) do
+      class TestProtectedController < ApplicationController
+        def show
+          render json: { current_user_id: Current.user&.id }
+        end
+
+        def scoped_resource
+          target_user_id = params[:id].to_i
+          # Simulate scoped lookup: User.where(id: Current.user.id).find(params[:id])
+          raise ActiveRecord::RecordNotFound, "Record not found in tenant scope" unless Current.user.id == target_user_id
+
+          head :ok
+        end
+      end
+    end
+
+    before do
+      Rails.application.routes.draw do
+        get    "login",  to: "sessions#new",     as: :login
+        post   "login",  to: "sessions#create"
+        delete "logout", to: "sessions#destroy", as: :logout
+        get    "signup", to: "registrations#new",    as: :signup
+        post   "signup", to: "registrations#create"
+        get    "up",     to: "rails/health#show", as: :rails_health_check
+        root   "sessions#new"
+
+        get "test_protected", to: "test_protected#show"
+        get "test_scoped_resource/:id", to: "test_protected#scoped_resource"
+      end
+    end
+
+    after do
+      Rails.application.reload_routes!
+    end
+
+    let!(:user_a) { create(:user) }
+    let!(:user_b) { create(:user) }
+
+    context "when unauthenticated" do
+      it "redirects to login path" do
+        get "/test_protected"
+
+        expect(response).to redirect_to(login_path)
+        follow_redirect!
+        expect(response.body).to include("Faça login para continuar.")
+      end
+    end
+
+    context "when authenticated" do
+      before do
+        post login_path, params: { login: user_a.email, password: user_a.password }
+        expect(session[:user_id]).to eq(user_a.id)
+      end
+
+      it "hydrates Current.user with the authenticated user" do
+        get "/test_protected"
+
+        expect(response).to have_http_status(:ok)
+        json = JSON.parse(response.body)
+        expect(json["current_user_id"]).to eq(user_a.id)
+      end
+
+      it "allows access to own scoped resource" do
+        get "/test_scoped_resource/#{user_a.id}"
+
+        expect(response).to have_http_status(:ok)
+      end
+
+      it "returns HTTP 404 Not Found when attempting to access another tenant's resource (RF-002)" do
+        get "/test_scoped_resource/#{user_b.id}"
+
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+  end
+end

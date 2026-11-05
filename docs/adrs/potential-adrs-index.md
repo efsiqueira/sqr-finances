@@ -25,7 +25,7 @@
 ### Module: AUTH
 | Title | Category | Score | File | Status |
 |-------|----------|-------|------|--------|
-| Logical Multi-Tenancy via Current.user Association Scoping and HTTP 404 Indistinguishability | Security | 145 | [Link](./potential-adrs/must-document/AUTH/logical-multi-tenancy-with-current-user-scoping-and-404-indistinguishability.md) | Pending |
+| Logical Multi-Tenancy via Current.user Association Scoping and HTTP 404 Indistinguishability | Security | 145 | [Formal ADR](../adrs/ADR-008-logical-multi-tenancy-and-404-indistinguishability.md) | Formalized (ADR-008) |
 | Stateful Session-Based Authentication with Rails has_secure_password (bcrypt) and Dual-Identifier Credentials | Security | 120 | [Formal ADR](../adrs/ADR-007-stateful-session-authentication-with-bcrypt.md) | Formalized (ADR-007) |
 
 ### Module: TXN
