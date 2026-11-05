@@ -29,9 +29,9 @@
 | Stateful Session-Based Authentication with Rails has_secure_password (bcrypt) and Dual-Identifier Credentials | Security | 120 | [Formal ADR](../adrs/ADR-007-stateful-session-authentication-with-bcrypt.md) | Formalized (ADR-007) |
 
 ### Module: TXN
-| Title | Category | Score | File |
-|-------|----------|-------|------|
-| Decoupled Materialized Financial Transaction Facts | Architecture | 135 | [Link](./potential-adrs/must-document/TXN/decoupled-materialized-transaction-facts.md) |
+| Title | Category | Score | File | Status |
+|-------|----------|-------|------|--------|
+| Decoupled Materialized Financial Transaction Facts | Architecture | 135 | [Formal ADR](../adrs/ADR-009-materialized-transaction-facts-and-unsigned-monetary-model.md) | Formalized (ADR-009) |
 
 ### Module: AGG
 | Title | Category | Score | File |
@@ -64,9 +64,9 @@
 | Thin Controllers with Stateless Domain Service Objects | Architecture | 75 | [Link](./potential-adrs/consider/WEB/thin-controllers-with-stateless-domain-service-objects.md) |
 
 ### Module: TXN
-| Title | Category | Score | File |
-|-------|----------|-------|------|
-| Unsigned Fixed-Point Monetary Model with Dual-Layer Invariant Enforcement | Architecture | 95 | [Link](./potential-adrs/consider/TXN/unsigned-monetary-model-with-dual-layer-invariants.md) |
+| Title | Category | Score | File | Status |
+|-------|----------|-------|------|--------|
+| Unsigned Fixed-Point Monetary Model with Dual-Layer Invariant Enforcement | Architecture | 95 | [Formal ADR](../adrs/ADR-009-materialized-transaction-facts-and-unsigned-monetary-model.md) | Formalized (ADR-009) |
 
 ### Module: AGG
 | Title | Category | Score | File |
