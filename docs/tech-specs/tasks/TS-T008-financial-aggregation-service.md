@@ -103,7 +103,7 @@ Em `spec/services/financial_aggregation_service_spec.rb`, validar:
 
 ## 5. Definition of Done (DoD)
 
-- [ ] `app/services/financial_aggregation_service.rb` implementado.
-- [ ] `bundle exec rspec spec/services/financial_aggregation_service_spec.rb` passa com 100% dos cenários.
-- [ ] `bundle exec rubocop` sem ofensas.
-- [ ] Formalizar a `docs/adrs/ADR-001-dynamic-balance-derivation-and-sql-pushdown.md` consolidando os rascunhos de `AGG`.
+- [x] `app/services/financial_aggregation_service.rb` implementado.
+- [x] `bundle exec rspec spec/services/financial_aggregation_service_spec.rb` passa com 100% dos cenários.
+- [x] `bundle exec rubocop` sem ofensas.
+- [x] Formalizar a `docs/adrs/ADR-001-dynamic-balance-derivation-and-sql-pushdown.md` consolidando os rascunhos de `AGG`.
