@@ -39,10 +39,10 @@
 | Dynamic Balance Derivation Without Static Balance State | Architecture | 135 | [Link](./potential-adrs/must-document/AGG/dynamic-balance-derivation-without-static-balance-state.md) |
 
 ### Module: REC
-| Title | Category | Score | File |
-|-------|----------|-------|------|
-| Decoupling Generated Transactions from Recurrence Rules | Architecture | 125 | [Link](./potential-adrs/must-document/REC/decoupled-generated-transactions-from-recurrence-rules.md) |
-| Database-Enforced Idempotency via RecurrenceExecution Audit Table | Architecture | 125 | [Link](./potential-adrs/must-document/REC/database-enforced-idempotency-via-recurrence-execution.md) |
+| Title | Category | Score | File | Status |
+|-------|----------|-------|------|--------|
+| Decoupling Generated Transactions from Recurrence Rules | Architecture | 125 | [Formal ADR](../adrs/ADR-002-decoupled-generated-transactions-and-history-preservation.md) | Formalized (ADR-002) |
+| Database-Enforced Idempotency via RecurrenceExecution Audit Table | Architecture | 125 | [Link](./potential-adrs/must-document/REC/database-enforced-idempotency-via-recurrence-execution.md) | |
 
 ### Module: ASYNC
 | Title | Category | Score | File | Status |

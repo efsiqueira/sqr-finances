@@ -10,9 +10,31 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_05_212500) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_05_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "recurrences", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "title", limit: 120, null: false
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.string "transaction_type", limit: 10, null: false
+    t.string "payment_method", limit: 20
+    t.string "frequency", limit: 15, null: false
+    t.date "start_date", null: false
+    t.date "end_date"
+    t.boolean "active", default: true, null: false
+    t.datetime "deleted_at"
+    t.datetime "created_at", default: -> { "now()" }, null: false
+    t.datetime "updated_at", default: -> { "now()" }, null: false
+    t.index ["user_id", "active"], name: "idx_recurrences_user_active", where: "(deleted_at IS NULL)"
+    t.index ["user_id"], name: "index_recurrences_on_user_id"
+    t.check_constraint "amount > 0::numeric", name: "chk_rec_amount"
+    t.check_constraint "end_date IS NULL OR end_date >= start_date", name: "chk_rec_dates"
+    t.check_constraint "frequency::text = ANY (ARRAY['weekly'::character varying, 'monthly'::character varying, 'yearly'::character varying]::text[])", name: "chk_rec_frequency"
+    t.check_constraint "transaction_type::text = 'income'::text AND payment_method IS NULL OR transaction_type::text = 'expense'::text AND payment_method IS NOT NULL AND (payment_method::text = ANY (ARRAY['pix'::character varying, 'debit'::character varying, 'boleto'::character varying, 'cash'::character varying]::text[]))", name: "chk_rec_payment_method"
+    t.check_constraint "transaction_type::text = ANY (ARRAY['income'::character varying, 'expense'::character varying]::text[])", name: "chk_rec_transaction_type"
+  end
 
   create_table "transactions", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -41,5 +63,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_05_212500) do
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 
+  add_foreign_key "recurrences", "users", on_delete: :cascade
   add_foreign_key "transactions", "users", on_delete: :cascade
 end

@@ -165,7 +165,7 @@ Em `spec/models/recurrence_spec.rb`, validar:
 
 ## 5. Definition of Done (DoD)
 
-- [ ] Migration de `recurrences` executada com `deleted_at`, índice parcial e 5 constraints `CHECK`.
-- [ ] `bundle exec rspec spec/models/recurrence_spec.rb` passa com 0 falhas.
-- [ ] `bundle exec rubocop` sem ofensas.
-- [ ] Formalizar a `docs/adrs/ADR-002-decoupled-generated-transactions-and-history-preservation.md` a partir do rascunho em `potential-adrs/must-document/REC/`.
+- [x] Migration de `recurrences` executada com `deleted_at`, índice parcial e 5 constraints `CHECK`.
+- [x] `bundle exec rspec spec/models/recurrence_spec.rb` passa com 0 falhas.
+- [x] `bundle exec rubocop` sem ofensas.
+- [x] Formalizar a `docs/adrs/ADR-002-decoupled-generated-transactions-and-history-preservation.md` a partir do rascunho em `potential-adrs/must-document/REC/`.
