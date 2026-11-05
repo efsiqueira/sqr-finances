@@ -146,7 +146,7 @@ Em `spec/models/transaction_spec.rb`, validar:
 
 ## 5. Definition of Done (DoD)
 
-- [ ] Migration de `transactions` executada com índice composto e 3 `CHECK` constraints.
-- [ ] `bundle exec rspec spec/models/transaction_spec.rb` passa integralmente.
-- [ ] `bundle exec rubocop` sem ofensas.
-- [ ] Formalizar a `docs/adrs/ADR-009-materialized-transaction-facts-and-unsigned-monetary-model.md` consolidando os rascunhos de `TXN`.
+- [x] Migration de `transactions` executada com índice composto e 3 `CHECK` constraints.
+- [x] `bundle exec rspec spec/models/transaction_spec.rb` passa integralmente.
+- [x] `bundle exec rubocop` sem ofensas.
+- [x] Formalizar a `docs/adrs/ADR-009-materialized-transaction-facts-and-unsigned-monetary-model.md` consolidando os rascunhos de `TXN`.
