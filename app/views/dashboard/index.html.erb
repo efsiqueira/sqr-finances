@@ -44,20 +44,20 @@
   <!-- Top Filter Bar & Period Navigator (Simétrico no Mobile e Fluido no Desktop) -->
   <section class="bg-white dark:bg-slate-900 p-3 sm:px-4 sm:py-2.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-      <!-- Quick Period Selectors (Segmented Control Simétrico 4 colunas no mobile) -->
+      <!-- Quick Period Selectors (Segmented Control Proporcional no Mobile e Fluido no Desktop) -->
       <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto">
-        <div class="grid grid-cols-4 gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl w-full sm:w-auto text-center">
+        <div class="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl w-full sm:w-auto text-center">
           <%= link_to "Dia", dashboard_path(period: "day"),
-                      class: "py-1.5 px-2.5 text-xs font-semibold rounded-lg transition-all text-center flex items-center justify-center cursor-pointer #{ @period == 'day' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200' }",
+                      class: "flex-1 sm:flex-initial py-1.5 px-2 sm:px-3 text-[11px] sm:text-xs font-semibold rounded-lg transition-all text-center flex items-center justify-center cursor-pointer whitespace-nowrap #{ @period == 'day' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200' }",
                       data: { turbo_action: "advance" } %>
           <%= link_to "Mês", dashboard_path(period: "month"),
-                      class: "py-1.5 px-2.5 text-xs font-semibold rounded-lg transition-all text-center flex items-center justify-center cursor-pointer #{ @period == 'month' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200' }",
+                      class: "flex-1 sm:flex-initial py-1.5 px-2 sm:px-3 text-[11px] sm:text-xs font-semibold rounded-lg transition-all text-center flex items-center justify-center cursor-pointer whitespace-nowrap #{ @period == 'month' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200' }",
                       data: { turbo_action: "advance" } %>
           <%= link_to "Ano", dashboard_path(period: "year"),
-                      class: "py-1.5 px-2.5 text-xs font-semibold rounded-lg transition-all text-center flex items-center justify-center cursor-pointer #{ @period == 'year' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200' }",
+                      class: "flex-1 sm:flex-initial py-1.5 px-2 sm:px-3 text-[11px] sm:text-xs font-semibold rounded-lg transition-all text-center flex items-center justify-center cursor-pointer whitespace-nowrap #{ @period == 'year' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200' }",
                       data: { turbo_action: "advance" } %>
           <%= link_to "Personalizado", dashboard_path(period: "custom"),
-                      class: "py-1.5 px-2 text-xs font-semibold rounded-lg transition-all text-center flex items-center justify-center cursor-pointer #{ @period == 'custom' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200' }",
+                      class: "flex-[1.5] sm:flex-initial py-1.5 px-2.5 sm:px-3 text-[11px] sm:text-xs font-semibold rounded-lg transition-all text-center flex items-center justify-center cursor-pointer whitespace-nowrap #{ @period == 'custom' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200' }",
                       data: { turbo_action: "advance" } %>
         </div>
 
