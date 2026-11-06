@@ -33,24 +33,10 @@
   <!-- Split Recurrences Grid (Full Width) -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
     <!-- Coluna Esquerda: Formulário Compacto (3 colunas em widescreen) -->
-    <div class="lg:col-span-4 xl:col-span-3 space-y-4 lg:sticky lg:top-20">
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-4 sm:p-5">
-        <div class="flex items-center gap-2.5 pb-3 mb-3.5 border-b border-slate-100">
-          <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-            </svg>
-          </div>
-          <div>
-            <h2 class="text-sm font-bold text-slate-900 leading-tight">Nova Regra de Recorrência</h2>
-            <p class="text-xs text-slate-400">Agendamento periódico automático</p>
-          </div>
-        </div>
-
-        <%= turbo_frame_tag "new_recurrence_form" do %>
-          <%= render "form", recurrence: @recurrence %>
-        <% end %>
-      </div>
+    <div class="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-20">
+      <%= turbo_frame_tag "recurrence_form_container" do %>
+        <%= render "form", recurrence: @recurrence %>
+      <% end %>
     </div>
 
     <!-- Coluna Direita: Lista de Recorrências (9 colunas em widescreen) -->

@@ -1,1 +1,6 @@
 <%= turbo_stream.replace dom_id(@recurrence), partial: "recurrences/recurrence", locals: { recurrence: @recurrence } %>
+<%= turbo_stream.replace "recurrence_form_container" do %>
+  <%= turbo_frame_tag "recurrence_form_container" do %>
+    <%= render "recurrences/form", recurrence: Current.user.recurrences.new(start_date: Date.current, transaction_type: "expense", frequency: "monthly") %>
+  <% end %>
+<% end %>

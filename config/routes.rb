@@ -8,7 +8,7 @@ Rails.application.routes.draw do
   get  "signup", to: "registrations#new",    as: :signup
   post "signup", to: "registrations#create"
 
-  resources :recurrences, only: %i[index create edit update destroy] do
+  resources :recurrences, only: %i[index new create edit update destroy] do
     patch :toggle_active, on: :member
   end
 

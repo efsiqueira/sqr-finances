@@ -14,6 +14,14 @@ class RecurrencesController < ApplicationController
     )
   end
 
+  def new
+    @recurrence = Current.user.recurrences.new(
+      start_date: Date.current,
+      transaction_type: "expense",
+      frequency: "monthly"
+    )
+  end
+
   def create
     @recurrence = Current.user.recurrences.new(recurrence_params)
 
