@@ -1,1 +1,2 @@
 <%= turbo_stream.remove dom_id(@recurrence) %>
+<%= turbo_stream.update "recurrences_count", "#{@recurrences_count || Current.user.recurrences.not_deleted.count} regras" %>

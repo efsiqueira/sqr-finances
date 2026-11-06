@@ -38,6 +38,7 @@ RSpec.describe "DashboardController", type: :request do
       expect(response.body).to include('<turbo-frame id="transaction_form_container">')
       expect(response.body).to include('<turbo-frame id="transactions_list">')
       expect(response.body).to include('id="transactions_table_body"')
+      expect(response.body).to include('id="transactions_count"')
       expect(response.body).to include("Personalizado")
       expect(response.body).not_to include(">Custom<")
     end

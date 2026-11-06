@@ -5,3 +5,4 @@
   <% end %>
 <% end %>
 <%= turbo_stream.remove "empty_state" %>
+<%= turbo_stream.update "recurrences_count", "#{@recurrences_count || Current.user.recurrences.not_deleted.count} regras" %>

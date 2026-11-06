@@ -130,6 +130,7 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           expect(response.body).to include('<turbo-stream action="replace" target="dashboard_metrics">')
           expect(response.body).to include('<turbo-frame id="dashboard_metrics">')
           expect(response.body).to include('<turbo-stream action="update" target="transaction_form_container">')
+          expect(response.body).to include('<turbo-stream action="update" target="transactions_count">')
 
           # Form reset in transaction_form_container
           expect(response.body).to include("Adicionar Movimentação")
@@ -358,6 +359,7 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           expect(response.body).to include("<turbo-stream action=\"remove\" target=\"transaction_#{transaction.id}\">")
           expect(response.body).to include('<turbo-stream action="replace" target="dashboard_metrics">')
           expect(response.body).to include('<turbo-frame id="dashboard_metrics">')
+          expect(response.body).to include('<turbo-stream action="update" target="transactions_count">')
         end
       end
     end

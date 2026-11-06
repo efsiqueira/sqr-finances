@@ -140,6 +140,7 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
           expect(response.media_type).to eq("text/vnd.turbo-stream.html")
           expect(response.body).to include('turbo-stream action="prepend" target="recurrences_list"')
           expect(response.body).to include('turbo-stream action="replace" target="recurrence_form_container"')
+          expect(response.body).to include('turbo-stream action="update" target="recurrences_count"')
           expect(response.body).to include("Condomínio")
         end
 
@@ -377,6 +378,15 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
         expect(user.transactions.pluck(:id)).to match_array(initial_transaction_ids)
         expect(Transaction.find(past_transaction_1.id).amount).to eq(past_transaction_1.amount)
         expect(Transaction.find(past_transaction_2.id).amount).to eq(past_transaction_2.amount)
+      end
+
+      it "removes the recurrence and updates recurrences_count via Turbo Stream" do
+        delete recurrence_path(recurrence), as: :turbo_stream
+
+        expect(response).to have_http_status(:ok)
+        expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+        expect(response.body).to include(%(turbo-stream action="remove" target="recurrence_#{recurrence.id}"))
+        expect(response.body).to include('turbo-stream action="update" target="recurrences_count"')
       end
 
       it "responds with Turbo Stream removing the recurrence row" do

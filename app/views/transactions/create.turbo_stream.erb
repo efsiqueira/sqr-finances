@@ -2,3 +2,4 @@
 <%= turbo_stream.prepend "transactions_table_body", partial: "transactions/row", locals: { transaction: @transaction } %>
 <%= turbo_stream.replace "dashboard_metrics", partial: "dashboard/metrics", locals: { metrics: @metrics } %>
 <%= turbo_stream.update "transaction_form_container", partial: "transactions/form", locals: { transaction: Current.user.transactions.new(occurred_at: Time.current, transaction_type: "expense") } %>
+<%= turbo_stream.update "transactions_count", "#{(@pagination&.total_count || @metrics.transactions.count)} registros" %>

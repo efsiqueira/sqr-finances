@@ -26,6 +26,7 @@ class RecurrencesController < ApplicationController
     @recurrence = Current.user.recurrences.new(recurrence_params)
 
     if @recurrence.save
+      @recurrences_count = Current.user.recurrences.not_deleted.count
       respond_to do |format|
         format.turbo_stream
         format.html { redirect_to recurrences_path, notice: "Regra de recorrência criada." }
@@ -71,6 +72,7 @@ class RecurrencesController < ApplicationController
 
   def destroy
     @recurrence.soft_delete!
+    @recurrences_count = Current.user.recurrences.not_deleted.count
 
     respond_to do |format|
       format.turbo_stream
