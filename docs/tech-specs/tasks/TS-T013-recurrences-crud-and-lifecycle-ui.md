@@ -137,7 +137,7 @@ Em `spec/requests/recurrences_spec.rb`, validar:
 
 ## 5. Definition of Done (DoD)
 
-- [ ] `RecurrencesController`, rotas e views Hotwire implementados.
-- [ ] `bundle exec rspec spec/requests/recurrences_spec.rb` passa com 0 falhas.
-- [ ] `bundle exec rubocop` sem ofensas.
-- [ ] Formalizar a `docs/adrs/ADR-011-thin-controllers-with-stateless-domain-service-objects.md` a partir do rascunho em `potential-adrs/consider/WEB/`.
+- [x] `RecurrencesController`, rotas e views Hotwire implementados.
+- [x] `bundle exec rspec spec/requests/recurrences_spec.rb` passa com 0 falhas.
+- [x] `bundle exec rubocop` sem ofensas.
+- [x] Formalizar a `docs/adrs/ADR-011-thin-controllers-with-stateless-domain-service-objects.md` a partir do rascunho em `potential-adrs/consider/WEB/`.

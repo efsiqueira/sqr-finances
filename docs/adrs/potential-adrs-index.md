@@ -59,9 +59,9 @@
 ## Medium Priority ADRs (`consider/`)
 
 ### Module: WEB
-| Title | Category | Score | File |
-|-------|----------|-------|------|
-| Thin Controllers with Stateless Domain Service Objects | Architecture | 75 | [Link](./potential-adrs/consider/WEB/thin-controllers-with-stateless-domain-service-objects.md) |
+| Title | Category | Score | File | Status |
+|-------|----------|-------|------|--------|
+| Thin Controllers with Stateless Domain Service Objects | Architecture | 75 | [Formal ADR](../adrs/ADR-011-thin-controllers-with-stateless-domain-service-objects.md) | Formalized (ADR-011) |
 
 ### Module: TXN
 | Title | Category | Score | File | Status |

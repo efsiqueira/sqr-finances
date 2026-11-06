@@ -1,0 +1,11 @@
+<div class="w-full max-w-2xl mx-auto py-6">
+  <div class="mb-4">
+    <h1 class="text-xl font-bold text-gray-900">Editar Regra de Recorrência</h1>
+  </div>
+
+  <%= turbo_frame_tag dom_id(@recurrence) do %>
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+      <%= render "form", recurrence: @recurrence %>
+    </div>
+  <% end %>
+</div>

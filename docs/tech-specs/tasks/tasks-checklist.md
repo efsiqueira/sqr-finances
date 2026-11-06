@@ -34,7 +34,7 @@ Este documento consolida o acompanhamento operacional e o status de implementaç
 | `T-010` | 🔴 Bloqueada | [TS-T010](./TS-T010-recurrence-processor-and-workers.md) | RecurrenceProcessorService & Workers Sidekiq | `feat/T-010-recurrence-processor-and-workers` | `T-002, T-009` | `ADR-010` |
 | `T-011` | 🔴 Bloqueada | [TS-T011](./TS-T011-dashboard-temporal-filters-hotwire.md) | Dashboard & Filtros com Turbo Frames (RF-007, RF-008) | `feat/T-011-dashboard-temporal-filters-hotwire` | `T-004, T-008` | `ADR-003` |
 | `T-012` | 🔴 Bloqueada | [TS-T012](./TS-T012-reactive-transactions-crud-hotwire.md) | CRUD Reativo de Transações Hotwire (RF-002, RF-003) | `feat/T-012-reactive-transactions-crud-hotwire` | `T-011` | `ADR-003` |
-| `T-013` | 🔴 Bloqueada | [TS-T013](./TS-T013-recurrences-crud-and-lifecycle-ui.md) | CRUD Reativo & Gestão de Recorrências (RF-004, RF-006) | `feat/T-013-recurrences-crud-and-lifecycle-ui` | `T-004, T-006` | `ADR-011` |
+| `T-013` | 🟢 Concluída | [TS-T013](./TS-T013-recurrences-crud-and-lifecycle-ui.md) | CRUD Reativo & Gestão de Recorrências (RF-004, RF-006) | `feat/T-013-recurrences-crud-and-lifecycle-ui` | `T-004, T-006` | `ADR-011` |
 
 ---
 
@@ -224,18 +224,18 @@ flowchart TD
   - [ ] `bundle exec rubocop` sem ofensas.
   - [ ] Formalizar a `ADR-001` em `docs/adrs/`.
 
-#### [ ] `T-013`: CRUD Reativo e Gestão de Ciclo de Vida de Recorrências (RF-004, RF-006)
-- **Status:** 🔴 **Bloqueada**
+#### [x] `T-013`: CRUD Reativo e Gestão de Ciclo de Vida de Recorrências (RF-004, RF-006)
+- **Status:** 🟢 **Concluída**
 - **Tech Spec:** [TS-T013-recurrences-crud-and-lifecycle-ui.md](./TS-T013-recurrences-crud-and-lifecycle-ui.md)
 - **Branch:** `feat/T-013-recurrences-crud-and-lifecycle-ui`
 - **Dependência:** `T-004, T-006`
 - **ADR a Formalizar:** `docs/adrs/ADR-011-thin-controllers-with-stateless-domain-service-objects.md`
 - **Definition of Done (DoD):**
-  - [ ] `RecurrencesController`, rotas e views Hotwire implementadas sobre `Current.user.recurrences.not_deleted`.
-  - [ ] Pausa/reativação e soft delete preservando histórico sem afetar transações passadas.
-  - [ ] `bundle exec rspec spec/requests/recurrences_spec.rb` passa com 0 falhas (incluindo isolamento 404).
-  - [ ] `bundle exec rubocop` sem ofensas.
-  - [ ] Formalizar a `ADR-011` em `docs/adrs/`.
+  - [x] `RecurrencesController`, rotas e views Hotwire implementadas sobre `Current.user.recurrences.not_deleted`.
+  - [x] Pausa/reativação e soft delete preservando histórico sem afetar transações passadas.
+  - [x] `bundle exec rspec spec/requests/recurrences_spec.rb` passa com 0 falhas (incluindo isolamento 404).
+  - [x] `bundle exec rubocop` sem ofensas.
+  - [x] Formalizar a `ADR-011` em `docs/adrs/`.
 
 ---
 
