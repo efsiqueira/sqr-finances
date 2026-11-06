@@ -78,7 +78,8 @@
       <% end %>
 
       <%= link_to edit_recurrence_path(recurrence),
-                  class: "w-full sm:w-auto inline-flex items-center justify-center text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 bg-white hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition shadow-2xs cursor-pointer text-center" do %>
+                  class: "w-full sm:w-auto inline-flex items-center justify-center text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 bg-white hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition shadow-2xs cursor-pointer text-center",
+                  data: { turbo_frame: "recurrence_form_container" } do %>
         Editar
       <% end %>
 

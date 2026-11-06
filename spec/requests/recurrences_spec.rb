@@ -139,7 +139,7 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
           expect(response).to have_http_status(:ok)
           expect(response.media_type).to eq("text/vnd.turbo-stream.html")
           expect(response.body).to include('turbo-stream action="prepend" target="recurrences_list"')
-          expect(response.body).to include('turbo-stream action="replace" target="new_recurrence_form"')
+          expect(response.body).to include('turbo-stream action="replace" target="recurrence_form_container"')
           expect(response.body).to include("Condomínio")
         end
 

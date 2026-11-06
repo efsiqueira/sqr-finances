@@ -1,17 +1,3 @@
-<div class="w-full max-w-xl mx-auto py-6 space-y-6">
-  <div class="flex items-center justify-between">
-    <div>
-      <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Editar Regra de Recorrência</h1>
-      <p class="text-xs text-slate-500 mt-0.5">Atualize a frequência, valores ou prazos</p>
-    </div>
-    <%= link_to recurrences_path, class: "inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-900 hover:underline" do %>
-      <span>&larr; Voltar para Recorrências</span>
-    <% end %>
-  </div>
-
-  <%= turbo_frame_tag dom_id(@recurrence) do %>
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-5">
-      <%= render "form", recurrence: @recurrence %>
-    </div>
-  <% end %>
-</div>
+<%= turbo_frame_tag "recurrence_form_container" do %>
+  <%= render "form", recurrence: @recurrence %>
+<% end %>
