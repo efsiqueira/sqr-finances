@@ -44,13 +44,13 @@
           </span>
         <% end %>
 
-        <span class="inline-flex items-center gap-1 font-mono">
+        <span class="inline-flex items-center gap-1 tabular-nums">
           <strong class="font-semibold text-slate-700">Início:</strong>
           <%= recurrence.start_date.strftime("%d/%m/%Y") %>
         </span>
 
         <% if recurrence.end_date.present? %>
-          <span class="inline-flex items-center gap-1 font-mono">
+          <span class="inline-flex items-center gap-1 tabular-nums">
             <strong class="font-semibold text-slate-700">Término:</strong>
             <%= recurrence.end_date.strftime("%d/%m/%Y") %>
           </span>
@@ -61,7 +61,7 @@
     <!-- Valor e Ações -->
     <div class="flex items-center justify-between md:justify-end gap-3.5 border-t md:border-t-0 pt-3 md:pt-0">
       <div class="text-right">
-        <span class="text-base font-extrabold font-mono tabular-nums <%= recurrence.income? ? 'text-emerald-600' : 'text-slate-900' %>">
+        <span class="text-base font-extrabold tabular-nums <%= recurrence.income? ? 'text-emerald-600' : 'text-slate-900' %>">
           <%= number_to_currency(recurrence.amount, unit: "R$ ", separator: ",", delimiter: ".") %>
         </span>
       </div>

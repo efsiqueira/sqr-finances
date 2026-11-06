@@ -1,6 +1,6 @@
 <% metrics = local_assigns[:metrics] || @metrics %>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 sm:mb-8">
   <!-- Card 1: Saldo Acumulado Histórico -->
   <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-700/60 relative overflow-hidden flex flex-col justify-between" data-testid="card-accumulated-balance">
     <div class="flex items-center justify-between">
@@ -12,7 +12,7 @@
       </div>
     </div>
     <div class="mt-3">
-      <div class="text-2xl font-extrabold tracking-tight font-mono tabular-nums <%= metrics.accumulated_balance >= 0 ? 'text-white' : 'text-rose-400' %>">
+      <div class="text-2xl font-extrabold tracking-tight tabular-nums <%= metrics.accumulated_balance >= 0 ? 'text-white' : 'text-rose-400' %>">
         <%= format_currency(metrics.accumulated_balance) %>
       </div>
       <p class="text-xs text-slate-400 mt-1">Posição histórica até o fim do período</p>
@@ -30,7 +30,7 @@
       </div>
     </div>
     <div class="mt-3">
-      <div class="text-2xl font-bold tracking-tight text-emerald-600 font-mono tabular-nums">
+      <div class="text-2xl font-bold tracking-tight text-emerald-600 tabular-nums">
         <%= format_currency(metrics.total_income) %>
       </div>
       <p class="text-xs text-slate-400 mt-1">Receitas no período selecionado</p>
@@ -48,7 +48,7 @@
       </div>
     </div>
     <div class="mt-3">
-      <div class="text-2xl font-bold tracking-tight text-rose-600 font-mono tabular-nums">
+      <div class="text-2xl font-bold tracking-tight text-rose-600 tabular-nums">
         <%= format_currency(metrics.total_expense) %>
       </div>
       <p class="text-xs text-slate-400 mt-1">Despesas e pagamentos efetuados</p>
@@ -66,7 +66,7 @@
       </div>
     </div>
     <div class="mt-3">
-      <div class="text-2xl font-bold tracking-tight font-mono tabular-nums <%= metrics.period_result >= 0 ? 'text-emerald-700' : 'text-rose-600' %>">
+      <div class="text-2xl font-bold tracking-tight tabular-nums <%= metrics.period_result >= 0 ? 'text-emerald-700' : 'text-rose-600' %>">
         <%= format_currency(metrics.period_result) %>
       </div>
       <p class="text-xs text-slate-400 mt-1">Receitas menos despesas no intervalo</p>

@@ -1,16 +1,16 @@
 <tr id="<%= dom_id(transaction) %>" class="hover:bg-slate-50/70 transition-colors group">
-  <!-- Data -->
-  <td class="px-4 py-3 whitespace-nowrap text-sm font-semibold text-slate-500 font-mono">
+  <!-- Data (Fonte Inter) -->
+  <td class="px-4 py-3.5 whitespace-nowrap text-sm font-medium text-slate-600 tabular-nums">
     <%= transaction.occurred_at.strftime("%d/%m/%Y") %>
   </td>
 
   <!-- Título -->
-  <td class="px-4 py-3 whitespace-nowrap">
+  <td class="px-4 py-3.5 whitespace-nowrap">
     <div class="text-sm font-semibold text-slate-900"><%= transaction.title %></div>
   </td>
 
   <!-- Tipo (Badge) -->
-  <td class="px-4 py-3 whitespace-nowrap">
+  <td class="px-4 py-3.5 whitespace-nowrap">
     <% if transaction.income? %>
       <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -25,7 +25,7 @@
   </td>
 
   <!-- Pagamento (Badge) -->
-  <td class="px-4 py-3 whitespace-nowrap text-sm">
+  <td class="px-4 py-3.5 whitespace-nowrap text-sm">
     <% if transaction.payment_method.present? %>
       <% method_styles = {
         "pix" => "bg-teal-50 text-teal-700 border-teal-200/60",
@@ -37,17 +37,17 @@
         <%= transaction.payment_method.upcase %>
       </span>
     <% else %>
-      <span class="text-slate-400 font-mono text-sm">-</span>
+      <span class="text-slate-400 text-sm">-</span>
     <% end %>
   </td>
 
-  <!-- Valor -->
-  <td class="px-4 py-3 whitespace-nowrap text-sm font-bold text-right font-mono tabular-nums <%= transaction.income? ? 'text-emerald-600' : 'text-slate-900' %>">
+  <!-- Valor (Fonte Inter com números tabulares) -->
+  <td class="px-4 py-3.5 whitespace-nowrap text-sm font-bold text-right tabular-nums <%= transaction.income? ? 'text-emerald-600' : 'text-slate-900' %>">
     <%= transaction.income? ? "+" : "-" %> <%= format_currency(transaction.amount) %>
   </td>
 
   <!-- Ações -->
-  <td class="px-4 py-3 whitespace-nowrap text-right text-sm font-semibold space-x-1">
+  <td class="px-4 py-3.5 whitespace-nowrap text-right text-sm font-semibold space-x-1">
     <%= link_to edit_transaction_path(transaction), class: "inline-flex items-center gap-1 px-2.5 py-1 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer", data: { turbo_frame: "transaction_form_container" } do %>
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" />
