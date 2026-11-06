@@ -108,9 +108,7 @@
     <!-- Coluna Direita: Métricas e Extrato -->
     <div class="lg:col-span-8 xl:col-span-9 min-w-0">
       <!-- Turbo Frame 1: dashboard_metrics -->
-      <%= turbo_frame_tag "dashboard_metrics" do %>
-        <%= render "dashboard/metrics", metrics: @metrics %>
-      <% end %>
+      <%= render "dashboard/metrics", metrics: @metrics %>
 
       <!-- Turbo Frame 3: transactions_list -->
       <%= turbo_frame_tag "transactions_list" do %>

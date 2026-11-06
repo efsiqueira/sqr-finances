@@ -9,7 +9,7 @@ module PeriodFilterable
 
   def resolve_period_range
     period = params[:period].presence || session[:dashboard_period] || "month"
-    ref_date = parse_date(params[:date]) || Date.current
+    ref_date = parse_date(params[:date]) || parse_date(session[:dashboard_ref_date]) || Date.current
 
     start_date, end_date = case period
     when "day"
@@ -24,6 +24,7 @@ module PeriodFilterable
     end
 
     session[:dashboard_period] = period
+    session[:dashboard_ref_date] = ref_date.iso8601
     session[:dashboard_start_date] = start_date.iso8601
     session[:dashboard_end_date] = end_date.iso8601
 
