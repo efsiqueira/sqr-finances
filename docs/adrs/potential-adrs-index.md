@@ -34,9 +34,9 @@
 | Decoupled Materialized Financial Transaction Facts | Architecture | 135 | [Formal ADR](../adrs/ADR-009-materialized-transaction-facts-and-unsigned-monetary-model.md) | Formalized (ADR-009) |
 
 ### Module: AGG
-| Title | Category | Score | File |
-|-------|----------|-------|------|
-| Dynamic Balance Derivation Without Static Balance State | Architecture | 135 | [Link](./potential-adrs/must-document/AGG/dynamic-balance-derivation-without-static-balance-state.md) |
+| Title | Category | Score | File | Status |
+|-------|----------|-------|------|--------|
+| Dynamic Balance Derivation Without Static Balance State | Architecture | 135 | [Formal ADR](../adrs/ADR-001-dynamic-balance-derivation-and-sql-pushdown.md) | Formalized (ADR-001) |
 
 ### Module: REC
 | Title | Category | Score | File |
@@ -69,9 +69,9 @@
 | Unsigned Fixed-Point Monetary Model with Dual-Layer Invariant Enforcement | Architecture | 95 | [Formal ADR](../adrs/ADR-009-materialized-transaction-facts-and-unsigned-monetary-model.md) | Formalized (ADR-009) |
 
 ### Module: AGG
-| Title | Category | Score | File |
-|-------|----------|-------|------|
-| In-Database SQL Pushdown Aggregation with Bounded Temporal Window | Performance | 90 | [Link](./potential-adrs/consider/AGG/in-database-sql-pushdown-aggregation-with-bounded-temporal-window.md) |
+| Title | Category | Score | File | Status |
+|-------|----------|-------|------|--------|
+| In-Database SQL Pushdown Aggregation with Bounded Temporal Window | Performance | 90 | [Formal ADR](../adrs/ADR-001-dynamic-balance-derivation-and-sql-pushdown.md) | Formalized (ADR-001) |
 
 ### Module: ASYNC
 | Title | Category | Score | File |
