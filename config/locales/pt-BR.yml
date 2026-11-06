@@ -22,6 +22,12 @@ pt-BR:
         end_date: "Data de Término"
         active: "Ativa"
         user: "Usuário"
+      user:
+        name: "Nome"
+        username: "Nome de usuário"
+        email: "E-mail"
+        password: "Senha"
+        password_confirmation: "Confirmação de senha"
     errors:
       messages:
         record_invalid: "A validação falhou: %{errors}"

@@ -6,6 +6,6 @@ FactoryBot.define do
     sequence(:username) { |n| "ada_lovelace_#{n}" }
     sequence(:email) { |n| "ada#{n}@sqrfinance.dev" }
     password { "SecretPass123!" }
-    password_confirmation { "SecretPass123!" }
+    password_confirmation { password }
   end
 end

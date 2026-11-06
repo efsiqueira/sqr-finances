@@ -196,4 +196,24 @@ RSpec.describe User, type: :model do
       end
     end
   end
+
+  describe "#initials" do
+    it "returns first and last name initials" do
+      expect(build(:user, name: "John Doe").initials).to eq("JD")
+      expect(build(:user, name: "Mary Ferg").initials).to eq("MF")
+      expect(build(:user, name: "Carlos Eduardo de Souza").initials).to eq("CS")
+    end
+
+    it "returns single initial for single name" do
+      expect(build(:user, name: "Pedro").initials).to eq("P")
+    end
+
+    it "handles whitespace and returns uppercase" do
+      expect(build(:user, name: "  ana silva  ").initials).to eq("AS")
+    end
+
+    it "returns empty string when name is blank" do
+      expect(build(:user, name: "").initials).to eq("")
+    end
+  end
 end

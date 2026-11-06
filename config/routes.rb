@@ -14,6 +14,8 @@ Rails.application.routes.draw do
 
   resources :transactions, only: %i[new create edit update destroy]
 
+  resource :profile, only: %i[edit update]
+
   get "up" => "rails/health#show", as: :rails_health_check
   get "dashboard", to: "dashboard#index", as: :dashboard
   root "dashboard#index"
