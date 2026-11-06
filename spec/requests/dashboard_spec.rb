@@ -44,6 +44,7 @@ RSpec.describe "DashboardController", type: :request do
       expect(response.body).to include('data-controller="theme"')
       expect(response.body).to include('data-action="click->theme#toggle"')
       expect(response.body).to include("sqr_theme")
+      expect(response.body).to include('<meta name="turbo-prefetch" content="false">')
     end
 
     it "displays consolidated metrics cards and transactions for current month by default" do
