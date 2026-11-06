@@ -6,6 +6,15 @@ class User < ApplicationRecord
   has_many :transactions, dependent: :destroy
   has_many :recurrences, dependent: :destroy
 
+  scope :admins, -> { where(admin: true) }
+  scope :regular, -> { where(admin: false) }
+  scope :search, lambda { |term|
+    return all if term.blank?
+
+    cleaned = term.to_s.strip.downcase
+    where("LOWER(name) LIKE :query OR LOWER(username) LIKE :query OR LOWER(email) LIKE :query", query: "%#{cleaned}%")
+  }
+
   normalizes :email, with: ->(email) { email.to_s.strip.downcase }
   normalizes :username, with: ->(username) { username.to_s.strip.downcase }
   normalizes :name, with: ->(name) { name.to_s.strip }

@@ -1,5 +1,17 @@
 # frozen_string_literal: true
 
+require "sidekiq/web"
+require "sidekiq/cron/web"
+
+class AdminConstraint
+  def matches?(request)
+    user_id = request.session[:user_id]
+    return false unless user_id
+
+    User.find_by(id: user_id)&.admin?
+  end
+end
+
 Rails.application.routes.draw do
   get    "login",  to: "sessions#new",     as: :login
   post   "login",  to: "sessions#create"
@@ -15,6 +27,15 @@ Rails.application.routes.draw do
   resources :transactions, only: %i[new create edit update destroy]
 
   resource :profile, only: %i[edit update]
+
+  namespace :admin do
+    root to: "dashboard#index"
+    resources :users, only: %i[index show] do
+      patch :toggle_admin, on: :member
+    end
+  end
+
+  mount Sidekiq::Web => "/admin/sidekiq", constraints: AdminConstraint.new
 
   get "up" => "rails/health#show", as: :rails_health_check
   get "dashboard", to: "dashboard#index", as: :dashboard

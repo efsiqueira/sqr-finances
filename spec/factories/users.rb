@@ -7,5 +7,10 @@ FactoryBot.define do
     sequence(:email) { |n| "ada#{n}@sqrfinance.dev" }
     password { "SecretPass123!" }
     password_confirmation { password }
+    admin { false }
+
+    trait :admin do
+      admin { true }
+    end
   end
 end
