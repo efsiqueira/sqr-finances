@@ -1,0 +1,70 @@
+<%
+  # Determina o valor atual baseado no model ou no primeiro item se não houver prompt
+  model_value = form.object&.public_send(field)
+  current_value = model_value.presence || (local_assigns[:prompt] ? "" : options.first&.last)
+  selected_option = options.find { |opt| opt.last.to_s == current_value.to_s }
+  selected_label = selected_option&.first || local_assigns[:prompt] || "Selecione..."
+  prompt = local_assigns[:prompt]
+  input_data = local_assigns[:input_data] || {}
+%>
+
+<div class="relative w-full <%= local_assigns[:wrapper_class] %>"
+     data-controller="custom-select">
+
+  <!-- Campo oculto para submissão no formulário Rails e integração com controllers -->
+  <%= form.hidden_field field,
+                        value: current_value,
+                        data: {
+                          custom_select_target: "input"
+                        }.merge(input_data) %>
+
+  <!-- Botão gatilho do Custom Select -->
+  <button type="button"
+          data-custom-select-target="button"
+          data-action="click->custom-select#toggle"
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          class="w-full flex items-center justify-between pl-3 pr-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg shadow-2xs focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer select-none <%= local_assigns[:button_class] %>">
+    <span class="truncate font-normal" data-custom-select-target="label"><%= selected_label %></span>
+    <svg data-custom-select-target="chevron" class="w-4 h-4 text-slate-400 dark:text-slate-400 transition-transform duration-200 flex-shrink-0 ml-2" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+    </svg>
+  </button>
+
+  <!-- Dropdown Menu Aberto (Flutuante, estilizado com cantos arredondados, bordas e sombras) -->
+  <div data-custom-select-target="menu"
+       class="hidden absolute left-0 right-0 z-50 mt-1 max-h-60 overflow-y-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl p-1 space-y-0.5 focus:outline-none"
+       role="listbox"
+       tabindex="-1">
+    <% if prompt.present? %>
+      <div role="option"
+           data-custom-select-target="option"
+           data-action="click->custom-select#select"
+           data-value=""
+           data-label="<%= prompt %>"
+           aria-selected="<%= current_value.blank? %>"
+           class="px-2.5 py-2 text-xs sm:text-sm rounded-md transition-colors cursor-pointer flex items-center justify-between text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700/60">
+        <span><%= prompt %></span>
+        <svg class="check-icon w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0 <%= current_value.blank? ? '' : 'hidden' %>" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+        </svg>
+      </div>
+    <% end %>
+
+    <% options.each do |label, value| %>
+      <% is_selected = value.to_s == current_value.to_s %>
+      <div role="option"
+           data-custom-select-target="option"
+           data-action="click->custom-select#select"
+           data-value="<%= value %>"
+           data-label="<%= label %>"
+           aria-selected="<%= is_selected %>"
+           class="px-2.5 py-2 text-xs sm:text-sm rounded-md transition-colors cursor-pointer flex items-center justify-between <%= is_selected ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60' %>">
+        <span class="truncate"><%= label %></span>
+        <svg class="check-icon w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0 <%= is_selected ? '' : 'hidden' %>" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+        </svg>
+      </div>
+    <% end %>
+  </div>
+</div>
