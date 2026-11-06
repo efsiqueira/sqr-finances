@@ -288,6 +288,54 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
         expect(response.body).to include("Energia Solar")
       end
 
+      context "with inline editing" do
+        it "updates title inline without replacing recurrence_form_container" do
+          patch recurrence_path(recurrence), params: {
+            inline: true,
+            recurrence: { title: "Luz Comercial" }
+          }, as: :turbo_stream
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include(%(turbo-stream action="replace" target="recurrence_#{recurrence.id}"))
+          expect(response.body).to include("Luz Comercial")
+          expect(response.body).not_to include('<turbo-stream action="replace" target="recurrence_form_container">')
+          expect(recurrence.reload.title).to eq("Luz Comercial")
+        end
+
+        it "updates frequency inline" do
+          patch recurrence_path(recurrence), params: {
+            inline: true,
+            recurrence: { frequency: "yearly" }
+          }, as: :turbo_stream
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include("Anual")
+          expect(recurrence.reload.frequency).to eq("yearly")
+        end
+
+        it "updates payment method inline" do
+          patch recurrence_path(recurrence), params: {
+            inline: true,
+            recurrence: { payment_method: "boleto" }
+          }, as: :turbo_stream
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include("Boleto")
+          expect(recurrence.reload.payment_method).to eq("boleto")
+        end
+
+        it "restores original recurrence frame when inline update is invalid" do
+          patch recurrence_path(recurrence), params: {
+            inline: true,
+            recurrence: { title: "" }
+          }, as: :turbo_stream
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.body).to include(%(turbo-stream action="replace" target="recurrence_#{recurrence.id}"))
+          expect(recurrence.reload.title).not_to be_blank
+        end
+      end
+
       it "renders edit with 422 Unprocessable Entity when params are invalid" do
         patch recurrence_path(recurrence), params: {
           recurrence: { amount: -50 }

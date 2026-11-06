@@ -55,7 +55,11 @@ class RecurrencesController < ApplicationController
     else
       respond_to do |format|
         format.turbo_stream do
-          render turbo_stream: turbo_stream.update("recurrence_form_container", partial: "recurrences/form", locals: { recurrence: @recurrence }), status: :unprocessable_entity
+          if params[:inline]
+            render turbo_stream: turbo_stream.replace(dom_id(@recurrence), partial: "recurrences/recurrence", locals: { recurrence: @recurrence.reload }), status: :unprocessable_entity
+          else
+            render turbo_stream: turbo_stream.update("recurrence_form_container", partial: "recurrences/form", locals: { recurrence: @recurrence }), status: :unprocessable_entity
+          end
         end
         format.html { render :edit, status: :unprocessable_entity }
       end

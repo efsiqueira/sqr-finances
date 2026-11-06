@@ -1,22 +1,88 @@
 <%= turbo_frame_tag dom_id(recurrence) do %>
   <div class="p-3.5 sm:p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 transition-all flex flex-col gap-2.5">
-    <!-- Linha 1: Título, Badges e Valor em Destaque -->
+    <!-- Linha 1: Título com Edição Inline, Badges e Valor em Destaque -->
     <div class="flex items-start justify-between gap-3">
       <div class="space-y-1">
-        <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight"><%= recurrence.title %></h3>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <!-- Tipo -->
-          <% if recurrence.income? %>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              Receita
-            </span>
-          <% else %>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/60">
-              <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-              Despesa
-            </span>
+        <div data-controller="inline-edit">
+          <div data-inline-edit-target="display"
+               data-action="click->inline-edit#start"
+               class="group/edit inline-flex items-center gap-1.5 cursor-pointer rounded px-1.5 py-0.5 -mx-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+               title="Clique para editar título">
+            <h3 data-inline-edit-target="text" class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight"><%= recurrence.title %></h3>
+            <svg class="w-3 h-3 text-slate-400 opacity-0 group-hover/edit:opacity-100 transition-opacity flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Z" />
+            </svg>
+          </div>
+
+          <%= form_with(model: recurrence,
+                        url: recurrence_path(recurrence, inline: true),
+                        method: :patch,
+                        data: {
+                          inline_edit_target: "form",
+                          action: "submit->inline-edit#submit"
+                        },
+                        class: "hidden items-center mb-1") do |f| %>
+            <%= f.text_field :title,
+                             value: recurrence.title,
+                             data: {
+                               inline_edit_target: "input",
+                               action: "keydown->inline-edit#handleKeydown blur->inline-edit#saveOnBlur"
+                             },
+                             class: "px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-blue-500 dark:border-blue-400 rounded-md text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 w-48 shadow-2xs" %>
           <% end %>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <!-- Tipo com Seletor Inline -->
+          <div class="relative inline-block" data-controller="inline-badge">
+            <button type="button"
+                    data-inline-badge-target="button"
+                    data-action="click->inline-badge#toggle"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold transition-all cursor-pointer select-none hover:shadow-xs group <%= recurrence.income? ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/60' : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/60 hover:bg-rose-100/70 dark:hover:bg-rose-900/60' %>"
+                    title="Alterar tipo">
+              <span class="w-1.5 h-1.5 rounded-full <%= recurrence.income? ? 'bg-emerald-500' : 'bg-rose-500' %>"></span>
+              <span><%= recurrence.income? ? "Receita" : "Despesa" %></span>
+              <svg class="w-2.5 h-2.5 opacity-60 group-hover:opacity-100 transition-opacity ml-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+              </svg>
+            </button>
+
+            <!-- Dropdown Flutuante de Tipo -->
+            <div data-inline-badge-target="menu"
+                 class="hidden absolute left-0 mt-1 z-50 w-32 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl p-1 space-y-0.5 focus:outline-none">
+              <%= button_to recurrence_path(recurrence),
+                            method: :patch,
+                            params: { inline: true, recurrence: { transaction_type: "income" } },
+                            form_class: "w-full",
+                            class: "w-full flex items-center justify-between px-2 py-1.5 text-xs rounded-md transition-colors text-left cursor-pointer #{recurrence.income? ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60'}",
+                            data: { action: "click->inline-badge#select" } do %>
+                <span class="flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  <span>Receita</span>
+                </span>
+                <% if recurrence.income? %>
+                  <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+                <% end %>
+              <% end %>
+
+              <%= button_to recurrence_path(recurrence),
+                            method: :patch,
+                            params: { inline: true, recurrence: { transaction_type: "expense", payment_method: (recurrence.payment_method.presence || "pix") } },
+                            form_class: "w-full",
+                            class: "w-full flex items-center justify-between px-2 py-1.5 text-xs rounded-md transition-colors text-left cursor-pointer #{recurrence.expense? ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60'}",
+                            data: { action: "click->inline-badge#select" } do %>
+                <span class="flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                  <span>Despesa</span>
+                </span>
+                <% if recurrence.expense? %>
+                  <svg class="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
 
           <!-- Status -->
           <% if recurrence.active? %>
@@ -45,13 +111,73 @@
     <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-4 py-2 border-y border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
       <div class="flex items-center gap-1">
         <strong class="font-semibold text-slate-700 dark:text-slate-300">Frequência:</strong>
-        <span><%= { "weekly" => "Semanal", "monthly" => "Mensal", "yearly" => "Anual" }[recurrence.frequency] || recurrence.frequency %></span>
+        <div class="relative inline-block" data-controller="inline-badge">
+          <button type="button"
+                  data-inline-badge-target="button"
+                  data-action="click->inline-badge#toggle"
+                  class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition cursor-pointer select-none group"
+                  title="Alterar frequência">
+            <span><%= { "weekly" => "Semanal", "monthly" => "Mensal", "yearly" => "Anual" }[recurrence.frequency] || recurrence.frequency %></span>
+            <svg class="w-2.5 h-2.5 opacity-60 group-hover:opacity-100 transition-opacity ml-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+            </svg>
+          </button>
+
+          <!-- Dropdown Flutuante de Frequência -->
+          <div data-inline-badge-target="menu"
+               class="hidden absolute left-0 mt-1 z-50 w-32 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl p-1 space-y-0.5 focus:outline-none">
+            <% [["Semanal", "weekly"], ["Mensal", "monthly"], ["Anual", "yearly"]].each do |label, value| %>
+              <% is_current = recurrence.frequency == value %>
+              <%= button_to recurrence_path(recurrence),
+                            method: :patch,
+                            params: { inline: true, recurrence: { frequency: value } },
+                            form_class: "w-full",
+                            class: "w-full flex items-center justify-between px-2 py-1.5 text-xs rounded-md transition-colors text-left cursor-pointer #{is_current ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60'}",
+                            data: { action: "click->inline-badge#select" } do %>
+                <span><%= label %></span>
+                <% if is_current %>
+                  <svg class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+                <% end %>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
       </div>
 
       <% if recurrence.expense? && recurrence.payment_method.present? %>
         <div class="flex items-center gap-1">
           <strong class="font-semibold text-slate-700 dark:text-slate-300">Pagamento:</strong>
-          <span><%= { "pix" => "Pix", "debit" => "Débito", "boleto" => "Boleto", "cash" => "Dinheiro" }[recurrence.payment_method] || recurrence.payment_method %></span>
+          <div class="relative inline-block" data-controller="inline-badge">
+            <button type="button"
+                    data-inline-badge-target="button"
+                    data-action="click->inline-badge#toggle"
+                    class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition cursor-pointer select-none group"
+                    title="Alterar forma de pagamento">
+              <span><%= { "pix" => "Pix", "debit" => "Débito", "boleto" => "Boleto", "cash" => "Dinheiro" }[recurrence.payment_method] || recurrence.payment_method %></span>
+              <svg class="w-2.5 h-2.5 opacity-60 group-hover:opacity-100 transition-opacity ml-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+              </svg>
+            </button>
+
+            <!-- Dropdown Flutuante de Pagamentos -->
+            <div data-inline-badge-target="menu"
+                 class="hidden absolute left-0 mt-1 z-50 w-32 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl p-1 space-y-0.5 focus:outline-none">
+              <% [["Pix", "pix"], ["Débito", "debit"], ["Boleto", "boleto"], ["Dinheiro", "cash"]].each do |label, value| %>
+                <% is_current = recurrence.payment_method == value %>
+                <%= button_to recurrence_path(recurrence),
+                              method: :patch,
+                              params: { inline: true, recurrence: { payment_method: value } },
+                              form_class: "w-full",
+                              class: "w-full flex items-center justify-between px-2 py-1.5 text-xs rounded-md transition-colors text-left cursor-pointer #{is_current ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60'}",
+                              data: { action: "click->inline-badge#select" } do %>
+                  <span><%= label %></span>
+                  <% if is_current %>
+                    <svg class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+                  <% end %>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
         </div>
       <% end %>
 
