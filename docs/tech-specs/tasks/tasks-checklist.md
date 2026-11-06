@@ -6,10 +6,10 @@ Este documento consolida o acompanhamento operacional e o status de implementaç
 
 ## 1. Visão Geral do Progresso
 
-- **Progresso Global:** `3 / 13 tasks (23.1%)`
-- **Tasks Concluídas:** 3 (`T-001`, `T-002`, `T-003`)
-- **Tasks Desbloqueadas / Prontas para Execução:** 3 (`T-004`, `T-005`, `T-006`)
-- **Tasks Bloqueadas por Dependências:** 7 (`T-007` até `T-013`)
+- **Progresso Global:** `12 / 13 tasks (92.3%)`
+- **Tasks Concluídas:** 12 (`T-001` a `T-009`, `T-011`, `T-012`, `T-013`)
+- **Tasks Desbloqueadas / Prontas para Execução:** 1 (`T-010`)
+- **Tasks Bloqueadas por Dependências:** 0
 
 ### Legenda de Status
 - 🟢 `[x]` **Concluída / PR Aberto:** Tarefa implementada, testes e linting validados, ADR formalizada e Pull Request aberto.
@@ -25,16 +25,16 @@ Este documento consolida o acompanhamento operacional e o status de implementaç
 | `T-001` | 🟢 Concluída | [TS-T001](./TS-T001-bootstrap-rails-docker-rspec.md) | Bootstrap Rails 8, Docker Compose & Suíte RSpec | `chore/T-001-bootstrap-rails-docker-rspec` | Nenhuma | `ADR-005` (Formalizada) |
 | `T-002` | 🟢 Concluída | [TS-T002](./TS-T002-setup-sidekiq-cron-redis.md) | Configuração do Sidekiq 7, Sidekiq Cron & Redis Queue | `chore/T-002-setup-sidekiq-cron-redis` | `T-001` | `ADR-006` (Formalizada) |
 | `T-003` | 🟢 Concluída | [TS-T003](./TS-T003-user-model-and-migration.md) | Migration & Model User (Credenciais Únicas & Bcrypt) | `feat/T-003-user-model-and-migration` | `T-001` | `ADR-007` (Formalizada) |
-| `T-004` | 🟡 Pronta | [TS-T004](./TS-T004-session-auth-and-tenant-isolation.md) | Autenticação Dual, Current.user & Isolamento 404 | `feat/T-004-session-auth-and-tenant-isolation` | `T-003` | `ADR-008` |
-| `T-005` | 🟡 Pronta | [TS-T005](./TS-T005-transaction-model-and-schema.md) | Migration & Model Transaction (Constraints & Índice) | `feat/T-005-transaction-model-and-schema` | `T-003` | `ADR-009` |
-| `T-006` | 🟡 Pronta | [TS-T006](./TS-T006-recurrence-model-and-soft-delete.md) | Migration & Model Recurrence (Soft-Delete) | `feat/T-006-recurrence-model-and-soft-delete` | `T-003` | `ADR-002` |
-| `T-007` | 🔴 Bloqueada | [TS-T007](./TS-T007-recurrence-execution-audit-model.md) | Migration & Model RecurrenceExecution (Idempotência) | `feat/T-007-recurrence-execution-audit-model` | `T-005, T-006` | `ADR-004` |
-| `T-008` | 🔴 Bloqueada | [TS-T008](./TS-T008-financial-aggregation-service.md) | FinancialAggregationService (SQL Pushdown) | `feat/T-008-financial-aggregation-service` | `T-005` | `ADR-001` |
+| `T-004` | 🟢 Concluída | [TS-T004](./TS-T004-session-auth-and-tenant-isolation.md) | Autenticação Dual, Current.user & Isolamento 404 | `feat/T-004-session-auth-and-tenant-isolation` | `T-003` | `ADR-008` (Formalizada) |
+| `T-005` | 🟢 Concluída | [TS-T005](./TS-T005-transaction-model-and-schema.md) | Migration & Model Transaction (Constraints & Índice) | `feat/T-005-transaction-model-and-schema` | `T-003` | `ADR-009` (Formalizada) |
+| `T-006` | 🟢 Concluída | [TS-T006](./TS-T006-recurrence-model-and-soft-delete.md) | Migration & Model Recurrence (Soft-Delete) | `feat/T-006-recurrence-model-and-soft-delete` | `T-003` | `ADR-002` (Formalizada) |
+| `T-007` | 🟢 Concluída | [TS-T007](./TS-T007-recurrence-execution-audit-model.md) | Migration & Model RecurrenceExecution (Idempotência) | `feat/T-007-recurrence-execution-audit-model` | `T-005, T-006` | `ADR-004` (Formalizada) |
+| `T-008` | 🟢 Concluída | [TS-T008](./TS-T008-financial-aggregation-service.md) | FinancialAggregationService (SQL Pushdown) | `feat/T-008-financial-aggregation-service` | `T-005` | `ADR-001` (Formalizada) |
 | `T-009` | 🟢 Concluída | [TS-T009](./TS-T009-recurrence-execution-service.md) | RecurrenceExecutionService (Materialização Atômica) | `feat/T-009-recurrence-execution-service` | `T-007` | `ADR-004` / `ADR-002` |
-| `T-010` | 🔴 Bloqueada | [TS-T010](./TS-T010-recurrence-processor-and-workers.md) | RecurrenceProcessorService & Workers Sidekiq | `feat/T-010-recurrence-processor-and-workers` | `T-002, T-009` | `ADR-010` |
-| `T-011` | 🔴 Bloqueada | [TS-T011](./TS-T011-dashboard-temporal-filters-hotwire.md) | Dashboard & Filtros com Turbo Frames (RF-007, RF-008) | `feat/T-011-dashboard-temporal-filters-hotwire` | `T-004, T-008` | `ADR-003` |
+| `T-010` | 🟡 Pronta | [TS-T010](./TS-T010-recurrence-processor-and-workers.md) | RecurrenceProcessorService & Workers Sidekiq | `feat/T-010-recurrence-processor-and-workers` | `T-002, T-009` | `ADR-010` |
+| `T-011` | 🟢 Concluída | [TS-T011](./TS-T011-dashboard-temporal-filters-hotwire.md) | Dashboard & Filtros com Turbo Frames (RF-007, RF-008) | `feat/T-011-dashboard-temporal-filters-hotwire` | `T-004, T-008` | `ADR-003` (Formalizada) |
 | `T-012` | 🟢 Concluída | [TS-T012](./TS-T012-reactive-transactions-crud-hotwire.md) | CRUD Reativo de Transações Hotwire (RF-002, RF-003) | `feat/T-012-reactive-transactions-crud-hotwire` | `T-011` | `ADR-003` |
-| `T-013` | 🟢 Concluída | [TS-T013](./TS-T013-recurrences-crud-and-lifecycle-ui.md) | CRUD Reativo & Gestão de Recorrências (RF-004, RF-006) | `feat/T-013-recurrences-crud-and-lifecycle-ui` | `T-004, T-006` | `ADR-011` |
+| `T-013` | 🟢 Concluída | [TS-T013](./TS-T013-recurrences-crud-and-lifecycle-ui.md) | CRUD Reativo & Gestão de Recorrências (RF-004, RF-006) | `feat/T-013-recurrences-crud-and-lifecycle-ui` | `T-004, T-006` | `ADR-011` (Formalizada) |
 
 ---
 
