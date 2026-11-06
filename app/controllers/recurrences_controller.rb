@@ -35,7 +35,9 @@ class RecurrencesController < ApplicationController
       @pagination = Pagination.new(@recurrences_scope, page: params[:page], per_page: 25)
       @recurrences = @pagination.records
       respond_to do |format|
-        format.turbo_stream { render :index, status: :unprocessable_entity, formats: [ :html ] }
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.update("recurrence_form_container", partial: "recurrences/form", locals: { recurrence: @recurrence }), status: :unprocessable_entity
+        end
         format.html { render :index, status: :unprocessable_entity }
       end
     end
@@ -51,7 +53,9 @@ class RecurrencesController < ApplicationController
       end
     else
       respond_to do |format|
-        format.turbo_stream { render :edit, status: :unprocessable_entity, formats: [ :html ] }
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.update("recurrence_form_container", partial: "recurrences/form", locals: { recurrence: @recurrence }), status: :unprocessable_entity
+        end
         format.html { render :edit, status: :unprocessable_entity }
       end
     end

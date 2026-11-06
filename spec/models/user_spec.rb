@@ -41,7 +41,7 @@ RSpec.describe User, type: :model do
         create(:user, username: "valid.user_1")
         duplicate = build(:user, username: "VALID.USER_1")
         expect(duplicate).not_to be_valid
-        expect(duplicate.errors[:username]).to include("has already been taken")
+        expect(duplicate.errors[:username]).to include(I18n.t("errors.messages.taken"))
       end
 
       it "accepts valid characters (letters, numbers, dot, underscore)" do
@@ -71,7 +71,7 @@ RSpec.describe User, type: :model do
         create(:user, email: "ada@sqrfinance.dev")
         duplicate = build(:user, email: "ADA@sqrfinance.dev")
         expect(duplicate).not_to be_valid
-        expect(duplicate.errors[:email]).to include("has already been taken")
+        expect(duplicate.errors[:email]).to include(I18n.t("errors.messages.taken"))
       end
 
       it "accepts valid email formats" do

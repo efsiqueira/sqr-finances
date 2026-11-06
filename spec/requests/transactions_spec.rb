@@ -173,7 +173,9 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           end.not_to change(Transaction, :count)
 
           expect(response).to have_http_status(:unprocessable_content)
-          expect(response.body).to include("Amount must be greater than 0")
+          expect(response.body).to include('<turbo-stream action="update" target="transaction_form_container">')
+          expect(response.body).to include('data-controller="scroll-to"')
+          expect(response.body).to include("Valor deve ser maior que 0")
         end
 
         it "returns 422 Unprocessable Content when expense has no payment_method" do
@@ -190,7 +192,9 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           end.not_to change(Transaction, :count)
 
           expect(response).to have_http_status(:unprocessable_content)
-          expect(response.body).to include("Payment method can&#39;t be blank")
+          expect(response.body).to include('<turbo-stream action="update" target="transaction_form_container">')
+          expect(response.body).to include('data-controller="scroll-to"')
+          expect(response.body).to include("Forma de Pagamento não pode ficar em branco")
         end
 
         it "returns 422 Unprocessable Content on HTML format as well" do
@@ -318,7 +322,9 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           }, as: :turbo_stream
 
           expect(response).to have_http_status(:unprocessable_content)
-          expect(response.body).to include("Amount must be greater than 0")
+          expect(response.body).to include('<turbo-stream action="update" target="transaction_form_container">')
+          expect(response.body).to include('data-controller="scroll-to"')
+          expect(response.body).to include("Valor deve ser maior que 0")
           expect(transaction.reload.amount).to eq(BigDecimal("100.0"))
         end
       end

@@ -186,7 +186,27 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
           }.not_to change(Recurrence, :count)
 
           expect(response).to have_http_status(:unprocessable_entity)
-          expect(response.body).to include("must be greater than 0")
+          expect(response.body).to include("deve ser maior que 0")
+        end
+
+        it "returns 422 with turbo stream updating recurrence_form_container and scroll-to controller" do
+          expect {
+            post recurrences_path, params: {
+              recurrence: {
+                title: "Inválido",
+                amount: 0,
+                transaction_type: "expense",
+                payment_method: "pix",
+                frequency: "monthly",
+                start_date: Date.current
+              }
+            }, as: :turbo_stream
+          }.not_to change(Recurrence, :count)
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.body).to include('<turbo-stream action="update" target="recurrence_form_container">')
+          expect(response.body).to include('data-controller="scroll-to"')
+          expect(response.body).to include("Valor deve ser maior que 0")
         end
 
         it "rejects end_date earlier than start_date with 422 Unprocessable Entity" do
@@ -273,6 +293,18 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
         }
 
         expect(response).to have_http_status(:unprocessable_entity)
+        expect(recurrence.reload.amount).to eq(BigDecimal("150.00"))
+      end
+
+      it "returns 422 with turbo stream updating recurrence_form_container and scroll-to on invalid update" do
+        patch recurrence_path(recurrence), params: {
+          recurrence: { amount: -50 }
+        }, as: :turbo_stream
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('<turbo-stream action="update" target="recurrence_form_container">')
+        expect(response.body).to include('data-controller="scroll-to"')
+        expect(response.body).to include("Valor deve ser maior que 0")
         expect(recurrence.reload.amount).to eq(BigDecimal("150.00"))
       end
     end

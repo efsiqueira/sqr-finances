@@ -38,7 +38,7 @@ RSpec.describe RecurrenceExecution, type: :model do
         )
 
         expect(duplicate_execution).not_to be_valid
-        expect(duplicate_execution.errors[:scheduled_for]).to include("has already been taken")
+        expect(duplicate_execution.errors[:scheduled_for]).to include(I18n.t("errors.messages.taken"))
       end
 
       it "allows the same scheduled_for for different recurrences" do
