@@ -6,8 +6,15 @@ export default class extends Controller {
   connect() {
     this.closeHandler = this.closeOnOutsideClick.bind(this)
     this.keydownHandler = this.handleKeydown.bind(this)
+    this.otherSelectOpenedHandler = (event) => {
+      if (event.detail?.target !== this) {
+        this.close()
+      }
+    }
+
     document.addEventListener("click", this.closeHandler)
     document.addEventListener("keydown", this.keydownHandler)
+    document.addEventListener("custom-select:opened", this.otherSelectOpenedHandler)
 
     // Sincroniza estado inicial se o input já tiver valor
     this.syncInitialState()
@@ -16,6 +23,7 @@ export default class extends Controller {
   disconnect() {
     document.removeEventListener("click", this.closeHandler)
     document.removeEventListener("keydown", this.keydownHandler)
+    document.removeEventListener("custom-select:opened", this.otherSelectOpenedHandler)
   }
 
   syncInitialState() {
@@ -41,6 +49,12 @@ export default class extends Controller {
   }
 
   open() {
+    // Fecha qualquer outro select aberto e qualquer calendário flatpickr
+    document.dispatchEvent(new CustomEvent("custom-select:opened", { detail: { target: this } }))
+    document.querySelectorAll(".flatpickr-calendar.open").forEach(cal => {
+      cal._flatpickr?.close()
+    })
+
     this.menuTarget.classList.remove("hidden")
     this.buttonTarget.setAttribute("aria-expanded", "true")
     if (this.hasChevronTarget) {
