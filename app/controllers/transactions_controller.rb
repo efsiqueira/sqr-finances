@@ -1,0 +1,78 @@
+# frozen_string_literal: true
+
+class TransactionsController < ApplicationController
+  include PeriodFilterable
+
+  before_action :set_transaction, only: %i[edit update destroy]
+
+  def new
+    @transaction = Current.user.transactions.new(occurred_at: Time.current, transaction_type: "expense")
+  end
+
+  def create
+    @transaction = Current.user.transactions.new(transaction_params)
+
+    if @transaction.save
+      load_dashboard_metrics
+      respond_to do |format|
+        format.turbo_stream
+        format.html { redirect_to root_path, notice: "Movimentação registrada." }
+      end
+    else
+      respond_to do |format|
+        format.turbo_stream do
+          render partial: "transactions/form", locals: { transaction: @transaction }, status: :unprocessable_entity, formats: [ :html ]
+        end
+        format.html do
+          render partial: "transactions/form", locals: { transaction: @transaction }, status: :unprocessable_entity
+        end
+      end
+    end
+  end
+
+  def edit; end
+
+  def update
+    if @transaction.update(transaction_params)
+      load_dashboard_metrics
+      respond_to do |format|
+        format.turbo_stream
+        format.html { redirect_to root_path, notice: "Movimentação atualizada." }
+      end
+    else
+      respond_to do |format|
+        format.turbo_stream { render :edit, status: :unprocessable_entity, formats: [ :html ] }
+        format.html { render :edit, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  def destroy
+    @transaction.destroy!
+    load_dashboard_metrics
+
+    respond_to do |format|
+      format.turbo_stream
+      format.html { redirect_to root_path, status: :see_other, notice: "Movimentação excluída." }
+    end
+  end
+
+  private
+
+  def set_transaction
+    @transaction = Current.user.transactions.find(params[:id])
+  end
+
+  def load_dashboard_metrics
+    start_date, end_date, = resolve_period_range
+    @metrics = FinancialAggregationService.call(
+      user: Current.user,
+      start_date: start_date,
+      end_date: end_date
+    )
+  end
+
+  def transaction_params
+    params.require(:transaction).permit(:title, :amount, :transaction_type, :payment_method, :occurred_at)
+  end
+end

@@ -33,7 +33,7 @@ Este documento consolida o acompanhamento operacional e o status de implementaç
 | `T-009` | 🔴 Bloqueada | [TS-T009](./TS-T009-recurrence-execution-service.md) | RecurrenceExecutionService (Materialização Atômica) | `feat/T-009-recurrence-execution-service` | `T-007` | `ADR-004` / `ADR-002` |
 | `T-010` | 🔴 Bloqueada | [TS-T010](./TS-T010-recurrence-processor-and-workers.md) | RecurrenceProcessorService & Workers Sidekiq | `feat/T-010-recurrence-processor-and-workers` | `T-002, T-009` | `ADR-010` |
 | `T-011` | 🔴 Bloqueada | [TS-T011](./TS-T011-dashboard-temporal-filters-hotwire.md) | Dashboard & Filtros com Turbo Frames (RF-007, RF-008) | `feat/T-011-dashboard-temporal-filters-hotwire` | `T-004, T-008` | `ADR-003` |
-| `T-012` | 🔴 Bloqueada | [TS-T012](./TS-T012-reactive-transactions-crud-hotwire.md) | CRUD Reativo de Transações Hotwire (RF-002, RF-003) | `feat/T-012-reactive-transactions-crud-hotwire` | `T-011` | `ADR-003` |
+| `T-012` | 🟢 Concluída | [TS-T012](./TS-T012-reactive-transactions-crud-hotwire.md) | CRUD Reativo de Transações Hotwire (RF-002, RF-003) | `feat/T-012-reactive-transactions-crud-hotwire` | `T-011` | `ADR-003` |
 | `T-013` | 🟢 Concluída | [TS-T013](./TS-T013-recurrences-crud-and-lifecycle-ui.md) | CRUD Reativo & Gestão de Recorrências (RF-004, RF-006) | `feat/T-013-recurrences-crud-and-lifecycle-ui` | `T-004, T-006` | `ADR-011` |
 
 ---
@@ -285,19 +285,19 @@ flowchart TD
   - [ ] `bundle exec rubocop` sem ofensas.
   - [ ] Formalizar a `ADR-010` em `docs/adrs/`.
 
-#### [ ] `T-012`: CRUD Reativo de Movimentações com Turbo Streams e Stimulus (RF-002, RF-003)
-- **Status:** 🔴 **Bloqueada**
+#### [x] `T-012`: CRUD Reativo de Movimentações com Turbo Streams e Stimulus (RF-002, RF-003)
+- **Status:** 🟢 **Concluída**
 - **Tech Spec:** [TS-T012-reactive-transactions-crud-hotwire.md](./TS-T012-reactive-transactions-crud-hotwire.md)
 - **Branch:** `feat/T-012-reactive-transactions-crud-hotwire`
 - **Dependência:** `T-011`
 - **ADR a Atualizar:** `ADR-003`
 - **Definition of Done (DoD):**
-  - [ ] `TransactionsController` operando sobre `Current.user.transactions` com templates Turbo Stream reativos.
-  - [ ] Controller Stimulus para visibilidade/obrigatoriedade condicional de `payment_method` (entradas vs. saídas).
-  - [ ] Resposta indistinguível `404 Not Found` em acessos cruzados.
-  - [ ] `bundle exec rspec spec/requests/transactions_spec.rb` passa com 0 falhas.
-  - [ ] `bundle exec rubocop` sem ofensas.
-  - [ ] Atualizar `ADR-003` com os contratos de Turbo Stream e Stimulus implementados.
+  - [x] `TransactionsController` operando sobre `Current.user.transactions` com templates Turbo Stream reativos.
+  - [x] Controller Stimulus para visibilidade/obrigatoriedade condicional de `payment_method` (entradas vs. saídas).
+  - [x] Resposta indistinguível `404 Not Found` em acessos cruzados.
+  - [x] `bundle exec rspec spec/requests/transactions_spec.rb` passa com 0 falhas.
+  - [x] `bundle exec rubocop` sem ofensas.
+  - [x] Atualizar `ADR-003` com os contratos de Turbo Stream e Stimulus implementados.
 
 ---
 

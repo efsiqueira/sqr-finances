@@ -12,6 +12,8 @@ Rails.application.routes.draw do
     patch :toggle_active, on: :member
   end
 
+  resources :transactions, only: %i[new create edit update destroy]
+
   get "up" => "rails/health#show", as: :rails_health_check
   get "dashboard", to: "dashboard#index", as: :dashboard
   root "dashboard#index"

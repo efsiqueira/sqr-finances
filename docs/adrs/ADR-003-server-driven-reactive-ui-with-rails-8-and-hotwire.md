@@ -77,23 +77,60 @@ Temporal filtering across `day`, `month`, `year`, and `custom` intervals is enca
 
 ### 4.3 Multi-Target Atomic Turbo Stream Mutations
 
-For write operations (`POST /transactions`, `PATCH /transactions/:id`, `DELETE /transactions/:id`), the controller responds with a `text/vnd.turbo-stream.html` payload that executes multiple coordinated DOM mutations in a single HTTP response:
+For write operations (`POST /transactions`, `PATCH /transactions/:id`, `DELETE /transactions/:id`), the `TransactionsController` responds with a `text/vnd.turbo-stream.html` payload that executes multiple coordinated DOM mutations in a single HTTP response:
+
+1. **Transaction Creation (`app/views/transactions/create.turbo_stream.erb`)**:
 ```erb
-<%# app/views/transactions/create.turbo_stream.erb %>
+<%= turbo_stream.remove "empty_transactions_row" %>
 <%= turbo_stream.prepend "transactions_table_body", partial: "transactions/row", locals: { transaction: @transaction } %>
 <%= turbo_stream.replace "dashboard_metrics", partial: "dashboard/metrics", locals: { metrics: @metrics } %>
 <%= turbo_stream.update "transaction_form_container", partial: "transactions/form", locals: { transaction: Current.user.transactions.new(occurred_at: Time.current, transaction_type: "expense") } %>
 ```
 This guarantees that:
-1. The new transaction is immediately prepended to the table body.
-2. The four metrics cards are updated with freshly recomputed aggregates.
-3. The form is reset or closed without client-side state orchestration.
+- Any placeholder empty state is removed immediately.
+- The new transaction row is prepended to the table body.
+- The four dashboard metrics cards are updated with freshly recomputed aggregates.
+- The creation form inside `transaction_form_container` is reset without client-side state orchestration.
+
+2. **Transaction Update (`app/views/transactions/update.turbo_stream.erb`)**:
+```erb
+<%= turbo_stream.replace dom_id(@transaction), partial: "transactions/row", locals: { transaction: @transaction } %>
+<%= turbo_stream.replace "dashboard_metrics", partial: "dashboard/metrics", locals: { metrics: @metrics } %>
+```
+Replaces the updated table row in-place and refreshes all aggregate balance metrics.
+
+3. **Transaction Deletion (`app/views/transactions/destroy.turbo_stream.erb`)**:
+```erb
+<%= turbo_stream.remove dom_id(@transaction) %>
+<%= turbo_stream.replace "dashboard_metrics", partial: "dashboard/metrics", locals: { metrics: @metrics } %>
+```
+Atomically strips the deleted row from the DOM and recalculates the balance cards for the active period.
 
 ### 4.4 Boundary Between Hotwire and Stimulus JS
 
 JavaScript is strictly confined to transient, behavior-only enhancements via Stimulus controllers:
 - **Hotwire handles**: All data retrieval, rendering, DOM replacement, and validation state.
-- **Stimulus handles**: Local client-side UI behaviors only, such as dynamic form field toggling (e.g., conditionally hiding/showing the `payment_method` selector when toggling between `income` and `expense`).
+- **Stimulus handles**: Local client-side UI behaviors only. Specifically, `app/javascript/controllers/transaction_type_controller.js` manages toggling the visibility and disabled state of the `payment_method` wrapper and input based on `transaction_type` select (`expense` vs `income`):
+```javascript
+import { Controller } from "@hotwired/stimulus"
+
+export default class extends Controller {
+  static targets = ["typeSelect", "paymentMethodWrapper", "paymentMethodInput"]
+
+  connect() {
+    this.toggle()
+  }
+
+  toggle() {
+    const isExpense = this.typeSelectTarget.value === "expense"
+    this.paymentMethodWrapperTarget.classList.toggle("hidden", !isExpense)
+    this.paymentMethodInputTarget.disabled = !isExpense
+    if (!isExpense) {
+      this.paymentMethodInputTarget.value = ""
+    }
+  }
+}
+```
 
 ### 4.5 Validation Feedback and Error Handling
 
