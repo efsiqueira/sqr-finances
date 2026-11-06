@@ -10,9 +10,19 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_05_220000) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_05_223000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "recurrence_executions", force: :cascade do |t|
+    t.bigint "recurrence_id", null: false
+    t.bigint "transaction_id"
+    t.date "scheduled_for", null: false
+    t.datetime "created_at", default: -> { "now()" }, null: false
+    t.index ["recurrence_id", "scheduled_for"], name: "uq_recurrence_cycle", unique: true
+    t.index ["recurrence_id"], name: "index_recurrence_executions_on_recurrence_id"
+    t.index ["transaction_id"], name: "index_recurrence_executions_on_transaction_id"
+  end
 
   create_table "recurrences", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -63,6 +73,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_05_220000) do
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 
+  add_foreign_key "recurrence_executions", "recurrences", on_delete: :restrict
+  add_foreign_key "recurrence_executions", "transactions", on_delete: :nullify
   add_foreign_key "recurrences", "users", on_delete: :cascade
   add_foreign_key "transactions", "users", on_delete: :cascade
 end
