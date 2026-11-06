@@ -23,37 +23,37 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="min-h-full flex flex-col bg-slate-50 text-slate-900 selection:bg-emerald-500 selection:text-white">
+  <body class="min-h-full flex flex-col bg-slate-50 text-slate-900 selection:bg-blue-600 selection:text-white">
     <% if Current.user %>
-      <!-- Top Navigation Header -->
+      <!-- Top Navigation Header (Full Width) -->
       <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 shadow-xs">
-        <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="flex items-center justify-between h-16">
+        <div class="w-full px-4 sm:px-6 lg:px-8">
+          <div class="flex items-center justify-between h-14">
             <!-- Brand Logo & Main Nav Tabs -->
-            <div class="flex items-center gap-8">
-              <%= link_to root_path, class: "flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-lg p-1" do %>
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-sm shadow-emerald-600/30 group-hover:scale-105 transition-transform">
-                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+            <div class="flex items-center gap-6">
+              <%= link_to root_path, class: "flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg p-1" do %>
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-sm shadow-blue-600/30 group-hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6" />
                   </svg>
                 </div>
                 <div class="flex flex-col">
-                  <span class="text-lg font-extrabold tracking-tight text-slate-900 leading-tight">Sqr<span class="text-emerald-600">Finance</span></span>
-                  <span class="text-[10px] uppercase font-bold tracking-widest text-slate-400">Controle Pessoal</span>
+                  <span class="text-base font-extrabold tracking-tight text-slate-900 leading-none">Sqr<span class="text-blue-600">Finance</span></span>
+                  <span class="text-[9px] uppercase font-bold tracking-widest text-slate-400 leading-tight">Finanças Pessoais</span>
                 </div>
               <% end %>
 
               <!-- Navigation Tabs -->
-              <nav class="hidden md:flex items-center gap-1.5">
-                <%= link_to root_path, class: "inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-xl transition-all #{ controller_name == 'dashboard' ? 'bg-emerald-50 text-emerald-800 font-semibold ring-1 ring-emerald-600/20' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }" do %>
-                  <svg class="w-4 h-4 <%= controller_name == 'dashboard' ? 'text-emerald-600' : 'text-slate-400' %>" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <nav class="hidden md:flex items-center gap-1">
+                <%= link_to root_path, class: "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all #{ controller_name == 'dashboard' ? 'bg-blue-50 text-blue-800 font-semibold ring-1 ring-blue-600/20' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }" do %>
+                  <svg class="w-3.5 h-3.5 <%= controller_name == 'dashboard' ? 'text-blue-600' : 'text-slate-400' %>" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
                   </svg>
                   <span>Dashboard</span>
                 <% end %>
 
-                <%= link_to recurrences_path, class: "inline-flex items-center gap-2 px-3.5 py-2 text-sm font-medium rounded-xl transition-all #{ controller_name == 'recurrences' ? 'bg-emerald-50 text-emerald-800 font-semibold ring-1 ring-emerald-600/20' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }" do %>
-                  <svg class="w-4 h-4 <%= controller_name == 'recurrences' ? 'text-emerald-600' : 'text-slate-400' %>" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <%= link_to recurrences_path, class: "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-all #{ controller_name == 'recurrences' ? 'bg-blue-50 text-blue-800 font-semibold ring-1 ring-blue-600/20' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' }" do %>
+                  <svg class="w-3.5 h-3.5 <%= controller_name == 'recurrences' ? 'text-blue-600' : 'text-slate-400' %>" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
                   </svg>
                   <span>Recorrências</span>
@@ -62,18 +62,18 @@
             </div>
 
             <!-- User Menu & Logout -->
-            <div class="flex items-center gap-3">
-              <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-100/70 border border-slate-200/60">
-                <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">
+            <div class="flex items-center gap-2.5">
+              <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-100/70 border border-slate-200/60">
+                <div class="w-6 h-6 rounded-md bg-blue-600 text-white font-bold text-[11px] flex items-center justify-center">
                   <%= Current.user.name.first(2).upcase %>
                 </div>
                 <div class="hidden sm:flex flex-col text-left">
-                  <span class="text-xs font-semibold text-slate-800 leading-tight"><%= Current.user.name %></span>
-                  <span class="text-[11px] text-slate-500 leading-tight">@<%= Current.user.username %></span>
+                  <span class="text-xs font-semibold text-slate-800 leading-none"><%= Current.user.name %></span>
+                  <span class="text-[10px] text-slate-500 leading-tight">@<%= Current.user.username %></span>
                 </div>
               </div>
 
-              <%= button_to logout_path, method: :delete, class: "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-rose-700 bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 rounded-xl transition-all cursor-pointer shadow-2xs" do %>
+              <%= button_to logout_path, method: :delete, class: "inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:text-rose-700 bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 rounded-lg transition-all cursor-pointer shadow-2xs" do %>
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
                 </svg>
@@ -84,8 +84,8 @@
         </div>
       </header>
 
-      <!-- Main Application Container (Fluid Widescreen Layout) -->
-      <main class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
+      <!-- Main Application Container (Fluid 100% Widescreen Layout) -->
+      <main class="w-full px-4 sm:px-6 lg:px-8 py-4 flex-1">
         <%= yield %>
       </main>
     <% else %>
