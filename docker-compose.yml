@@ -31,6 +31,34 @@ services:
       timeout: 5s
       retries: 5
 
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: sqr_finances_web
+    command: bin/dev
+    restart: unless-stopped
+    volumes:
+      - .:/rails
+      - bundle_data:/usr/local/bundle
+    ports:
+      - "3000:3000"
+    environment:
+      RAILS_ENV: development
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-sqr_finances}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sqr_finances_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-sqr_finances_development}
+      REDIS_URL: redis://redis:6379/1
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    stdin_open: true
+    tty: true
+
 volumes:
   postgres_data:
   redis_data:
+  bundle_data:
