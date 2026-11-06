@@ -42,8 +42,8 @@
           <%= link_to "Ano", dashboard_path(period: "year"),
                       class: "py-1.5 px-2.5 text-xs font-semibold rounded-lg transition-all text-center flex items-center justify-center cursor-pointer #{ @period == 'year' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900' }",
                       data: { turbo_action: "advance" } %>
-          <%= link_to "Custom", dashboard_path(period: "custom"),
-                      class: "py-1.5 px-2.5 text-xs font-semibold rounded-lg transition-all text-center flex items-center justify-center cursor-pointer #{ @period == 'custom' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900' }",
+          <%= link_to "Personalizado", dashboard_path(period: "custom"),
+                      class: "py-1.5 px-2 text-xs font-semibold rounded-lg transition-all text-center flex items-center justify-center cursor-pointer #{ @period == 'custom' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900' }",
                       data: { turbo_action: "advance" } %>
         </div>
 
