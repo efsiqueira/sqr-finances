@@ -30,7 +30,7 @@ Este documento consolida o acompanhamento operacional e o status de implementaç
 | `T-006` | 🟡 Pronta | [TS-T006](./TS-T006-recurrence-model-and-soft-delete.md) | Migration & Model Recurrence (Soft-Delete) | `feat/T-006-recurrence-model-and-soft-delete` | `T-003` | `ADR-002` |
 | `T-007` | 🔴 Bloqueada | [TS-T007](./TS-T007-recurrence-execution-audit-model.md) | Migration & Model RecurrenceExecution (Idempotência) | `feat/T-007-recurrence-execution-audit-model` | `T-005, T-006` | `ADR-004` |
 | `T-008` | 🔴 Bloqueada | [TS-T008](./TS-T008-financial-aggregation-service.md) | FinancialAggregationService (SQL Pushdown) | `feat/T-008-financial-aggregation-service` | `T-005` | `ADR-001` |
-| `T-009` | 🔴 Bloqueada | [TS-T009](./TS-T009-recurrence-execution-service.md) | RecurrenceExecutionService (Materialização Atômica) | `feat/T-009-recurrence-execution-service` | `T-007` | `ADR-004` / `ADR-002` |
+| `T-009` | 🟢 Concluída | [TS-T009](./TS-T009-recurrence-execution-service.md) | RecurrenceExecutionService (Materialização Atômica) | `feat/T-009-recurrence-execution-service` | `T-007` | `ADR-004` / `ADR-002` |
 | `T-010` | 🔴 Bloqueada | [TS-T010](./TS-T010-recurrence-processor-and-workers.md) | RecurrenceProcessorService & Workers Sidekiq | `feat/T-010-recurrence-processor-and-workers` | `T-002, T-009` | `ADR-010` |
 | `T-011` | 🔴 Bloqueada | [TS-T011](./TS-T011-dashboard-temporal-filters-hotwire.md) | Dashboard & Filtros com Turbo Frames (RF-007, RF-008) | `feat/T-011-dashboard-temporal-filters-hotwire` | `T-004, T-008` | `ADR-003` |
 | `T-012` | 🔴 Bloqueada | [TS-T012](./TS-T012-reactive-transactions-crud-hotwire.md) | CRUD Reativo de Transações Hotwire (RF-002, RF-003) | `feat/T-012-reactive-transactions-crud-hotwire` | `T-011` | `ADR-003` |
@@ -241,18 +241,18 @@ flowchart TD
 
 ### Onda 5: Motor de Recorrência & Dashboard
 
-#### [ ] `T-009`: Implementação do RecurrenceExecutionService (Materialização Atômica e Idempotente)
-- **Status:** 🔴 **Bloqueada**
+#### [x] `T-009`: Implementação do RecurrenceExecutionService (Materialização Atômica e Idempotente)
+- **Status:** 🟢 **Concluída**
 - **Tech Spec:** [TS-T009-recurrence-execution-service.md](./TS-T009-recurrence-execution-service.md)
 - **Branch:** `feat/T-009-recurrence-execution-service`
 - **Dependência:** `T-007`
 - **ADR a Atualizar:** `ADR-002` e `ADR-004`
 - **Definition of Done (DoD):**
-  - [ ] `app/services/recurrence_execution_service.rb` implementado com execução atômica via `ActiveRecord::Base.transaction`.
-  - [ ] Tratamento transparente de duplicidade (`ActiveRecord::RecordNotUnique`) garantindo idempotência estrita.
-  - [ ] `bundle exec rspec spec/services/recurrence_execution_service_spec.rb` passa com 0 falhas.
-  - [ ] `bundle exec rubocop` sem ofensas.
-  - [ ] Atualizar `ADR-002` e `ADR-004` em `docs/adrs/` com as referências ao serviço implementado.
+  - [x] `app/services/recurrence_execution_service.rb` implementado com execução atômica via `ActiveRecord::Base.transaction`.
+  - [x] Tratamento transparente de duplicidade (`ActiveRecord::RecordNotUnique`) garantindo idempotência estrita.
+  - [x] `bundle exec rspec spec/services/recurrence_execution_service_spec.rb` passa com 0 falhas.
+  - [x] `bundle exec rubocop` sem ofensas.
+  - [x] Atualizar `ADR-002` e `ADR-004` em `docs/adrs/` com as referências ao serviço implementado.
 
 #### [ ] `T-011`: Dashboard e Filtros Temporais com Turbo Frames (RF-007, RF-008)
 - **Status:** 🔴 **Bloqueada**

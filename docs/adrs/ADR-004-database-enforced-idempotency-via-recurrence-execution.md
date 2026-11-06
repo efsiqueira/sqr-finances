@@ -160,12 +160,11 @@ When a duplicate execution is attempted (either concurrently by two workers or s
 
 - Migration: `db/migrate/20261105223000_create_recurrence_executions.rb` defining the table, foreign keys (`ON DELETE RESTRICT`, `ON DELETE SET NULL`), and `uq_recurrence_cycle`.
 - Model: `app/models/recurrence_execution.rb` with associations (`belongs_to :recurrence`, `belongs_to :financial_transaction`), validations, and `.chronological` scope.
+- Service: `app/services/recurrence_execution_service.rb` orchestrating atomic transaction materialization and execution registration inside `ActiveRecord::Base.transaction`, capturing `ActiveRecord::RecordNotUnique` and duplicate validation errors to enforce zero duplication (`RF-005`).
 - Factory: `spec/factories/recurrence_executions.rb`.
-- Unit tests: `spec/models/recurrence_execution_spec.rb` verifying:
-  - Model and DB validations for `scheduled_for` presence and scoped uniqueness.
-  - PostgreSQL `ActiveRecord::RecordNotUnique` exception raised when attempting duplicate cycle insertion via `save(validate: false)`.
-  - `ON DELETE SET NULL` preserving execution record upon `transaction.destroy!` or SQL `delete`.
-  - `ON DELETE RESTRICT` blocking recurrence physical deletion via `ActiveRecord::DeleteRestrictionError` and SQL `ActiveRecord::InvalidForeignKey`.
+- Unit tests:
+  - `spec/models/recurrence_execution_spec.rb` verifying model validations, chronological scoping, database unique constraint violation handling, and foreign key behaviors (`ON DELETE SET NULL`, `ON DELETE RESTRICT`).
+  - `spec/services/recurrence_execution_service_spec.rb` verifying successful materialization, strict idempotency across duplicate calls, audit preservation upon transaction deletion, ledger immutability (`RF-006`), and state guards.
 
 ---
 
@@ -175,4 +174,5 @@ When a duplicate execution is attempted (either concurrently by two workers or s
 - [HLD-001: Arquitetura Monólito Modular Hotwire](../../hlds/HLD-001-arquitetura-monolito-modular-hotwire.md) - ADR-004
 - [TS-001: Mecanismo de Movimentações, Recorrências e Agregação](../TS-001-movimentacoes-recorrencias-agregacao.md) - DDL e Seção 2.3
 - [TS-T007: Migration e Model de Execuções de Recorrência](../tech-specs/tasks/TS-T007-recurrence-execution-audit-model.md)
+- [TS-T009: Implementação do RecurrenceExecutionService](../tech-specs/tasks/TS-T009-recurrence-execution-service.md)
 - [Draft ADR: database-enforced-idempotency-via-recurrence-execution.md](./potential-adrs/must-document/REC/database-enforced-idempotency-via-recurrence-execution.md)

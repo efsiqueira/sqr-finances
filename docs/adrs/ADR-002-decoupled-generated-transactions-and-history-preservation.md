@@ -124,8 +124,11 @@ WHERE deleted_at IS NULL;
 
 - Migration: `db/migrate/20261105220000_create_recurrences.rb`.
 - Model: `app/models/recurrence.rb` with validations, lifecycle scopes (`.not_deleted`, `.active`), `#deleted?`, and `#soft_delete!`.
+- Service: `app/services/recurrence_execution_service.rb` materializing independent `Transaction` instances and recording executions in `recurrence_executions` to guarantee accounting ledger decoupling and history preservation (`RF-006`).
 - Factory: `spec/factories/recurrences.rb`.
-- Unit tests: `spec/models/recurrence_spec.rb` verifying all validations, lifecycle scopes, soft-delete mechanics, and PostgreSQL `CHECK` constraints (`chk_rec_amount`, `chk_rec_transaction_type`, `chk_rec_frequency`, `chk_rec_payment_method`, `chk_rec_dates`).
+- Unit tests:
+  - `spec/models/recurrence_spec.rb` verifying all validations, lifecycle scopes, soft-delete mechanics, and PostgreSQL `CHECK` constraints (`chk_rec_amount`, `chk_rec_transaction_type`, `chk_rec_frequency`, `chk_rec_payment_method`, `chk_rec_dates`).
+  - `spec/services/recurrence_execution_service_spec.rb` verifying that modifications or soft deletion of recurrence rules do not alter previously materialized transactions.
 - Architectural alignment: Settles the schema modeling discrepancy between early diagrams and authoritative monolithic design specs, confirming `transactions` has no `recurrence_id`.
 
 ---
@@ -136,4 +139,5 @@ WHERE deleted_at IS NULL;
 - [HLD-001: Arquitetura Monólito Modular Hotwire](../../hlds/HLD-001-arquitetura-monolito-modular-hotwire.md) - ADR-002
 - [TS-001: Mecanismo de Movimentações, Recorrências e Agregação](../TS-001-movimentacoes-recorrencias-agregacao.md)
 - [TS-T006: Migration e Model de Recorrências (Recurrence)](../tech-specs/tasks/TS-T006-recurrence-model-and-soft-delete.md)
+- [TS-T009: Implementação do RecurrenceExecutionService](../tech-specs/tasks/TS-T009-recurrence-execution-service.md)
 - [Draft ADR: decoupled-generated-transactions-from-recurrence-rules.md](./potential-adrs/must-document/REC/decoupled-generated-transactions-from-recurrence-rules.md)
