@@ -1,0 +1,44 @@
+<div class="w-full max-w-4xl mx-auto py-6 space-y-6">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Regras de Recorrência</h1>
+      <p class="text-sm text-gray-500 mt-1">Configure receitas e despesas periódicas geradas automaticamente.</p>
+    </div>
+  </div>
+
+  <% if flash[:notice] %>
+    <div class="p-4 text-sm text-green-800 rounded-lg bg-green-50 border border-green-200" role="alert">
+      <%= flash[:notice] %>
+    </div>
+  <% end %>
+
+  <% if flash[:alert] %>
+    <div class="p-4 text-sm text-red-800 rounded-lg bg-red-50 border border-red-200" role="alert">
+      <%= flash[:alert] %>
+    </div>
+  <% end %>
+
+  <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+    <h2 class="text-lg font-semibold text-gray-900 mb-4">Nova Regra de Recorrência</h2>
+    <%= turbo_frame_tag "new_recurrence_form" do %>
+      <%= render "form", recurrence: @recurrence %>
+    <% end %>
+  </div>
+
+  <div class="space-y-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-lg font-semibold text-gray-900">Recorrências Cadastradas</h2>
+      <span class="text-xs text-gray-500">Exclusões preservam todas as movimentações passadas</span>
+    </div>
+
+    <div id="recurrences_list" class="space-y-3">
+      <%= render @recurrences %>
+    </div>
+
+    <% if @recurrences.empty? %>
+      <div id="empty_state" class="text-center py-12 bg-white rounded-xl border border-gray-200 shadow-sm">
+        <p class="text-sm text-gray-500">Nenhuma regra de recorrência cadastrada ainda.</p>
+      </div>
+    <% end %>
+  </div>
+</div>

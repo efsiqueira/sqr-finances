@@ -1,0 +1,68 @@
+<%= turbo_frame_tag dom_id(recurrence) do %>
+  <div class="p-4 bg-white rounded-xl border border-gray-200 shadow-sm hover:border-gray-300 transition flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="space-y-1">
+      <div class="flex items-center space-x-2">
+        <h3 class="text-base font-semibold text-gray-900"><%= recurrence.title %></h3>
+        <% if recurrence.income? %>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+            Receita
+          </span>
+        <% else %>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+            Despesa
+          </span>
+        <% end %>
+        <% if recurrence.active? %>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+            <span class="w-1.5 h-1.5 mr-1.5 bg-emerald-500 rounded-full"></span>
+            Ativa
+          </span>
+        <% else %>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+            <span class="w-1.5 h-1.5 mr-1.5 bg-gray-400 rounded-full"></span>
+            Pausada
+          </span>
+        <% end %>
+      </div>
+
+      <div class="text-xs text-gray-500 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span>
+          <strong class="font-medium text-gray-700">Frequência:</strong>
+          <%= { "weekly" => "Semanal", "monthly" => "Mensal", "yearly" => "Anual" }[recurrence.frequency] || recurrence.frequency %>
+        </span>
+        <% if recurrence.expense? && recurrence.payment_method.present? %>
+          <span>
+            <strong class="font-medium text-gray-700">Pagamento:</strong>
+            <%= { "pix" => "Pix", "debit" => "Cartão de Débito", "boleto" => "Boleto", "cash" => "Dinheiro" }[recurrence.payment_method] || recurrence.payment_method %>
+          </span>
+        <% end %>
+        <span>
+          <strong class="font-medium text-gray-700">Início:</strong>
+          <%= recurrence.start_date.strftime("%d/%m/%Y") %>
+        </span>
+        <% if recurrence.end_date.present? %>
+          <span>
+            <strong class="font-medium text-gray-700">Término:</strong>
+            <%= recurrence.end_date.strftime("%d/%m/%Y") %>
+          </span>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between md:justify-end gap-3 border-t md:border-t-0 pt-3 md:pt-0">
+      <div class="text-right">
+        <span class="text-base font-bold <%= recurrence.income? ? 'text-green-600' : 'text-gray-900' %>">
+          <%= number_to_currency(recurrence.amount, unit: "R$ ", separator: ",", delimiter: ".") %>
+        </span>
+      </div>
+
+      <div class="flex items-center space-x-2">
+        <%= button_to toggle_active_recurrence_path(recurrence), method: :patch, class: "text-xs font-medium px-2.5 py-1.5 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition cursor-pointer" do %>
+          <%= recurrence.active? ? "Pausar" : "Reativar" %>
+        <% end %>
+        <%= link_to "Editar", edit_recurrence_path(recurrence), class: "text-xs font-medium px-2.5 py-1.5 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition cursor-pointer" %>
+        <%= button_to "Excluir", recurrence_path(recurrence), method: :delete, data: { turbo_confirm: "Tem certeza que deseja excluir esta regra de recorrência? Transações passadas serão preservadas." }, class: "text-xs font-medium px-2.5 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 transition cursor-pointer" %>
+      </div>
+    </div>
+  </div>
+<% end %>

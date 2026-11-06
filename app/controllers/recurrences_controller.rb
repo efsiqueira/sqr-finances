@@ -1,0 +1,83 @@
+# frozen_string_literal: true
+
+class RecurrencesController < ApplicationController
+  before_action :set_recurrence, only: %i[edit update destroy toggle_active]
+
+  def index
+    @recurrences = Current.user.recurrences.not_deleted.order(created_at: :desc)
+    @recurrence = Current.user.recurrences.new(
+      start_date: Date.current,
+      transaction_type: "expense",
+      frequency: "monthly"
+    )
+  end
+
+  def create
+    @recurrence = Current.user.recurrences.new(recurrence_params)
+
+    if @recurrence.save
+      respond_to do |format|
+        format.turbo_stream
+        format.html { redirect_to recurrences_path, notice: "Regra de recorrência criada." }
+      end
+    else
+      @recurrences = Current.user.recurrences.not_deleted.order(created_at: :desc)
+      respond_to do |format|
+        format.turbo_stream { render :index, status: :unprocessable_entity, formats: [ :html ] }
+        format.html { render :index, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  def edit; end
+
+  def update
+    if @recurrence.update(recurrence_params)
+      respond_to do |format|
+        format.turbo_stream
+        format.html { redirect_to recurrences_path, notice: "Regra de recorrência atualizada." }
+      end
+    else
+      respond_to do |format|
+        format.turbo_stream { render :edit, status: :unprocessable_entity, formats: [ :html ] }
+        format.html { render :edit, status: :unprocessable_entity }
+      end
+    end
+  end
+
+  def toggle_active
+    @recurrence.update!(active: !@recurrence.active?)
+    respond_to do |format|
+      format.turbo_stream { render :update }
+      format.html { redirect_to recurrences_path, notice: "Status da recorrência atualizado." }
+    end
+  end
+
+  def destroy
+    @recurrence.soft_delete!
+
+    respond_to do |format|
+      format.turbo_stream
+      format.html { redirect_to recurrences_path, status: :see_other, notice: "Regra de recorrência removida." }
+    end
+  end
+
+  private
+
+  def set_recurrence
+    @recurrence = Current.user.recurrences.not_deleted.find(params[:id])
+  end
+
+  def recurrence_params
+    params.require(:recurrence).permit(
+      :title,
+      :amount,
+      :transaction_type,
+      :payment_method,
+      :frequency,
+      :start_date,
+      :end_date,
+      :active
+    )
+  end
+end
