@@ -1,0 +1,79 @@
+<% metrics = local_assigns[:metrics] || @metrics %>
+
+<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+  <!-- Card 1: Receitas (Entradas) -->
+  <div class="bg-white overflow-hidden shadow rounded-lg border-l-4 border-green-500 p-5" data-testid="card-income">
+    <div class="flex items-center">
+      <div class="flex-shrink-0 bg-green-100 rounded-md p-3">
+        <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12" />
+        </svg>
+      </div>
+      <div class="ml-5 w-0 flex-1">
+        <dl>
+          <dt class="text-sm font-medium text-gray-500 truncate">Total Entradas</dt>
+          <dd class="text-xl font-bold text-green-600">
+            <%= format_currency(metrics.total_income) %>
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 2: Despesas (Saídas) -->
+  <div class="bg-white overflow-hidden shadow rounded-lg border-l-4 border-red-500 p-5" data-testid="card-expense">
+    <div class="flex items-center">
+      <div class="flex-shrink-0 bg-red-100 rounded-md p-3">
+        <svg class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 13l-5 5m0 0l-5-5m5 5V6" />
+        </svg>
+      </div>
+      <div class="ml-5 w-0 flex-1">
+        <dl>
+          <dt class="text-sm font-medium text-gray-500 truncate">Total Saídas</dt>
+          <dd class="text-xl font-bold text-red-600">
+            <%= format_currency(metrics.total_expense) %>
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 3: Resultado do Período -->
+  <div class="bg-white overflow-hidden shadow rounded-lg border-l-4 <%= metrics.period_result >= 0 ? 'border-blue-500' : 'border-orange-500' %> p-5" data-testid="card-period-result">
+    <div class="flex items-center">
+      <div class="flex-shrink-0 <%= metrics.period_result >= 0 ? 'bg-blue-100' : 'bg-orange-100' %> rounded-md p-3">
+        <svg class="h-6 w-6 <%= metrics.period_result >= 0 ? 'text-blue-600' : 'text-orange-600' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+      </div>
+      <div class="ml-5 w-0 flex-1">
+        <dl>
+          <dt class="text-sm font-medium text-gray-500 truncate">Resultado do Período</dt>
+          <dd class="text-xl font-bold <%= metrics.period_result >= 0 ? 'text-blue-600' : 'text-orange-600' %>">
+            <%= format_currency(metrics.period_result) %>
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 4: Saldo Acumulado -->
+  <div class="bg-white overflow-hidden shadow rounded-lg border-l-4 <%= metrics.accumulated_balance >= 0 ? 'border-indigo-500' : 'border-red-500' %> p-5" data-testid="card-accumulated-balance">
+    <div class="flex items-center">
+      <div class="flex-shrink-0 <%= metrics.accumulated_balance >= 0 ? 'bg-indigo-100' : 'bg-red-100' %> rounded-md p-3">
+        <svg class="h-6 w-6 <%= metrics.accumulated_balance >= 0 ? 'text-indigo-600' : 'text-red-600' %>" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div class="ml-5 w-0 flex-1">
+        <dl>
+          <dt class="text-sm font-medium text-gray-500 truncate">Saldo Acumulado</dt>
+          <dd class="text-xl font-bold <%= metrics.accumulated_balance >= 0 ? 'text-indigo-600' : 'text-red-600' %>">
+            <%= format_currency(metrics.accumulated_balance) %>
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>

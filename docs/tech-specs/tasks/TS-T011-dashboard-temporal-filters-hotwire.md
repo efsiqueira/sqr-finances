@@ -133,7 +133,7 @@ Em `spec/requests/dashboard_spec.rb`, validar:
 
 ## 5. Definition of Done (DoD)
 
-- [ ] `DashboardController`, `PeriodFilterable` e views com Turbo Frames implementados.
-- [ ] `bundle exec rspec spec/requests/dashboard_spec.rb` passa com 0 falhas.
-- [ ] `bundle exec rubocop` sem ofensas.
-- [ ] Formalizar a `docs/adrs/ADR-003-server-driven-reactive-ui-with-rails-8-and-hotwire.md` a partir do rascunho em `potential-adrs/must-document/WEB/`.
+- [x] `DashboardController`, `PeriodFilterable` e views com Turbo Frames implementados.
+- [x] `bundle exec rspec spec/requests/dashboard_spec.rb` passa com 0 falhas.
+- [x] `bundle exec rubocop` sem ofensas.
+- [x] Formalizar a `docs/adrs/ADR-003-server-driven-reactive-ui-with-rails-8-and-hotwire.md` a partir do rascunho em `potential-adrs/must-document/WEB/`.

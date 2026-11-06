@@ -13,5 +13,6 @@ Rails.application.routes.draw do
   end
 
   get "up" => "rails/health#show", as: :rails_health_check
-  root "sessions#new" # Será atualizado para dashboard#index na T-011
+  get "dashboard", to: "dashboard#index", as: :dashboard
+  root "dashboard#index"
 end
