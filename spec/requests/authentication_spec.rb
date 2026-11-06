@@ -10,6 +10,15 @@ RSpec.describe "Authentication and Tenant Isolation", type: :request do
       expect(response.body).to include('data-controller="theme"')
       expect(response.body).to include('data-action="click->theme#toggle"')
     end
+
+    it "displays the password policy hint according to the environment" do
+      get signup_path
+      expect(response.body).to include("A senha deve conter no mínimo 8 caracteres (ambiente local).")
+
+      allow(Rails.env).to receive(:production?).and_return(true)
+      get signup_path
+      expect(response.body).to include("A senha deve conter no mínimo 10 caracteres, pelo menos uma letra maiúscula e um caractere especial.")
+    end
   end
 
   describe "GET /login (SessionsController)" do
@@ -65,6 +74,48 @@ RSpec.describe "Authentication and Tenant Isolation", type: :request do
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(session[:user_id]).to be_nil
+    end
+
+    context "when testing password policies in different environments" do
+      it "allows 8-character simple password in local/development environment" do
+        local_params = {
+          user: {
+            name: "Local Dev",
+            username: "local_dev",
+            email: "local@example.com",
+            password: "simplepassword",
+            password_confirmation: "simplepassword"
+          }
+        }
+
+        expect {
+          post signup_path, params: local_params
+        }.to change(User, :count).by(1)
+        expect(response).to redirect_to(root_path)
+      end
+
+      it "enforces strong password policy in production environment" do
+        allow(Rails.env).to receive(:production?).and_return(true)
+
+        weak_params = {
+          user: {
+            name: "Prod User",
+            username: "prod_user",
+            email: "prod@example.com",
+            password: "weakpassword",
+            password_confirmation: "weakpassword"
+          }
+        }
+
+        expect {
+          post signup_path, params: weak_params
+        }.not_to change(User, :count)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.body).to include(
+          "deve conter no mínimo 10 caracteres, pelo menos uma letra maiúscula e um caractere especial"
+        )
+      end
     end
   end
 
