@@ -74,9 +74,9 @@
 | In-Database SQL Pushdown Aggregation with Bounded Temporal Window | Performance | 90 | [Formal ADR](../adrs/ADR-001-dynamic-balance-derivation-and-sql-pushdown.md) | Formalized (ADR-001) |
 
 ### Module: ASYNC
-| Title | Category | Score | File |
-|-------|----------|-------|------|
-| Fan-Out Cron Scheduling Pattern for Recurring Transactions | Architecture | 95 | [Link](./potential-adrs/consider/ASYNC/fan-out-cron-scheduling-for-recurring-transactions.md) |
+| Title | Category | Score | File | Status |
+|-------|----------|-------|------|--------|
+| Fan-Out Cron Scheduling Pattern for Recurring Transactions | Architecture | 95 | [Formal ADR](../adrs/ADR-010-fan-out-cron-scheduling-for-recurring-transactions.md) | Formalized (ADR-010) |
 
 ---
 

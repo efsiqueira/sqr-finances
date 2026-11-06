@@ -147,8 +147,8 @@ recurrence_scheduler:
 
 ## 5. Definition of Done (DoD)
 
-- [ ] `RecurrenceProcessorService`, `RecurrenceSchedulerWorker` e `RecurrenceWorker` implementados.
-- [ ] `config/schedule.yml` configurado com o cron diário `5 0 * * * UTC`.
-- [ ] `bundle exec rspec spec/services/recurrence_processor_service_spec.rb spec/workers/` passa com 0 falhas.
-- [ ] `bundle exec rubocop` sem ofensas.
-- [ ] Formalizar a `docs/adrs/ADR-010-fan-out-cron-scheduling-for-recurring-transactions.md` a partir do rascunho em `potential-adrs/consider/ASYNC/`.
+- [x] `RecurrenceProcessorService`, `RecurrenceSchedulerWorker` e `RecurrenceWorker` implementados.
+- [x] `config/schedule.yml` configurado com o cron diário `5 0 * * * UTC`.
+- [x] `bundle exec rspec spec/services/recurrence_processor_service_spec.rb spec/workers/` passa com 0 falhas.
+- [x] `bundle exec rubocop` sem ofensas.
+- [x] Formalizar a `docs/adrs/ADR-010-fan-out-cron-scheduling-for-recurring-transactions.md` a partir do rascunho em `potential-adrs/consider/ASYNC/`.
