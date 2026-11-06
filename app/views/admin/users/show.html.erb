@@ -9,9 +9,9 @@
   </div>
 
   <!-- User Hero Header Card -->
-  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div class="flex items-center gap-3.5 min-w-0">
-      <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-extrabold text-base flex items-center justify-center shadow-xs flex-shrink-0">
+      <div class="w-12 h-12 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-extrabold text-base flex items-center justify-center shadow-xs flex-shrink-0">
         <%= @user.initials %>
       </div>
       <div class="min-w-0">
@@ -39,11 +39,11 @@
         <%= button_to toggle_admin_admin_user_path(@user),
                       method: :patch,
                       data: { turbo_confirm: @user.admin? ? "Deseja revogar o acesso de administrador de #{@user.name}?" : "Deseja promover #{@user.name} a administrador?" },
-                      class: "px-3.5 py-2 text-xs font-semibold rounded-xl #{ @user.admin? ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800' : 'bg-purple-600 hover:bg-purple-700 text-white shadow-xs' } transition-all cursor-pointer" do %>
+                      class: "px-3.5 py-2 text-xs font-semibold rounded-lg #{ @user.admin? ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800' : 'bg-purple-600 hover:bg-purple-700 text-white shadow-xs' } transition-all cursor-pointer" do %>
           <%= @user.admin? ? "Revogar Privilégio de Admin" : "Promover a Administrador" %>
         <% end %>
       <% else %>
-        <span class="px-3 py-1.5 text-xs font-semibold text-slate-400 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
+        <span class="px-3 py-1.5 text-xs font-semibold text-slate-400 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
           Sua Conta
         </span>
       <% end %>
@@ -52,28 +52,28 @@
 
   <!-- User Financial KPI Metrics -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+    <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
       <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Receitas</div>
       <div class="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">
         <%= format_currency(@total_income) %>
       </div>
     </div>
 
-    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+    <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
       <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Despesas</div>
       <div class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
         <%= format_currency(@total_expense) %>
       </div>
     </div>
 
-    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+    <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
       <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Saldo Histórico</div>
       <div class="text-lg sm:text-xl font-bold mt-1 tabular-nums <%= @balance.negative? ? 'text-rose-600 dark:text-rose-400' : 'text-blue-600 dark:text-blue-400' %>">
         <%= format_currency(@balance) %>
       </div>
     </div>
 
-    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+    <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
       <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Movimentações / Recorrências</div>
       <div class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
         <%= @transactions_count %> / <%= @recurrences_count %>
@@ -84,7 +84,7 @@
   <!-- Split Grid: User's Recent Transactions & Recurrences -->
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
     <!-- Transactions Card -->
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-2xs overflow-hidden">
       <div class="p-4 border-b border-slate-100 dark:border-slate-800">
         <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
           <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -117,7 +117,7 @@
     </div>
 
     <!-- Recurrences Card -->
-    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-2xs overflow-hidden">
       <div class="p-4 border-b border-slate-100 dark:border-slate-800">
         <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
           <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
