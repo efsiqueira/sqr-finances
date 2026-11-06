@@ -85,7 +85,7 @@ Em `spec/services/recurrence_execution_service_spec.rb`, validar:
 
 ## 5. Definition of Done (DoD)
 
-- [ ] `app/services/recurrence_execution_service.rb` implementado.
-- [ ] `bundle exec rspec spec/services/recurrence_execution_service_spec.rb` passa com 0 falhas.
-- [ ] `bundle exec rubocop` sem ofensas.
-- [ ] Atualizar `ADR-002` e `ADR-004` em `docs/adrs/` referenciando `app/services/recurrence_execution_service.rb`.
+- [x] `app/services/recurrence_execution_service.rb` implementado.
+- [x] `bundle exec rspec spec/services/recurrence_execution_service_spec.rb` passa com 0 falhas.
+- [x] `bundle exec rubocop` sem ofensas.
+- [x] Atualizar `ADR-002` e `ADR-004` em `docs/adrs/` referenciando `app/services/recurrence_execution_service.rb`.
