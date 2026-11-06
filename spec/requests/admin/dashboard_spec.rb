@@ -11,20 +11,16 @@ RSpec.describe "Admin::DashboardController", type: :request do
   end
 
   describe "Access restrictions" do
-    it "redirects unauthenticated user to login" do
-      get admin_root_path
-      expect(response).to redirect_to(login_path)
-      follow_redirect!
-      expect(response.body).to include("Faça login para continuar.")
+    it "returns 404 not found for unauthenticated user" do
+      get "/admin"
+      expect(response).to have_http_status(:not_found)
     end
 
-    it "redirects regular (non-admin) user to root_path with access denied alert" do
+    it "returns 404 not found for regular (non-admin) user" do
       sign_in(regular_user)
 
-      get admin_root_path
-      expect(response).to redirect_to(root_path)
-      follow_redirect!
-      expect(flash[:alert]).to eq("Acesso não autorizado. Área restrita a administradores.")
+      get "/admin"
+      expect(response).to have_http_status(:not_found)
     end
   end
 

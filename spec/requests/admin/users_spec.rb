@@ -11,13 +11,16 @@ RSpec.describe "Admin::UsersController", type: :request do
   end
 
   describe "Access restrictions" do
-    it "redirects non-admin users to root_path" do
+    it "returns 404 not found for unauthenticated users" do
+      get "/admin/users"
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "returns 404 not found for non-admin users" do
       sign_in(regular_user)
 
-      get admin_users_path
-      expect(response).to redirect_to(root_path)
-      follow_redirect!
-      expect(flash[:alert]).to eq("Acesso não autorizado. Área restrita a administradores.")
+      get "/admin/users"
+      expect(response).to have_http_status(:not_found)
     end
   end
 

@@ -28,14 +28,16 @@ Rails.application.routes.draw do
 
   resource :profile, only: %i[edit update]
 
-  namespace :admin do
-    root to: "dashboard#index"
-    resources :users, only: %i[index show] do
-      patch :toggle_admin, on: :member
+  constraints AdminConstraint.new do
+    namespace :admin do
+      root to: "dashboard#index"
+      resources :users, only: %i[index show] do
+        patch :toggle_admin, on: :member
+      end
     end
-  end
 
-  mount Sidekiq::Web => "/admin/sidekiq", constraints: AdminConstraint.new
+    mount Sidekiq::Web => "/admin/sidekiq"
+  end
 
   get "up" => "rails/health#show", as: :rails_health_check
   get "dashboard", to: "dashboard#index", as: :dashboard
