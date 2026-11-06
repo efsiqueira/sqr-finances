@@ -25,14 +25,14 @@
                     inline_edit_target: "form",
                     action: "submit->inline-edit#submit"
                   },
-                  class: "hidden items-center") do |f| %>
+                  class: "hidden items-center w-full max-w-xs") do |f| %>
       <%= f.text_field :title,
                        value: transaction.title,
                        data: {
                          inline_edit_target: "input",
                          action: "keydown->inline-edit#handleKeydown blur->inline-edit#saveOnBlur"
                        },
-                       class: "px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-blue-500 dark:border-blue-400 rounded-md text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 w-48 shadow-2xs" %>
+                       class: "px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-blue-500 dark:border-blue-400 rounded-md text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 w-full min-w-[160px] shadow-2xs" %>
     <% end %>
   </td>
 
