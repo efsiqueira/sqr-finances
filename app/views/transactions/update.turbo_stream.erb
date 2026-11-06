@@ -1,7 +1,9 @@
 <%= turbo_stream.replace dom_id(@transaction), partial: "transactions/row", locals: { transaction: @transaction } %>
 <%= turbo_stream.replace "dashboard_metrics", partial: "dashboard/metrics", locals: { metrics: @metrics } %>
-<%= turbo_stream.replace "transaction_form_container" do %>
-  <%= turbo_frame_tag "transaction_form_container" do %>
-    <%= render "transactions/form", transaction: Current.user.transactions.new(occurred_at: Time.current, transaction_type: "expense") %>
+<% unless params[:inline] %>
+  <%= turbo_stream.replace "transaction_form_container" do %>
+    <%= turbo_frame_tag "transaction_form_container" do %>
+      <%= render "transactions/form", transaction: Current.user.transactions.new(occurred_at: Time.current, transaction_type: "expense") %>
+    <% end %>
   <% end %>
 <% end %>

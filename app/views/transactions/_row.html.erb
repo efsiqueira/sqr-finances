@@ -4,40 +4,136 @@
     <%= transaction.occurred_at.strftime("%d/%m/%Y") %>
   </td>
 
-  <!-- Título (12px) -->
-  <td class="px-4 py-2 whitespace-nowrap">
-    <div class="text-xs font-semibold text-slate-900 dark:text-slate-100"><%= transaction.title %></div>
-  </td>
+  <!-- Título (com Edição Inline) -->
+  <td class="px-4 py-2 whitespace-nowrap" data-controller="inline-edit">
+    <div data-inline-edit-target="display"
+         data-action="click->inline-edit#start"
+         class="group/edit inline-flex items-center gap-1.5 cursor-pointer rounded px-1.5 py-0.5 -mx-1.5 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"
+         title="Clique para editar título">
+      <span data-inline-edit-target="text" class="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate max-w-[200px] sm:max-w-xs block">
+        <%= transaction.title %>
+      </span>
+      <svg class="w-3 h-3 text-slate-400 opacity-0 group-hover/edit:opacity-100 transition-opacity flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Z" />
+      </svg>
+    </div>
 
-  <!-- Tipo (Badge 11px) -->
-  <td class="px-4 py-2 whitespace-nowrap">
-    <% if transaction.income? %>
-      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-        Receita
-      </span>
-    <% else %>
-      <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/60">
-        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-        Despesa
-      </span>
+    <%= form_with(model: transaction,
+                  url: transaction_path(transaction, inline: true),
+                  method: :patch,
+                  data: {
+                    inline_edit_target: "form",
+                    action: "submit->inline-edit#submit"
+                  },
+                  class: "hidden items-center") do |f| %>
+      <%= f.text_field :title,
+                       value: transaction.title,
+                       data: {
+                         inline_edit_target: "input",
+                         action: "keydown->inline-edit#handleKeydown blur->inline-edit#saveOnBlur"
+                       },
+                       class: "px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-blue-500 dark:border-blue-400 rounded-md text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 w-48 shadow-2xs" %>
     <% end %>
   </td>
 
-  <!-- Pagamento (Badge 11px) -->
+  <!-- Tipo (com Seletor Inline) -->
+  <td class="px-4 py-2 whitespace-nowrap">
+    <div class="relative inline-block" data-controller="inline-badge">
+      <button type="button"
+              data-inline-badge-target="button"
+              data-action="click->inline-badge#toggle"
+              aria-haspopup="true"
+              aria-expanded="false"
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer select-none hover:shadow-xs group <%= transaction.income? ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/60' : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/60 hover:bg-rose-100/70 dark:hover:bg-rose-900/60' %>"
+              title="Alterar tipo">
+        <span class="w-1.5 h-1.5 rounded-full <%= transaction.income? ? 'bg-emerald-500' : 'bg-rose-500' %>"></span>
+        <span><%= transaction.income? ? "Receita" : "Despesa" %></span>
+        <svg class="w-2.5 h-2.5 opacity-60 group-hover:opacity-100 transition-opacity ml-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+        </svg>
+      </button>
+
+      <!-- Dropdown Flutuante de Tipo -->
+      <div data-inline-badge-target="menu"
+           class="hidden absolute left-0 mt-1 z-50 w-32 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl p-1 space-y-0.5 focus:outline-none">
+        <%= button_to transaction_path(transaction),
+                      method: :patch,
+                      params: { inline: true, transaction: { transaction_type: "income" } },
+                      form_class: "w-full",
+                      class: "w-full flex items-center justify-between px-2 py-1.5 text-xs rounded-md transition-colors text-left cursor-pointer #{transaction.income? ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60'}",
+                      data: { action: "click->inline-badge#select" } do %>
+          <span class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span>Receita</span>
+          </span>
+          <% if transaction.income? %>
+            <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+          <% end %>
+        <% end %>
+
+        <%= button_to transaction_path(transaction),
+                      method: :patch,
+                      params: { inline: true, transaction: { transaction_type: "expense", payment_method: (transaction.payment_method.presence || "pix") } },
+                      form_class: "w-full",
+                      class: "w-full flex items-center justify-between px-2 py-1.5 text-xs rounded-md transition-colors text-left cursor-pointer #{transaction.expense? ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60'}",
+                      data: { action: "click->inline-badge#select" } do %>
+          <span class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+            <span>Despesa</span>
+          </span>
+          <% if transaction.expense? %>
+            <svg class="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </td>
+
+  <!-- Pagamento (com Seletor Inline) -->
   <td class="px-4 py-2 whitespace-nowrap text-xs">
-    <% if transaction.payment_method.present? %>
-      <% method_styles = {
-        "pix" => "bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-400 border-teal-200/60 dark:border-teal-800/60",
-        "debit" => "bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400 border-blue-200/60 dark:border-blue-800/60",
-        "boleto" => "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 border-amber-200/60 dark:border-amber-800/60",
-        "cash" => "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border-emerald-200/60 dark:border-emerald-800/60"
-      }[transaction.payment_method] || "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700" %>
-      <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold border <%= method_styles %>">
-        <%= transaction.payment_method.upcase %>
-      </span>
+    <% if transaction.expense? %>
+      <div class="relative inline-block" data-controller="inline-badge">
+        <% method_styles = {
+          "pix" => "bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-400 border-teal-200/60 dark:border-teal-800/60 hover:bg-teal-100/70 dark:hover:bg-teal-900/60",
+          "debit" => "bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400 border-blue-200/60 dark:border-blue-800/60 hover:bg-blue-100/70 dark:hover:bg-blue-900/60",
+          "boleto" => "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-400 border-amber-200/60 dark:border-amber-800/60 hover:bg-amber-100/70 dark:hover:bg-amber-900/60",
+          "cash" => "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border-emerald-200/60 dark:border-emerald-800/60 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/60"
+        }[transaction.payment_method] || "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700" %>
+
+        <button type="button"
+                data-inline-badge-target="button"
+                data-action="click->inline-badge#toggle"
+                aria-haspopup="true"
+                aria-expanded="false"
+                class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-bold border transition-all cursor-pointer select-none group <%= method_styles %>"
+                title="Alterar forma de pagamento">
+          <span><%= transaction.payment_method ? transaction.payment_method.upcase : "SELECIONE" %></span>
+          <svg class="w-2.5 h-2.5 opacity-60 group-hover:opacity-100 transition-opacity ml-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+          </svg>
+        </button>
+
+        <!-- Dropdown Flutuante de Pagamentos -->
+        <div data-inline-badge-target="menu"
+             class="hidden absolute left-0 mt-1 z-50 w-36 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl p-1 space-y-0.5 focus:outline-none">
+          <% [["Pix", "pix"], ["Débito", "debit"], ["Boleto", "boleto"], ["Dinheiro", "cash"]].each do |label, value| %>
+            <% is_current = transaction.payment_method == value %>
+            <%= button_to transaction_path(transaction),
+                          method: :patch,
+                          params: { inline: true, transaction: { payment_method: value } },
+                          form_class: "w-full",
+                          class: "w-full flex items-center justify-between px-2 py-1.5 text-xs rounded-md transition-colors text-left cursor-pointer #{is_current ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-semibold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60'}",
+                          data: { action: "click->inline-badge#select" } do %>
+              <span><%= label %></span>
+              <% if is_current %>
+                <svg class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
+              <% end %>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
     <% else %>
-      <span class="text-slate-400 dark:text-slate-600 text-xs">-</span>
+      <span class="text-slate-400 dark:text-slate-600 text-xs select-none" title="Receitas não possuem forma de pagamento">-</span>
     <% end %>
   </td>
 

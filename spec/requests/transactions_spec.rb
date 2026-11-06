@@ -314,6 +314,54 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           expect(response.body).to include("R$ 95,00")
           expect(response.body).to include("-R$ 95,00")
         end
+
+        context "with inline editing" do
+          it "updates title inline without replacing transaction_form_container" do
+            patch transaction_path(transaction), params: {
+              inline: true,
+              transaction: { title: "Supermercado Semanal" }
+            }, as: :turbo_stream
+
+            expect(response).to have_http_status(:ok)
+            expect(response.body).to include("<tr id=\"transaction_#{transaction.id}\"")
+            expect(response.body).to include("Supermercado Semanal")
+            expect(response.body).not_to include('<turbo-stream action="replace" target="transaction_form_container">')
+            expect(transaction.reload.title).to eq("Supermercado Semanal")
+          end
+
+          it "updates payment method inline" do
+            patch transaction_path(transaction), params: {
+              inline: true,
+              transaction: { payment_method: "boleto" }
+            }, as: :turbo_stream
+
+            expect(response).to have_http_status(:ok)
+            expect(response.body).to include("BOLETO")
+            expect(transaction.reload.payment_method).to eq("boleto")
+          end
+
+          it "switches transaction type inline between expense and income" do
+            patch transaction_path(transaction), params: {
+              inline: true,
+              transaction: { transaction_type: "income" }
+            }, as: :turbo_stream
+
+            expect(response).to have_http_status(:ok)
+            expect(transaction.reload.transaction_type).to eq("income")
+            expect(transaction.payment_method).to be_nil
+          end
+
+          it "restores original row when inline update is invalid" do
+            patch transaction_path(transaction), params: {
+              inline: true,
+              transaction: { title: "" }
+            }, as: :turbo_stream
+
+            expect(response).to have_http_status(:unprocessable_content)
+            expect(response.body).to include("<turbo-stream action=\"replace\" target=\"transaction_#{transaction.id}\">")
+            expect(transaction.reload.title).not_to be_blank
+          end
+        end
       end
 
       context "with invalid parameters" do

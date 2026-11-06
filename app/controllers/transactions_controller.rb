@@ -42,7 +42,11 @@ class TransactionsController < ApplicationController
     else
       respond_to do |format|
         format.turbo_stream do
-          render turbo_stream: turbo_stream.update("transaction_form_container", partial: "transactions/form", locals: { transaction: @transaction }), status: :unprocessable_entity
+          if params[:inline]
+            render turbo_stream: turbo_stream.replace(dom_id(@transaction), partial: "transactions/row", locals: { transaction: @transaction.reload }), status: :unprocessable_entity
+          else
+            render turbo_stream: turbo_stream.update("transaction_form_container", partial: "transactions/form", locals: { transaction: @transaction }), status: :unprocessable_entity
+          end
         end
         format.html { render :edit, status: :unprocessable_entity }
       end
