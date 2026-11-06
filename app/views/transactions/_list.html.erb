@@ -1,6 +1,10 @@
-<% transactions = local_assigns[:transactions] || @metrics&.transactions || [] %>
+<% 
+  pagination = local_assigns[:pagination] || @pagination || Pagination.new(local_assigns[:transactions] || @metrics&.transactions || [], page: params[:page], per_page: 25)
+  transactions = pagination.records
+%>
 
-<div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+<div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden flex flex-col">
+  <!-- Table Header Bar -->
   <div class="px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50">
     <div class="flex items-center gap-2">
       <div class="w-6 h-6 rounded-md bg-slate-100 text-slate-700 flex items-center justify-center">
@@ -12,21 +16,22 @@
         <h3 class="text-xs font-bold text-slate-900 leading-none">Extrato de Movimentações</h3>
       </div>
     </div>
-    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">
-      <%= transactions.respond_to?(:count) ? transactions.count : transactions.size %> registros
+    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-600">
+      <%= pagination.total_count %> registros
     </span>
   </div>
 
-  <div class="overflow-x-auto">
+  <!-- Internal Scrollable Table Container (Nunca estoura o limite vertical da tela) -->
+  <div class="overflow-x-auto max-h-[calc(100vh-390px)] min-h-[180px] overflow-y-auto divide-y divide-slate-100 relative">
     <table class="min-w-full divide-y divide-slate-100 text-left">
-      <thead class="bg-slate-50/80 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+      <thead class="bg-slate-50 sticky top-0 z-10 text-xs font-bold text-slate-500 uppercase tracking-wider shadow-2xs">
         <tr>
-          <th scope="col" class="px-4 py-2.5">Data</th>
-          <th scope="col" class="px-4 py-2.5">Título</th>
-          <th scope="col" class="px-4 py-2.5">Tipo</th>
-          <th scope="col" class="px-4 py-2.5">Pagamento</th>
-          <th scope="col" class="px-4 py-2.5 text-right">Valor</th>
-          <th scope="col" class="px-4 py-2.5 text-right">Ações</th>
+          <th scope="col" class="px-4 py-2">Data</th>
+          <th scope="col" class="px-4 py-2">Título</th>
+          <th scope="col" class="px-4 py-2">Tipo</th>
+          <th scope="col" class="px-4 py-2">Pagamento</th>
+          <th scope="col" class="px-4 py-2 text-right">Valor</th>
+          <th scope="col" class="px-4 py-2 text-right">Ações</th>
         </tr>
       </thead>
       <tbody id="transactions_table_body" class="divide-y divide-slate-100 bg-white">
@@ -34,7 +39,7 @@
           <%= render partial: "transactions/row", collection: transactions, as: :transaction %>
         <% else %>
           <tr id="empty_transactions_row">
-            <td colspan="6" class="px-4 py-10 text-center">
+            <td colspan="6" class="px-4 py-12 text-center">
               <div class="flex flex-col items-center justify-center max-w-sm mx-auto">
                 <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 mb-2">
                   <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
@@ -50,4 +55,7 @@
       </tbody>
     </table>
   </div>
+
+  <!-- Pagination Controls -->
+  <%= render "shared/pagination", pagination: pagination, turbo_frame: "transactions_list" %>
 </div>

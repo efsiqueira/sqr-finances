@@ -12,32 +12,39 @@ Aplicação web para controle financeiro pessoal e gestão de fluxo de caixa (MV
 
 ## Inicialização do Ambiente Local
 
-### 1. Pré-requisitos
-- Docker e Docker Compose
-- Ruby 3.3.7 (ou 3.3+)
-- Bundler
+### Via Docker (Recomendado - sobe tudo automaticamente)
 
-### 2. Subir Serviços de Banco e Cache
+1. Subir todos os serviços (PostgreSQL, Redis e Aplicação Web):
 ```bash
 docker compose up -d
 ```
+2. Acessar a aplicação no navegador em [http://localhost:3000](http://localhost:3000).
 
-### 3. Configurar Banco de Dados
+Para acompanhar os logs:
+```bash
+docker compose logs -f web
+```
+
+Para parar os serviços:
+```bash
+docker compose down
+```
+
+---
+
+### Execução Local (sem Docker para a aplicação)
+
+1. Subir apenas os bancos via Docker:
+```bash
+docker compose up -d postgres redis
+```
+
+2. Configurar o banco de dados:
 ```bash
 bin/rails db:prepare
 ```
 
-### 4. Executar a Suíte de Testes
-```bash
-bundle exec rspec
-```
-
-### 5. Executar Linter
-```bash
-bundle exec rubocop
-```
-
-### 6. Iniciar Servidor de Desenvolvimento
+3. Iniciar o servidor de desenvolvimento:
 ```bash
 bin/dev
 ```

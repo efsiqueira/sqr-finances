@@ -213,12 +213,13 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
     describe "GET /transactions/:id/edit" do
       let!(:transaction) { create(:transaction, :expense, user: user, title: "Aluguel", amount: 1500) }
 
-      it "renders HTTP 200 with the edit form scoped to the transaction frame" do
+      it "renders HTTP 200 with the edit form scoped to the transaction_form_container frame" do
         get edit_transaction_path(transaction)
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include("<turbo-frame id=\"transaction_#{transaction.id}\">")
+        expect(response.body).to include('<turbo-frame id="transaction_form_container">')
         expect(response.body).to include("Editar Movimentação")
+        expect(response.body).to include("Salvar Movimentação")
         expect(response.body).to include('value="Aluguel"')
         expect(response.body).to include('value="1500.0"')
       end

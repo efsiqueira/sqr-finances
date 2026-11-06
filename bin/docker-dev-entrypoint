@@ -1,0 +1,12 @@
+#!/bin/bash
+set -e
+
+# Remove a potentially pre-existing server.pid for Rails
+rm -f /rails/tmp/pids/server.pid
+
+# Run db:prepare automatically when starting server or dev
+if [ "$1" = "bin/dev" ] || [ "$1" = "./bin/dev" ] || [ "$1" = "bin/rails" ]; then
+  bundle exec rails db:prepare
+fi
+
+exec "$@"
