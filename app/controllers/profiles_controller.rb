@@ -19,7 +19,10 @@ class ProfilesController < ApplicationController
       end
     else
       respond_to do |format|
-        format.turbo_stream { render :edit, status: :unprocessable_content }
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.replace("profile_form", partial: "profiles/form", locals: { user: @user }),
+                 status: :unprocessable_content
+        end
         format.html { render :edit, status: :unprocessable_content }
       end
     end

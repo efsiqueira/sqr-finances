@@ -165,6 +165,22 @@ RSpec.describe "ProfilesController", type: :request do
           expect(response).to have_http_status(:unprocessable_content)
           expect(response.body).to include("é muito curto")
         end
+
+        it "renders turbo_stream replacement with validation errors and 422 status" do
+          create(:user, username: "existing_user")
+
+          patch profile_path, params: {
+            user: {
+              username: "existing_user"
+            }
+          }, as: :turbo_stream
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.media_type).to eq(Mime[:turbo_stream])
+          expect(response.body).to include('action="replace"')
+          expect(response.body).to include('target="profile_form"')
+          expect(response.body).to include("Nome de usuário já está em uso")
+        end
       end
     end
   end
