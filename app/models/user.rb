@@ -22,6 +22,15 @@ class User < ApplicationRecord
             format: { with: URI::MailTo::EMAIL_REGEXP },
             uniqueness: { case_sensitive: false }
   validates :password, length: { minimum: 8 }, if: -> { new_record? || !password.nil? }
+  validates :password_confirmation, presence: true, if: -> { password.present? }
+
+  def initials
+    parts = name.to_s.strip.split(/\s+/)
+    return "" if parts.empty?
+    return parts.first[0].upcase if parts.size == 1
+
+    "#{parts.first[0]}#{parts.last[0]}".upcase
+  end
 
   def self.authenticate_by_login(login, password)
     normalized = login.to_s.strip.downcase

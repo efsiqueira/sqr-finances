@@ -1,75 +1,77 @@
-<% metrics = local_assigns[:metrics] || @metrics %>
+<%= turbo_frame_tag "dashboard_metrics" do %>
+  <% metrics = local_assigns[:metrics] || @metrics %>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 mb-4">
-  <!-- Card 1: Saldo Acumulado Histórico -->
-  <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-700/60 relative overflow-hidden flex flex-col justify-between" data-testid="card-accumulated-balance">
-    <div class="flex items-center justify-between">
-      <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Saldo Acumulado</span>
-      <div class="w-8 h-8 rounded-lg bg-white/10 backdrop-blur-xs flex items-center justify-center text-blue-400">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z" />
-        </svg>
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 mb-4">
+    <!-- Card 1: Saldo Acumulado Histórico -->
+    <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-700/60 relative overflow-hidden flex flex-col justify-between" data-testid="card-accumulated-balance">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Saldo Acumulado</span>
+        <div class="w-8 h-8 rounded-lg bg-white/10 backdrop-blur-xs flex items-center justify-center text-blue-400">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 0 0-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 0 1-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 0 0 3 15h-.75M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm3 0h.008v.008H18V10.5Zm-12 0h.008v.008H6V10.5Z" />
+          </svg>
+        </div>
+      </div>
+      <div class="mt-3">
+        <div class="text-2xl font-extrabold tracking-tight tabular-nums <%= metrics.accumulated_balance >= 0 ? 'text-white' : 'text-rose-400' %>">
+          <%= format_currency(metrics.accumulated_balance) %>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">Posição histórica até o fim do período</p>
       </div>
     </div>
-    <div class="mt-3">
-      <div class="text-2xl font-extrabold tracking-tight tabular-nums <%= metrics.accumulated_balance >= 0 ? 'text-white' : 'text-rose-400' %>">
-        <%= format_currency(metrics.accumulated_balance) %>
+
+    <!-- Card 2: Receitas (Entradas do Período) -->
+    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-2xs border border-slate-200/80 hover:border-emerald-200 transition-all flex flex-col justify-between" data-testid="card-income">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Entradas</span>
+        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 19.5v-15m0 0l-6.75 6.75M12 4.5l6.75 6.75" />
+          </svg>
+        </div>
       </div>
-      <p class="text-xs text-slate-400 mt-1">Posição histórica até o fim do período</p>
+      <div class="mt-3">
+        <div class="text-2xl font-bold tracking-tight text-emerald-600 tabular-nums">
+          <%= format_currency(metrics.total_income) %>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">Receitas no período selecionado</p>
+      </div>
+    </div>
+
+    <!-- Card 3: Despesas (Saídas do Período) -->
+    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-2xs border border-slate-200/80 hover:border-rose-200 transition-all flex flex-col justify-between" data-testid="card-expense">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Saídas</span>
+        <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m0 0l6.75-6.75M12 19.5l-6.75-6.75" />
+          </svg>
+        </div>
+      </div>
+      <div class="mt-3">
+        <div class="text-2xl font-bold tracking-tight text-rose-600 tabular-nums">
+          <%= format_currency(metrics.total_expense) %>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">Despesas e pagamentos efetuados</p>
+      </div>
+    </div>
+
+    <!-- Card 4: Resultado do Período -->
+    <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-2xs border border-slate-200/80 hover:border-slate-300 transition-all flex flex-col justify-between" data-testid="card-period-result">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Resultado do Período</span>
+        <div class="w-8 h-8 rounded-lg <%= metrics.period_result >= 0 ? 'bg-blue-50 text-blue-600' : 'bg-rose-50 text-rose-600' %> flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
+          </svg>
+        </div>
+      </div>
+      <div class="mt-3">
+        <div class="text-2xl font-bold tracking-tight tabular-nums <%= metrics.period_result >= 0 ? 'text-emerald-700' : 'text-rose-600' %>">
+          <%= format_currency(metrics.period_result) %>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">Receitas menos despesas no intervalo</p>
+      </div>
     </div>
   </div>
-
-  <!-- Card 2: Receitas (Entradas do Período) -->
-  <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-2xs border border-slate-200/80 hover:border-emerald-200 transition-all flex flex-col justify-between" data-testid="card-income">
-    <div class="flex items-center justify-between">
-      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Entradas</span>
-      <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 19.5v-15m0 0l-6.75 6.75M12 4.5l6.75 6.75" />
-        </svg>
-      </div>
-    </div>
-    <div class="mt-3">
-      <div class="text-2xl font-bold tracking-tight text-emerald-600 tabular-nums">
-        <%= format_currency(metrics.total_income) %>
-      </div>
-      <p class="text-xs text-slate-400 mt-1">Receitas no período selecionado</p>
-    </div>
-  </div>
-
-  <!-- Card 3: Despesas (Saídas do Período) -->
-  <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-2xs border border-slate-200/80 hover:border-rose-200 transition-all flex flex-col justify-between" data-testid="card-expense">
-    <div class="flex items-center justify-between">
-      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Saídas</span>
-      <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m0 0l6.75-6.75M12 19.5l-6.75-6.75" />
-        </svg>
-      </div>
-    </div>
-    <div class="mt-3">
-      <div class="text-2xl font-bold tracking-tight text-rose-600 tabular-nums">
-        <%= format_currency(metrics.total_expense) %>
-      </div>
-      <p class="text-xs text-slate-400 mt-1">Despesas e pagamentos efetuados</p>
-    </div>
-  </div>
-
-  <!-- Card 4: Resultado do Período -->
-  <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-2xs border border-slate-200/80 hover:border-slate-300 transition-all flex flex-col justify-between" data-testid="card-period-result">
-    <div class="flex items-center justify-between">
-      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Resultado do Período</span>
-      <div class="w-8 h-8 rounded-lg <%= metrics.period_result >= 0 ? 'bg-blue-50 text-blue-600' : 'bg-rose-50 text-rose-600' %> flex items-center justify-center">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
-        </svg>
-      </div>
-    </div>
-    <div class="mt-3">
-      <div class="text-2xl font-bold tracking-tight tabular-nums <%= metrics.period_result >= 0 ? 'text-emerald-700' : 'text-rose-600' %>">
-        <%= format_currency(metrics.period_result) %>
-      </div>
-      <p class="text-xs text-slate-400 mt-1">Receitas menos despesas no intervalo</p>
-    </div>
-  </div>
-</div>
+<% end %>

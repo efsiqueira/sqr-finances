@@ -128,7 +128,9 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           # Turbo Stream contract validations
           expect(response.body).to include('<turbo-stream action="prepend" target="transactions_table_body">')
           expect(response.body).to include('<turbo-stream action="replace" target="dashboard_metrics">')
+          expect(response.body).to include('<turbo-frame id="dashboard_metrics">')
           expect(response.body).to include('<turbo-stream action="update" target="transaction_form_container">')
+          expect(response.body).to include('<turbo-stream action="update" target="transactions_count">')
 
           # Form reset in transaction_form_container
           expect(response.body).to include("Adicionar Movimentação")
@@ -172,7 +174,9 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           end.not_to change(Transaction, :count)
 
           expect(response).to have_http_status(:unprocessable_content)
-          expect(response.body).to include("Amount must be greater than 0")
+          expect(response.body).to include('<turbo-stream action="update" target="transaction_form_container">')
+          expect(response.body).to include('data-controller="scroll-to"')
+          expect(response.body).to include("Valor deve ser maior que 0")
         end
 
         it "returns 422 Unprocessable Content when expense has no payment_method" do
@@ -189,7 +193,9 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           end.not_to change(Transaction, :count)
 
           expect(response).to have_http_status(:unprocessable_content)
-          expect(response.body).to include("Payment method can&#39;t be blank")
+          expect(response.body).to include('<turbo-stream action="update" target="transaction_form_container">')
+          expect(response.body).to include('data-controller="scroll-to"')
+          expect(response.body).to include("Forma de Pagamento não pode ficar em branco")
         end
 
         it "returns 422 Unprocessable Content on HTML format as well" do
@@ -253,12 +259,60 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
 
           expect(response.body).to include("<turbo-stream action=\"replace\" target=\"transaction_#{transaction.id}\">")
           expect(response.body).to include('<turbo-stream action="replace" target="dashboard_metrics">')
+          expect(response.body).to include('<turbo-frame id="dashboard_metrics">')
 
           expect(transaction.reload.title).to eq("Compra Atualizada")
           expect(transaction.amount).to eq(BigDecimal("350.00"))
 
           expect(response.body).to include("Compra Atualizada")
           expect(response.body).to include("R$ 350,00")
+        end
+
+        it "updates transaction downwards (e.g. 100 to 99), recalculating total expense, balance and period result" do
+          patch transaction_path(transaction), params: {
+            transaction: { amount: 99.00 }
+          }, as: :turbo_stream
+
+          expect(response).to have_http_status(:ok)
+          expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+
+          # Target stream contains the dashboard_metrics turbo frame to prevent DOM destruction
+          expect(response.body).to include('<turbo-stream action="replace" target="dashboard_metrics">')
+          expect(response.body).to include('<turbo-frame id="dashboard_metrics">')
+
+          expect(transaction.reload.amount).to eq(BigDecimal("99.00"))
+
+          # Table row contains updated value
+          expect(response.body).to include("<tr id=\"transaction_#{transaction.id}\"")
+          expect(response.body).to include("R$ 99,00")
+
+          # Metric cards reflect the reduced amount (Total Saídas = R$ 99,00)
+          expect(response.body).to include('data-testid="card-expense"')
+          expect(response.body).to include('data-testid="card-accumulated-balance"')
+          expect(response.body).to include('data-testid="card-period-result"')
+          expect(response.body).to include("-R$ 99,00")
+        end
+
+        it "preserves target frame across sequential updates allowing consecutive updates without page refresh" do
+          # First update from 100 to 99
+          patch transaction_path(transaction), params: {
+            transaction: { amount: 99.00 }
+          }, as: :turbo_stream
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include('<turbo-frame id="dashboard_metrics">')
+          expect(transaction.reload.amount).to eq(BigDecimal("99.00"))
+
+          # Second update downwards from 99 to 95
+          patch transaction_path(transaction), params: {
+            transaction: { amount: 95.00 }
+          }, as: :turbo_stream
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include('<turbo-frame id="dashboard_metrics">')
+          expect(transaction.reload.amount).to eq(BigDecimal("95.00"))
+          expect(response.body).to include("R$ 95,00")
+          expect(response.body).to include("-R$ 95,00")
         end
       end
 
@@ -269,7 +323,9 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           }, as: :turbo_stream
 
           expect(response).to have_http_status(:unprocessable_content)
-          expect(response.body).to include("Amount must be greater than 0")
+          expect(response.body).to include('<turbo-stream action="update" target="transaction_form_container">')
+          expect(response.body).to include('data-controller="scroll-to"')
+          expect(response.body).to include("Valor deve ser maior que 0")
           expect(transaction.reload.amount).to eq(BigDecimal("100.0"))
         end
       end
@@ -302,6 +358,8 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
 
           expect(response.body).to include("<turbo-stream action=\"remove\" target=\"transaction_#{transaction.id}\">")
           expect(response.body).to include('<turbo-stream action="replace" target="dashboard_metrics">')
+          expect(response.body).to include('<turbo-frame id="dashboard_metrics">')
+          expect(response.body).to include('<turbo-stream action="update" target="transactions_count">')
         end
       end
     end

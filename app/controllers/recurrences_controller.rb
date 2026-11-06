@@ -26,6 +26,7 @@ class RecurrencesController < ApplicationController
     @recurrence = Current.user.recurrences.new(recurrence_params)
 
     if @recurrence.save
+      @recurrences_count = Current.user.recurrences.not_deleted.count
       respond_to do |format|
         format.turbo_stream
         format.html { redirect_to recurrences_path, notice: "Regra de recorrência criada." }
@@ -35,7 +36,9 @@ class RecurrencesController < ApplicationController
       @pagination = Pagination.new(@recurrences_scope, page: params[:page], per_page: 25)
       @recurrences = @pagination.records
       respond_to do |format|
-        format.turbo_stream { render :index, status: :unprocessable_entity, formats: [ :html ] }
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.update("recurrence_form_container", partial: "recurrences/form", locals: { recurrence: @recurrence }), status: :unprocessable_entity
+        end
         format.html { render :index, status: :unprocessable_entity }
       end
     end
@@ -51,7 +54,9 @@ class RecurrencesController < ApplicationController
       end
     else
       respond_to do |format|
-        format.turbo_stream { render :edit, status: :unprocessable_entity, formats: [ :html ] }
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.update("recurrence_form_container", partial: "recurrences/form", locals: { recurrence: @recurrence }), status: :unprocessable_entity
+        end
         format.html { render :edit, status: :unprocessable_entity }
       end
     end
@@ -67,6 +72,7 @@ class RecurrencesController < ApplicationController
 
   def destroy
     @recurrence.soft_delete!
+    @recurrences_count = Current.user.recurrences.not_deleted.count
 
     respond_to do |format|
       format.turbo_stream

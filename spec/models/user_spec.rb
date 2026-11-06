@@ -41,7 +41,7 @@ RSpec.describe User, type: :model do
         create(:user, username: "valid.user_1")
         duplicate = build(:user, username: "VALID.USER_1")
         expect(duplicate).not_to be_valid
-        expect(duplicate.errors[:username]).to include("has already been taken")
+        expect(duplicate.errors[:username]).to include(I18n.t("errors.messages.taken"))
       end
 
       it "accepts valid characters (letters, numbers, dot, underscore)" do
@@ -71,7 +71,7 @@ RSpec.describe User, type: :model do
         create(:user, email: "ada@sqrfinance.dev")
         duplicate = build(:user, email: "ADA@sqrfinance.dev")
         expect(duplicate).not_to be_valid
-        expect(duplicate.errors[:email]).to include("has already been taken")
+        expect(duplicate.errors[:email]).to include(I18n.t("errors.messages.taken"))
       end
 
       it "accepts valid email formats" do
@@ -194,6 +194,26 @@ RSpec.describe User, type: :model do
         expect(described_class.authenticate_by_login("ada_lovelace", "")).to be_nil
         expect(described_class.authenticate_by_login("ada_lovelace", nil)).to be_nil
       end
+    end
+  end
+
+  describe "#initials" do
+    it "returns first and last name initials" do
+      expect(build(:user, name: "John Doe").initials).to eq("JD")
+      expect(build(:user, name: "Mary Ferg").initials).to eq("MF")
+      expect(build(:user, name: "Carlos Eduardo de Souza").initials).to eq("CS")
+    end
+
+    it "returns single initial for single name" do
+      expect(build(:user, name: "Pedro").initials).to eq("P")
+    end
+
+    it "handles whitespace and returns uppercase" do
+      expect(build(:user, name: "  ana silva  ").initials).to eq("AS")
+    end
+
+    it "returns empty string when name is blank" do
+      expect(build(:user, name: "").initials).to eq("")
     end
   end
 end

@@ -21,7 +21,7 @@ class TransactionsController < ApplicationController
     else
       respond_to do |format|
         format.turbo_stream do
-          render partial: "transactions/form", locals: { transaction: @transaction }, status: :unprocessable_entity, formats: [ :html ]
+          render turbo_stream: turbo_stream.update("transaction_form_container", partial: "transactions/form", locals: { transaction: @transaction }), status: :unprocessable_entity
         end
         format.html do
           render partial: "transactions/form", locals: { transaction: @transaction }, status: :unprocessable_entity
@@ -41,7 +41,9 @@ class TransactionsController < ApplicationController
       end
     else
       respond_to do |format|
-        format.turbo_stream { render :edit, status: :unprocessable_entity, formats: [ :html ] }
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.update("transaction_form_container", partial: "transactions/form", locals: { transaction: @transaction }), status: :unprocessable_entity
+        end
         format.html { render :edit, status: :unprocessable_entity }
       end
     end
@@ -70,6 +72,7 @@ class TransactionsController < ApplicationController
       start_date: start_date,
       end_date: end_date
     )
+    @pagination = Pagination.new(@metrics.transactions, page: params[:page], per_page: 25)
   end
 
   def transaction_params

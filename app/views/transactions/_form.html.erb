@@ -29,7 +29,7 @@
 
       <%= form_with(model: transaction, id: dom_id(transaction, :form), class: "space-y-3.5", data: { controller: "transaction-type" }) do |f| %>
         <% if transaction.errors.any? %>
-          <div class="p-3 text-sm text-rose-800 rounded-xl bg-rose-50 border border-rose-200" role="alert">
+          <div class="p-3 text-sm text-rose-800 rounded-xl bg-rose-50 border border-rose-200" role="alert" tabindex="-1" data-controller="scroll-to">
             <div class="font-semibold mb-1">Por favor, corrija os erros abaixo:</div>
             <ul class="list-disc list-inside space-y-0.5 text-xs">
               <% transaction.errors.full_messages.each do |message| %>
@@ -116,7 +116,7 @@
 
     <%= form_with(model: transaction, id: dom_id(transaction, :form), class: "space-y-3.5", data: { controller: "transaction-type" }) do |f| %>
       <% if transaction.errors.any? %>
-        <div class="p-3 text-sm text-rose-800 rounded-xl bg-rose-50 border border-rose-200" role="alert">
+        <div class="p-3 text-sm text-rose-800 rounded-xl bg-rose-50 border border-rose-200" role="alert" tabindex="-1" data-controller="scroll-to">
           <div class="font-semibold mb-1">Por favor, corrija os erros abaixo:</div>
           <ul class="list-disc list-inside space-y-0.5 text-xs">
             <% transaction.errors.full_messages.each do |message| %>
