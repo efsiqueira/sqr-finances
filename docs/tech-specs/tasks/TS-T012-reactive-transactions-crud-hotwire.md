@@ -166,7 +166,7 @@ Em `spec/requests/transactions_spec.rb`, validar:
 
 ## 5. Definition of Done (DoD)
 
-- [ ] `TransactionsController`, templates Turbo Stream e controller Stimulus implementados.
-- [ ] `bundle exec rspec spec/requests/transactions_spec.rb` passa com 0 falhas.
-- [ ] `bundle exec rubocop` sem ofensas.
-- [ ] Atualizar `docs/adrs/ADR-003-server-driven-reactive-ui-with-rails-8-and-hotwire.md` com os contratos de Turbo Stream e Stimulus implementados.
+- [x] `TransactionsController`, templates Turbo Stream e controller Stimulus implementados.
+- [x] `bundle exec rspec spec/requests/transactions_spec.rb` passa com 0 falhas.
+- [x] `bundle exec rubocop` sem ofensas.
+- [x] Atualizar `docs/adrs/ADR-003-server-driven-reactive-ui-with-rails-8-and-hotwire.md` com os contratos de Turbo Stream e Stimulus implementados.

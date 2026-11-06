@@ -1,0 +1,2 @@
+<%= turbo_stream.remove dom_id(@transaction) %>
+<%= turbo_stream.replace "dashboard_metrics", partial: "dashboard/metrics", locals: { metrics: @metrics } %>

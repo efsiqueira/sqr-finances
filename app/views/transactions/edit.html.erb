@@ -1,0 +1,10 @@
+<div class="w-full max-w-4xl mx-auto py-6 space-y-6">
+  <div class="flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-gray-900">Editar Movimentação</h1>
+    <%= link_to "Voltar ao Dashboard", root_path, class: "text-sm text-blue-600 hover:text-blue-800" %>
+  </div>
+
+  <%= turbo_frame_tag dom_id(@transaction) do %>
+    <%= render "transactions/form", transaction: @transaction %>
+  <% end %>
+</div>

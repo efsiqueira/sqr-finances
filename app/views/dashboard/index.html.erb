@@ -84,6 +84,7 @@
 
   <!-- Turbo Frame 2: transaction_form_container -->
   <%= turbo_frame_tag "transaction_form_container" do %>
+    <%= render "transactions/form", transaction: Current.user.transactions.new(occurred_at: Time.current, transaction_type: "expense") %>
   <% end %>
 
   <!-- Turbo Frame 3: transactions_list -->
