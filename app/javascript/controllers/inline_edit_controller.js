@@ -6,22 +6,37 @@ export default class extends Controller {
   connect() {
     this.originalValue = this.inputTarget.value
     this.submitting = false
+    this.cancelled = false
   }
 
   start(event) {
     event?.preventDefault()
     event?.stopPropagation()
+    this.cancelled = false
+    this.submitting = false
+
+    // Garante que o texto original suma completamente (evita conflito entre .inline-flex e .hidden)
+    this.displayTarget.style.display = "none"
     this.displayTarget.classList.add("hidden")
+
+    // Exibe o formulário inline no exato lugar do texto
+    this.formTarget.style.display = "inline-flex"
     this.formTarget.classList.remove("hidden")
+
     this.inputTarget.focus()
     this.inputTarget.select()
   }
 
   cancel() {
-    this.inputTarget.value = this.originalValue
-    this.formTarget.classList.add("hidden")
-    this.displayTarget.classList.remove("hidden")
+    this.cancelled = true
     this.submitting = false
+    this.inputTarget.value = this.originalValue
+
+    this.formTarget.style.display = "none"
+    this.formTarget.classList.add("hidden")
+
+    this.displayTarget.style.display = ""
+    this.displayTarget.classList.remove("hidden")
     this.element.classList.remove("opacity-60")
   }
 
@@ -33,7 +48,7 @@ export default class extends Controller {
   }
 
   saveOnBlur() {
-    if (this.submitting) return
+    if (this.submitting || this.cancelled) return
     this.save()
   }
 
@@ -43,6 +58,7 @@ export default class extends Controller {
   }
 
   save() {
+    if (this.cancelled) return
     const trimmed = this.inputTarget.value.trim()
     if (!trimmed || trimmed === this.originalValue) {
       this.cancel()
