@@ -1,29 +1,65 @@
-<tr id="<%= dom_id(transaction) %>" class="hover:bg-gray-50 transition-colors">
-  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+<tr id="<%= dom_id(transaction) %>" class="hover:bg-slate-50/70 transition-colors group">
+  <!-- Data -->
+  <td class="px-5 py-3.5 whitespace-nowrap text-xs font-semibold text-slate-500 font-mono">
     <%= transaction.occurred_at.strftime("%d/%m/%Y") %>
   </td>
-  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-    <%= transaction.title %>
+
+  <!-- Título -->
+  <td class="px-5 py-3.5 whitespace-nowrap">
+    <div class="text-sm font-semibold text-slate-900"><%= transaction.title %></div>
   </td>
-  <td class="px-6 py-4 whitespace-nowrap text-sm">
+
+  <!-- Tipo (Badge) -->
+  <td class="px-5 py-3.5 whitespace-nowrap">
     <% if transaction.income? %>
-      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
         Receita
       </span>
     <% else %>
-      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+      <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/60">
+        <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
         Despesa
       </span>
     <% end %>
   </td>
-  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-    <%= transaction.payment_method.present? ? transaction.payment_method.upcase : "-" %>
+
+  <!-- Pagamento (Badge) -->
+  <td class="px-5 py-3.5 whitespace-nowrap text-xs">
+    <% if transaction.payment_method.present? %>
+      <% method_styles = {
+        "pix" => "bg-teal-50 text-teal-700 border-teal-200/60",
+        "debit" => "bg-blue-50 text-blue-700 border-blue-200/60",
+        "boleto" => "bg-amber-50 text-amber-700 border-amber-200/60",
+        "cash" => "bg-emerald-50 text-emerald-700 border-emerald-200/60"
+      }[transaction.payment_method] || "bg-slate-100 text-slate-700 border-slate-200" %>
+      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border <%= method_styles %>">
+        <%= transaction.payment_method.upcase %>
+      </span>
+    <% else %>
+      <span class="text-slate-400 font-mono">-</span>
+    <% end %>
   </td>
-  <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-right <%= transaction.income? ? 'text-green-600' : 'text-red-600' %>">
+
+  <!-- Valor -->
+  <td class="px-5 py-3.5 whitespace-nowrap text-sm font-bold text-right font-mono tabular-nums <%= transaction.income? ? 'text-emerald-600' : 'text-slate-900' %>">
     <%= transaction.income? ? "+" : "-" %> <%= format_currency(transaction.amount) %>
   </td>
-  <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
-    <%= link_to "Editar", edit_transaction_path(transaction), class: "text-blue-600 hover:text-blue-900", data: { turbo_frame: "_top" } %>
-    <%= button_to "Excluir", transaction_path(transaction), method: :delete, data: { turbo_confirm: "Tem certeza que deseja excluir esta movimentação?" }, class: "inline text-red-600 hover:text-red-900 bg-transparent border-0 p-0 cursor-pointer text-sm font-medium" %>
+
+  <!-- Ações -->
+  <td class="px-5 py-3.5 whitespace-nowrap text-right text-xs font-semibold space-x-2">
+    <%= link_to edit_transaction_path(transaction), class: "inline-flex items-center gap-1 px-2 py-1 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors", data: { turbo_frame: "_top" } do %>
+      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" />
+      </svg>
+      <span>Editar</span>
+    <% end %>
+
+    <%= button_to transaction_path(transaction), method: :delete, data: { turbo_confirm: "Tem certeza que deseja excluir esta movimentação?" }, class: "inline-flex items-center gap-1 px-2 py-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer border-0 bg-transparent" do %>
+      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+      </svg>
+      <span>Excluir</span>
+    <% end %>
   </td>
 </tr>
