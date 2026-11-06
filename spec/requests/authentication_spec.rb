@@ -3,6 +3,24 @@
 require "rails_helper"
 
 RSpec.describe "Authentication and Tenant Isolation", type: :request do
+  describe "GET /signup (RegistrationsController)" do
+    it "renders the signup page with the theme toggle button" do
+      get signup_path
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('data-controller="theme"')
+      expect(response.body).to include('data-action="click->theme#toggle"')
+    end
+  end
+
+  describe "GET /login (SessionsController)" do
+    it "renders the login page with the theme toggle button" do
+      get login_path
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('data-controller="theme"')
+      expect(response.body).to include('data-action="click->theme#toggle"')
+    end
+  end
+
   describe "POST /signup (RegistrationsController)" do
     let(:valid_params) do
       {

@@ -1,18 +1,18 @@
 <%= turbo_frame_tag dom_id(recurrence) do %>
-  <div class="p-3.5 sm:p-4 bg-white rounded-2xl border border-slate-200/80 shadow-2xs hover:border-slate-300 transition-all flex flex-col gap-2.5">
+  <div class="p-3.5 sm:p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 transition-all flex flex-col gap-2.5">
     <!-- Linha 1: Título, Badges e Valor em Destaque -->
     <div class="flex items-start justify-between gap-3">
       <div class="space-y-1">
-        <h3 class="text-xs sm:text-sm font-bold text-slate-900 leading-tight"><%= recurrence.title %></h3>
+        <h3 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight"><%= recurrence.title %></h3>
         <div class="flex flex-wrap items-center gap-1.5">
           <!-- Tipo -->
           <% if recurrence.income? %>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
               Receita
             </span>
           <% else %>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/60">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/60">
               <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
               Despesa
             </span>
@@ -20,12 +20,12 @@
 
           <!-- Status -->
           <% if recurrence.active? %>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100/70 text-emerald-800">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100/70 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
               Ativa
             </span>
           <% else %>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
               <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
               Pausada
             </span>
@@ -35,34 +35,34 @@
 
       <!-- Valor em Destaque -->
       <div class="text-right flex-shrink-0">
-        <span class="text-sm sm:text-base font-extrabold tabular-nums <%= recurrence.income? ? 'text-emerald-600' : 'text-slate-900' %>">
+        <span class="text-sm sm:text-base font-extrabold tabular-nums <%= recurrence.income? ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-slate-100' %>">
           <%= number_to_currency(recurrence.amount, unit: "R$ ", separator: ",", delimiter: ".") %>
         </span>
       </div>
     </div>
 
     <!-- Linha 2: Metadados em Grid Simétrico de 2 colunas no Mobile -->
-    <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-4 py-2 border-y border-slate-100 text-xs text-slate-500">
+    <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-4 py-2 border-y border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
       <div class="flex items-center gap-1">
-        <strong class="font-semibold text-slate-700">Frequência:</strong>
+        <strong class="font-semibold text-slate-700 dark:text-slate-300">Frequência:</strong>
         <span><%= { "weekly" => "Semanal", "monthly" => "Mensal", "yearly" => "Anual" }[recurrence.frequency] || recurrence.frequency %></span>
       </div>
 
       <% if recurrence.expense? && recurrence.payment_method.present? %>
         <div class="flex items-center gap-1">
-          <strong class="font-semibold text-slate-700">Pagamento:</strong>
+          <strong class="font-semibold text-slate-700 dark:text-slate-300">Pagamento:</strong>
           <span><%= { "pix" => "Pix", "debit" => "Débito", "boleto" => "Boleto", "cash" => "Dinheiro" }[recurrence.payment_method] || recurrence.payment_method %></span>
         </div>
       <% end %>
 
       <div class="flex items-center gap-1 tabular-nums">
-        <strong class="font-semibold text-slate-700">Início:</strong>
+        <strong class="font-semibold text-slate-700 dark:text-slate-300">Início:</strong>
         <span><%= recurrence.start_date.strftime("%d/%m/%Y") %></span>
       </div>
 
       <% if recurrence.end_date.present? %>
         <div class="flex items-center gap-1 tabular-nums">
-          <strong class="font-semibold text-slate-700">Término:</strong>
+          <strong class="font-semibold text-slate-700 dark:text-slate-300">Término:</strong>
           <span><%= recurrence.end_date.strftime("%d/%m/%Y") %></span>
         </div>
       <% end %>
@@ -73,12 +73,12 @@
       <%= button_to toggle_active_recurrence_path(recurrence),
                     method: :patch,
                     form_class: "w-full sm:w-auto",
-                    class: "w-full inline-flex items-center justify-center text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 hover:border-slate-300 transition shadow-2xs cursor-pointer text-center" do %>
+                    class: "w-full inline-flex items-center justify-center text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition shadow-2xs cursor-pointer text-center" do %>
         <%= recurrence.active? ? "Pausar" : "Reativar" %>
       <% end %>
 
       <%= link_to edit_recurrence_path(recurrence),
-                  class: "w-full sm:w-auto inline-flex items-center justify-center text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 bg-white hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition shadow-2xs cursor-pointer text-center",
+                  class: "w-full sm:w-auto inline-flex items-center justify-center text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800 transition shadow-2xs cursor-pointer text-center",
                   data: { turbo_frame: "recurrence_form_container" } do %>
         Editar
       <% end %>
@@ -87,7 +87,7 @@
                     method: :delete,
                     form_class: "w-full sm:w-auto",
                     data: { turbo_confirm: "Tem certeza que deseja excluir esta regra de recorrência? Transações passadas serão preservadas." },
-                    class: "w-full inline-flex items-center justify-center text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-rose-200 text-rose-600 bg-white hover:bg-rose-50 transition shadow-2xs cursor-pointer text-center" do %>
+                    class: "w-full inline-flex items-center justify-center text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:border-rose-300 dark:hover:border-rose-800 transition shadow-2xs cursor-pointer text-center" do %>
         Excluir
       <% end %>
     </div>

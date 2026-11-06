@@ -41,6 +41,9 @@ RSpec.describe "DashboardController", type: :request do
       expect(response.body).to include('id="transactions_count"')
       expect(response.body).to include("Personalizado")
       expect(response.body).not_to include(">Custom<")
+      expect(response.body).to include('data-controller="theme"')
+      expect(response.body).to include('data-action="click->theme#toggle"')
+      expect(response.body).to include("sqr_theme")
     end
 
     it "displays consolidated metrics cards and transactions for current month by default" do
