@@ -18,9 +18,9 @@
 ## High Priority ADRs (`must-document/`)
 
 ### Module: WEB
-| Title | Category | Score | File |
-|-------|----------|-------|------|
-| Server-Driven Reactive UI with Rails 8 and Hotwire | Architecture / Technology | 150 | [Link](./potential-adrs/must-document/WEB/server-driven-reactive-ui-with-rails-8-and-hotwire.md) |
+| Title | Category | Score | File | Status |
+|-------|----------|-------|------|--------|
+| Server-Driven Reactive UI with Rails 8 and Hotwire | Architecture / Technology | 150 | [Formal ADR](../adrs/ADR-003-server-driven-reactive-ui-with-rails-8-and-hotwire.md) | Formalized (ADR-003) |
 
 ### Module: AUTH
 | Title | Category | Score | File | Status |

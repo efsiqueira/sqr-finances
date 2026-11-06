@@ -1,0 +1,25 @@
+<tr id="<%= dom_id(transaction) %>" class="hover:bg-gray-50 transition-colors">
+  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+    <%= transaction.occurred_at.strftime("%d/%m/%Y") %>
+  </td>
+  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+    <%= transaction.title %>
+  </td>
+  <td class="px-6 py-4 whitespace-nowrap text-sm">
+    <% if transaction.income? %>
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+        Receita
+      </span>
+    <% else %>
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+        Despesa
+      </span>
+    <% end %>
+  </td>
+  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+    <%= transaction.payment_method.present? ? transaction.payment_method.upcase : "-" %>
+  </td>
+  <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-right <%= transaction.income? ? 'text-green-600' : 'text-red-600' %>">
+    <%= transaction.income? ? "+" : "-" %> <%= format_currency(transaction.amount) %>
+  </td>
+</tr>
