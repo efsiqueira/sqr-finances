@@ -1,0 +1,49 @@
+<%# locals: (pagination:, turbo_frame: nil) %>
+<% if pagination.total_pages > 1 %>
+  <div class="px-4 py-3 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
+    <div class="text-xs text-slate-500 font-medium">
+      Exibindo <span class="font-bold text-slate-800"><%= pagination.from_record %></span> a <span class="font-bold text-slate-800"><%= pagination.to_record %></span> de <span class="font-bold text-slate-800"><%= pagination.total_count %></span> registros
+    </div>
+
+    <div class="inline-flex items-center gap-1.5">
+      <% if pagination.first_page? %>
+        <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-400 cursor-not-allowed">
+          &larr; Anterior
+        </span>
+      <% else %>
+        <%= link_to "&larr; Anterior".html_safe,
+                    url_for(request.query_parameters.merge(page: pagination.prev_page)),
+                    class: "px-2.5 py-1 text-xs font-semibold rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors shadow-2xs",
+                    data: (turbo_frame.present? ? { turbo_frame: turbo_frame } : { turbo_action: "advance" }) %>
+      <% end %>
+
+      <div class="hidden sm:flex items-center gap-1">
+        <% (1..pagination.total_pages).each do |p| %>
+          <% if p == pagination.page %>
+            <span class="w-7 h-7 flex items-center justify-center text-xs font-bold rounded-lg bg-blue-600 text-white shadow-2xs">
+              <%= p %>
+            </span>
+          <% elsif p == 1 || p == pagination.total_pages || (p >= pagination.page - 1 && p <= pagination.page + 1) %>
+            <%= link_to p,
+                        url_for(request.query_parameters.merge(page: p)),
+                        class: "w-7 h-7 flex items-center justify-center text-xs font-semibold rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors shadow-2xs",
+                        data: (turbo_frame.present? ? { turbo_frame: turbo_frame } : { turbo_action: "advance" }) %>
+          <% elsif (p == 2 && pagination.page > 3) || (p == pagination.total_pages - 1 && pagination.page < pagination.total_pages - 2) %>
+            <span class="w-6 text-center text-slate-400 text-xs">...</span>
+          <% end %>
+        <% end %>
+      </div>
+
+      <% if pagination.last_page? %>
+        <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 text-slate-400 cursor-not-allowed">
+          Próxima &rarr;
+        </span>
+      <% else %>
+        <%= link_to "Próxima &rarr;".html_safe,
+                    url_for(request.query_parameters.merge(page: pagination.next_page)),
+                    class: "px-2.5 py-1 text-xs font-semibold rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors shadow-2xs",
+                    data: (turbo_frame.present? ? { turbo_frame: turbo_frame } : { turbo_action: "advance" }) %>
+      <% end %>
+    </div>
+  </div>
+<% end %>

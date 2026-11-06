@@ -4,7 +4,9 @@ class RecurrencesController < ApplicationController
   before_action :set_recurrence, only: %i[edit update destroy toggle_active]
 
   def index
-    @recurrences = Current.user.recurrences.not_deleted.order(created_at: :desc)
+    @recurrences_scope = Current.user.recurrences.not_deleted.order(created_at: :desc)
+    @pagination = Pagination.new(@recurrences_scope, page: params[:page], per_page: 25)
+    @recurrences = @pagination.records
     @recurrence = Current.user.recurrences.new(
       start_date: Date.current,
       transaction_type: "expense",
@@ -21,7 +23,9 @@ class RecurrencesController < ApplicationController
         format.html { redirect_to recurrences_path, notice: "Regra de recorrência criada." }
       end
     else
-      @recurrences = Current.user.recurrences.not_deleted.order(created_at: :desc)
+      @recurrences_scope = Current.user.recurrences.not_deleted.order(created_at: :desc)
+      @pagination = Pagination.new(@recurrences_scope, page: params[:page], per_page: 25)
+      @recurrences = @pagination.records
       respond_to do |format|
         format.turbo_stream { render :index, status: :unprocessable_entity, formats: [ :html ] }
         format.html { render :index, status: :unprocessable_entity }

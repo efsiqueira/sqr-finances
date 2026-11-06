@@ -10,5 +10,6 @@ class DashboardController < ApplicationController
       start_date: @start_date,
       end_date: @end_date
     )
+    @pagination = Pagination.new(@metrics.transactions, page: params[:page], per_page: 25)
   end
 end

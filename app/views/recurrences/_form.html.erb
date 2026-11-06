@@ -1,8 +1,8 @@
-<%= form_with(model: recurrence, id: dom_id(recurrence, :form), class: "space-y-3", data: { controller: "transaction-type" }) do |f| %>
+<%= form_with(model: recurrence, id: dom_id(recurrence, :form), class: "space-y-3.5", data: { controller: "transaction-type" }) do |f| %>
   <% if recurrence.errors.any? %>
-    <div class="p-2.5 text-xs text-rose-800 rounded-xl bg-rose-50 border border-rose-200" role="alert">
+    <div class="p-3 text-sm text-rose-800 rounded-xl bg-rose-50 border border-rose-200" role="alert">
       <div class="font-semibold mb-1">Por favor, corrija os erros abaixo:</div>
-      <ul class="list-disc list-inside space-y-0.5 text-[11px]">
+      <ul class="list-disc list-inside space-y-0.5 text-xs">
         <% recurrence.errors.full_messages.each do |message| %>
           <li><%= message %></li>
         <% end %>
@@ -12,76 +12,76 @@
 
   <!-- Título -->
   <div>
-    <%= f.label :title, "Título da Regra", class: "block text-[11px] font-semibold text-slate-600 mb-0.5" %>
+    <%= f.label :title, "Título da Regra", class: "block text-xs font-semibold text-slate-600 mb-1" %>
     <%= f.text_field :title, required: true, maxlength: 120, placeholder: "Ex: Aluguel, Salário, Internet",
-                     class: "w-full px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-xl shadow-2xs placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all" %>
+                     class: "w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl shadow-2xs placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all" %>
   </div>
 
   <!-- Valor e Tipo -->
-  <div class="grid grid-cols-2 gap-2.5">
+  <div class="grid grid-cols-2 gap-3">
     <div>
-      <%= f.label :amount, "Valor (R$)", class: "block text-[11px] font-semibold text-slate-600 mb-0.5" %>
+      <%= f.label :amount, "Valor (R$)", class: "block text-xs font-semibold text-slate-600 mb-1" %>
       <div class="relative">
-        <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-xs font-semibold text-slate-400">R$</span>
+        <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-sm font-semibold text-slate-400">R$</span>
         <%= f.number_field :amount, step: "0.01", min: "0.01", required: true, placeholder: "0,00",
-                           class: "w-full pl-8 pr-2.5 py-1.5 text-xs font-semibold font-mono tabular-nums bg-white border border-slate-300 rounded-xl shadow-2xs focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all" %>
+                           class: "w-full pl-9 pr-3 py-2 text-sm font-semibold font-mono tabular-nums bg-white border border-slate-300 rounded-xl shadow-2xs focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all" %>
       </div>
     </div>
 
     <div>
-      <%= f.label :transaction_type, "Tipo", class: "block text-[11px] font-semibold text-slate-600 mb-0.5" %>
+      <%= f.label :transaction_type, "Tipo", class: "block text-xs font-semibold text-slate-600 mb-1" %>
       <%= f.select :transaction_type, [["Despesa (Saída)", "expense"], ["Receita (Entrada)", "income"]], {},
-                   class: "w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-xl shadow-2xs focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer",
+                   class: "w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl shadow-2xs focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer",
                    data: { transaction_type_target: "typeSelect", action: "change->transaction-type#toggle" } %>
     </div>
   </div>
 
   <!-- Forma de Pagamento e Frequência -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
     <div data-transaction-type-target="paymentMethodWrapper" class="<%= 'hidden' if recurrence.income? %>">
-      <%= f.label :payment_method, "Pagamento", class: "block text-[11px] font-semibold text-slate-600 mb-0.5" %>
+      <%= f.label :payment_method, "Pagamento", class: "block text-xs font-semibold text-slate-600 mb-1" %>
       <%= f.select :payment_method, [["Pix", "pix"], ["Cartão de Débito", "debit"], ["Boleto", "boleto"], ["Dinheiro", "cash"]], { prompt: "Selecione..." },
-                   class: "w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-xl shadow-2xs focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer",
+                   class: "w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl shadow-2xs focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer",
                    data: { transaction_type_target: "paymentMethodInput" } %>
     </div>
 
     <div class="<%= recurrence.income? ? 'sm:col-span-2' : '' %>">
-      <%= f.label :frequency, "Frequência", class: "block text-[11px] font-semibold text-slate-600 mb-0.5" %>
+      <%= f.label :frequency, "Frequência", class: "block text-xs font-semibold text-slate-600 mb-1" %>
       <%= f.select :frequency, [["Mensal", "monthly"], ["Semanal", "weekly"], ["Anual", "yearly"]], {},
-                   class: "w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-xl shadow-2xs focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer" %>
+                   class: "w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl shadow-2xs focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer" %>
     </div>
   </div>
 
   <!-- Data Início e Data Término -->
-  <div class="grid grid-cols-2 gap-2.5">
+  <div class="grid grid-cols-2 gap-3">
     <div>
-      <%= f.label :start_date, "Início", class: "block text-[11px] font-semibold text-slate-600 mb-0.5" %>
+      <%= f.label :start_date, "Início", class: "block text-xs font-semibold text-slate-600 mb-1" %>
       <%= f.date_field :start_date, value: (recurrence.start_date || Date.current), required: true,
-                       class: "w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-xl shadow-2xs focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer" %>
+                       class: "w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl shadow-2xs focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer" %>
     </div>
 
     <div>
-      <%= f.label :end_date, "Término (Opcional)", class: "block text-[11px] font-semibold text-slate-600 mb-0.5" %>
+      <%= f.label :end_date, "Término (Opcional)", class: "block text-xs font-semibold text-slate-600 mb-1" %>
       <%= f.date_field :end_date, value: recurrence.end_date,
-                       class: "w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-xl shadow-2xs focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer" %>
+                       class: "w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-xl shadow-2xs focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all cursor-pointer" %>
     </div>
   </div>
 
   <% if recurrence.persisted? %>
-    <div class="flex items-center gap-2 pt-0.5">
-      <%= f.check_box :active, class: "h-3.5 w-3.5 text-blue-600 focus:ring-blue-500 border-slate-300 rounded cursor-pointer" %>
-      <%= f.label :active, "Regra Ativa", class: "text-xs font-semibold text-slate-700 cursor-pointer" %>
+    <div class="flex items-center gap-2 pt-1">
+      <%= f.check_box :active, class: "h-4 w-4 text-blue-600 focus:ring-blue-500 border-slate-300 rounded cursor-pointer" %>
+      <%= f.label :active, "Regra Ativa", class: "text-sm font-semibold text-slate-700 cursor-pointer" %>
     </div>
   <% end %>
 
   <!-- Botões -->
-  <div class="pt-2.5 border-t border-slate-100 flex items-center justify-end gap-2">
+  <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
     <% if recurrence.persisted? %>
-      <%= link_to "Cancelar", recurrences_path, class: "px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition cursor-pointer" %>
+      <%= link_to "Cancelar", recurrences_path, class: "px-3.5 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition cursor-pointer" %>
     <% end %>
 
-    <%= f.button type: :submit, class: "w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-semibold rounded-lg shadow-xs hover:shadow-sm transition-all cursor-pointer" do %>
-      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+    <%= f.button type: :submit, class: "w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-sm font-semibold rounded-lg shadow-xs hover:shadow-sm transition-all cursor-pointer" do %>
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
       </svg>
       <span><%= recurrence.persisted? ? "Salvar Alterações" : "Salvar Recorrência" %></span>
