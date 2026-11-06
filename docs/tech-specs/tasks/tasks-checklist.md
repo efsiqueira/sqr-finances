@@ -6,9 +6,9 @@ Este documento consolida o acompanhamento operacional e o status de implementaç
 
 ## 1. Visão Geral do Progresso
 
-- **Progresso Global:** `12 / 13 tasks (92.3%)`
-- **Tasks Concluídas:** 12 (`T-001` a `T-009`, `T-011`, `T-012`, `T-013`)
-- **Tasks Desbloqueadas / Prontas para Execução:** 1 (`T-010`)
+- **Progresso Global:** `13 / 13 tasks (100.0%)`
+- **Tasks Concluídas:** 13 (`T-001` a `T-013`)
+- **Tasks Desbloqueadas / Prontas para Execução:** 0
 - **Tasks Bloqueadas por Dependências:** 0
 
 ### Legenda de Status
@@ -31,7 +31,7 @@ Este documento consolida o acompanhamento operacional e o status de implementaç
 | `T-007` | 🟢 Concluída | [TS-T007](./TS-T007-recurrence-execution-audit-model.md) | Migration & Model RecurrenceExecution (Idempotência) | `feat/T-007-recurrence-execution-audit-model` | `T-005, T-006` | `ADR-004` (Formalizada) |
 | `T-008` | 🟢 Concluída | [TS-T008](./TS-T008-financial-aggregation-service.md) | FinancialAggregationService (SQL Pushdown) | `feat/T-008-financial-aggregation-service` | `T-005` | `ADR-001` (Formalizada) |
 | `T-009` | 🟢 Concluída | [TS-T009](./TS-T009-recurrence-execution-service.md) | RecurrenceExecutionService (Materialização Atômica) | `feat/T-009-recurrence-execution-service` | `T-007` | `ADR-004` / `ADR-002` |
-| `T-010` | 🟡 Pronta | [TS-T010](./TS-T010-recurrence-processor-and-workers.md) | RecurrenceProcessorService & Workers Sidekiq | `feat/T-010-recurrence-processor-and-workers` | `T-002, T-009` | `ADR-010` |
+| `T-010` | 🟢 Concluída | [TS-T010](./TS-T010-recurrence-processor-and-workers.md) | RecurrenceProcessorService & Workers Sidekiq | `feat/T-010-recurrence-processor-and-workers` | `T-002, T-009` | `ADR-010` (Formalizada) |
 | `T-011` | 🟢 Concluída | [TS-T011](./TS-T011-dashboard-temporal-filters-hotwire.md) | Dashboard & Filtros com Turbo Frames (RF-007, RF-008) | `feat/T-011-dashboard-temporal-filters-hotwire` | `T-004, T-008` | `ADR-003` (Formalizada) |
 | `T-012` | 🟢 Concluída | [TS-T012](./TS-T012-reactive-transactions-crud-hotwire.md) | CRUD Reativo de Transações Hotwire (RF-002, RF-003) | `feat/T-012-reactive-transactions-crud-hotwire` | `T-011` | `ADR-003` |
 | `T-013` | 🟢 Concluída | [TS-T013](./TS-T013-recurrences-crud-and-lifecycle-ui.md) | CRUD Reativo & Gestão de Recorrências (RF-004, RF-006) | `feat/T-013-recurrences-crud-and-lifecycle-ui` | `T-004, T-006` | `ADR-011` (Formalizada) |
@@ -271,19 +271,19 @@ flowchart TD
 
 ### Onda 6: Fatias Verticais Finais
 
-#### [ ] `T-010`: Implementação do RecurrenceProcessorService e Sidekiq Workers de Recorrência
-- **Status:** 🔴 **Bloqueada**
+#### [x] `T-010`: Implementação do RecurrenceProcessorService e Sidekiq Workers de Recorrência
+- **Status:** 🟢 **Concluída (PR Aberto)**
 - **Tech Spec:** [TS-T010-recurrence-processor-and-workers.md](./TS-T010-recurrence-processor-and-workers.md)
 - **Branch:** `feat/T-010-recurrence-processor-and-workers`
 - **Dependência:** `T-002, T-009`
-- **ADR a Formalizar:** `docs/adrs/ADR-010-fan-out-cron-scheduling-for-recurring-transactions.md`
+- **ADR a Formalizar:** `docs/adrs/ADR-010-fan-out-cron-scheduling-for-recurring-transactions.md` (Formalizada)
 - **Definition of Done (DoD):**
-  - [ ] `RecurrenceProcessorService`, `RecurrenceSchedulerWorker` e `RecurrenceWorker` implementados.
-  - [ ] Agendamento diário (`00:05 UTC`) configurado em `config/schedule.yml`.
-  - [ ] Suporte a cálculo retroativo (*catch-up*) e desativação automática ao atingir `end_date`.
-  - [ ] `bundle exec rspec spec/services/recurrence_processor_service_spec.rb spec/workers/` passa com 0 falhas.
-  - [ ] `bundle exec rubocop` sem ofensas.
-  - [ ] Formalizar a `ADR-010` em `docs/adrs/`.
+  - [x] `RecurrenceProcessorService`, `RecurrenceSchedulerWorker` e `RecurrenceWorker` implementados.
+  - [x] Agendamento diário (`00:05 UTC`) configurado em `config/schedule.yml`.
+  - [x] Suporte a cálculo retroativo (*catch-up*) e desativação automática ao atingir `end_date`.
+  - [x] `bundle exec rspec spec/services/recurrence_processor_service_spec.rb spec/workers/` passa com 0 falhas.
+  - [x] `bundle exec rubocop` sem ofensas.
+  - [x] Formalizar a `ADR-010` em `docs/adrs/`.
 
 #### [x] `T-012`: CRUD Reativo de Movimentações com Turbo Streams e Stimulus (RF-002, RF-003)
 - **Status:** 🟢 **Concluída**

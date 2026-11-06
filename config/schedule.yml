@@ -1,2 +1,6 @@
 # Jobs agendados pelo Sidekiq Cron (ex.: recurrence_scheduler na T-010)
-{}
+recurrence_scheduler:
+  cron: "5 0 * * * UTC"
+  class: "RecurrenceSchedulerWorker"
+  queue: "default"
+  description: "Varredura diária de regras de recorrência ativas e fan-out de ciclos elegíveis"
