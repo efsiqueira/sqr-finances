@@ -42,7 +42,7 @@
 | Title | Category | Score | File | Status |
 |-------|----------|-------|------|--------|
 | Decoupling Generated Transactions from Recurrence Rules | Architecture | 125 | [Formal ADR](../adrs/ADR-002-decoupled-generated-transactions-and-history-preservation.md) | Formalized (ADR-002) |
-| Database-Enforced Idempotency via RecurrenceExecution Audit Table | Architecture | 125 | [Link](./potential-adrs/must-document/REC/database-enforced-idempotency-via-recurrence-execution.md) | |
+| Database-Enforced Idempotency via RecurrenceExecution Audit Table | Architecture | 125 | [Formal ADR](../adrs/ADR-004-database-enforced-idempotency-via-recurrence-execution.md) | Formalized (ADR-004) |
 
 ### Module: ASYNC
 | Title | Category | Score | File | Status |

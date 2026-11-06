@@ -93,7 +93,7 @@ Em `spec/models/recurrence_execution_spec.rb`, validar:
 
 ## 5. Definition of Done (DoD)
 
-- [ ] Migration de `recurrence_executions` executada com índice único `uq_recurrence_cycle`.
-- [ ] `bundle exec rspec spec/models/recurrence_execution_spec.rb` passa com 0 falhas.
-- [ ] `bundle exec rubocop` sem ofensas.
-- [ ] Formalizar a `docs/adrs/ADR-004-database-enforced-idempotency-via-recurrence-execution.md` a partir do rascunho em `potential-adrs/must-document/REC/`.
+- [x] Migration de `recurrence_executions` executada com índice único `uq_recurrence_cycle`.
+- [x] `bundle exec rspec spec/models/recurrence_execution_spec.rb` passa com 0 falhas.
+- [x] `bundle exec rubocop` sem ofensas.
+- [x] Formalizar a `docs/adrs/ADR-004-database-enforced-idempotency-via-recurrence-execution.md` a partir do rascunho em `potential-adrs/must-document/REC/`.
