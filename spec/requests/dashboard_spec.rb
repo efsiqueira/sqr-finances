@@ -390,6 +390,7 @@ RSpec.describe "DashboardController", type: :request do
         get dashboard_path, params: { group_by: "day" }
 
         expect(response).to have_http_status(:ok)
+        expect(response.body).not_to include("translation missing")
         # Subtotais somados por grupo no dia 2: Supermercado (450) + Energia (180) = 630 de saídas
         expect(response.body).to include("Saídas: -R$ 630,00")
         expect(response.body).to include("Subtotal: -R$ 630,00")
@@ -401,6 +402,7 @@ RSpec.describe "DashboardController", type: :request do
         get dashboard_path, params: { group_by: "month" }
 
         expect(response).to have_http_status(:ok)
+        expect(response.body).not_to include("translation missing")
         # 4 lançamentos no mês
         expect(response.body).to include("(4 lançamentos)")
         # Entradas no mês: +R$ 6.000,00
