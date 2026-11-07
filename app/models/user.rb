@@ -30,8 +30,17 @@ class User < ApplicationRecord
             length: { maximum: 255 },
             format: { with: URI::MailTo::EMAIL_REGEXP },
             uniqueness: { case_sensitive: false }
-  validates :password, length: { minimum: 8 }, if: -> { new_record? || !password.nil? }
+  validates :password, length: { minimum: 8 }, if: -> { !strong_password_required? && (new_record? || !password.nil?) }
   validates :password_confirmation, presence: true, if: -> { password.present? }
+  validate :validate_strong_password, if: -> { strong_password_required? && (new_record? || !password.nil?) }
+
+  def self.strong_password_required?
+    Rails.env.production?
+  end
+
+  def strong_password_required?
+    self.class.strong_password_required?
+  end
 
   def initials
     parts = name.to_s.strip.split(/\s+/)
@@ -47,5 +56,19 @@ class User < ApplicationRecord
 
     user = find_by("email = :login OR username = :login", login: normalized)
     user&.authenticate(password) || nil
+  end
+
+  private
+
+  def validate_strong_password
+    return if password.blank?
+
+    valid = password.length >= 10 &&
+            password.match?(/[A-Z]/) &&
+            password.match?(/[^A-Za-z0-9]/)
+
+    return if valid
+
+    errors.add(:password, "deve conter no mínimo 10 caracteres, pelo menos uma letra maiúscula e um caractere especial")
   end
 end
