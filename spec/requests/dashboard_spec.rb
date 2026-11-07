@@ -35,6 +35,7 @@ RSpec.describe "DashboardController", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('<turbo-frame id="dashboard_metrics">')
+      expect(response.body).to include('<turbo-frame id="dashboard_charts">')
       expect(response.body).to include('<turbo-frame id="transaction_form_container">')
       expect(response.body).to include('<turbo-frame id="transactions_list">')
       expect(response.body).to include('id="transactions_table_body"')
@@ -290,6 +291,68 @@ RSpec.describe "DashboardController", type: :request do
       expect(response.body).not_to include("Charles Consultoria")
       expect(response.body).not_to include("99.000,00")
       expect(response.body).not_to include("R$ 99.000,00")
+    end
+  end
+
+  describe "Dashboard charts rendering" do
+    before do
+      sign_in(user)
+    end
+
+    context "when there are transactions in the period" do
+      before do
+        create(
+          :transaction,
+          :income,
+          user: user,
+          title: "Salário",
+          amount: BigDecimal("3500.00"),
+          occurred_at: Time.current
+        )
+        create(
+          :transaction,
+          :expense,
+          user: user,
+          title: "Mercado",
+          amount: BigDecimal("500.00"),
+          payment_method: "pix",
+          occurred_at: Time.current
+        )
+      end
+
+      it "renders the dashboard_charts frame and chart cards with data-controller='chart'" do
+        get dashboard_path
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include('<turbo-frame id="dashboard_charts">')
+        expect(response.body).to include('data-testid="card-cash-flow-chart"')
+        expect(response.body).to include('data-testid="card-payment-methods-chart"')
+        expect(response.body).to include('data-controller="chart"')
+        expect(response.body).to include('data-chart-type-value="bar"')
+        expect(response.body).to include('data-chart-type-value="doughnut"')
+        expect(response.body).to include("Fluxo de Caixa")
+        expect(response.body).to include("Despesas por Forma de Pagamento")
+      end
+
+      it "renders chart titles and payment labels in English when locale is en" do
+        get dashboard_path, params: { locale: "en" }
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Cash Flow")
+        expect(response.body).to include("Expenses by Payment Method")
+        expect(response.body).to include("Pix")
+      end
+    end
+
+    context "when there are no transactions in the period" do
+      it "renders empty states for both charts" do
+        get dashboard_path
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include('<turbo-frame id="dashboard_charts">')
+        expect(response.body).to include("Nenhuma movimentação registrada no período selecionado.")
+        expect(response.body).to include("Nenhuma despesa registrada no período selecionado.")
+      end
     end
   end
 end

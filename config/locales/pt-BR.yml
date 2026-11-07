@@ -16,6 +16,34 @@ pt-BR:
         significant: false
         strip_insignificant_zeros: false
   date:
+    abbr_month_names:
+      -
+      - Jan
+      - Fev
+      - Mar
+      - Abr
+      - Mai
+      - Jun
+      - Jul
+      - Ago
+      - Set
+      - Out
+      - Nov
+      - Dez
+    month_names:
+      -
+      - Janeiro
+      - Fevereiro
+      - Março
+      - Abril
+      - Maio
+      - Junho
+      - Julho
+      - Agosto
+      - Setembro
+      - Outubro
+      - Novembro
+      - Dezembro
     formats:
       default: "%d/%m/%Y"
       short: "%d/%m"
@@ -197,6 +225,18 @@ pt-BR:
       total_expense_desc: "Despesas e pagamentos efetuados"
       period_result: "Resultado do Período"
       period_result_desc: "Receitas menos despesas no intervalo"
+    charts:
+      cash_flow_title: "Fluxo de Caixa"
+      cash_flow_subtitle: "Evolução de entradas e saídas no período"
+      payment_methods_title: "Despesas por Forma de Pagamento"
+      payment_methods_subtitle: "Distribuição percentual no período"
+      income: "Receitas"
+      expense: "Despesas"
+      total_expenses: "Total Despesas"
+      no_expenses: "Nenhuma despesa registrada no período selecionado."
+      no_data: "Nenhuma movimentação registrada no período selecionado."
+      daily_evolution: "Visão Diária"
+      monthly_evolution: "Visão Mensal"
 
   transactions:
     form:

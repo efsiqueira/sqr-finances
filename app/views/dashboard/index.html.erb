@@ -130,6 +130,9 @@
       <!-- Turbo Frame 1: dashboard_metrics -->
       <%= render "dashboard/metrics", metrics: @metrics %>
 
+      <!-- Gráficos de Fluxo de Caixa e Formas de Pagamento -->
+      <%= render "dashboard/charts", metrics: @metrics %>
+
       <!-- Turbo Frame 3: transactions_list -->
       <%= turbo_frame_tag "transactions_list" do %>
         <%= render "transactions/list", pagination: @pagination %>

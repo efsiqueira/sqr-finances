@@ -197,6 +197,18 @@ en:
       total_expense_desc: "Expenses and payments made"
       period_result: "Period Result"
       period_result_desc: "Income minus expenses in the period"
+    charts:
+      cash_flow_title: "Cash Flow"
+      cash_flow_subtitle: "Evolution of income and expenses in the period"
+      payment_methods_title: "Expenses by Payment Method"
+      payment_methods_subtitle: "Percentage distribution in the period"
+      income: "Income"
+      expense: "Expenses"
+      total_expenses: "Total Expenses"
+      no_expenses: "No expenses recorded in the selected period."
+      no_data: "No transactions recorded in the selected period."
+      daily_evolution: "Daily View"
+      monthly_evolution: "Monthly View"
 
   transactions:
     form:
