@@ -130,6 +130,117 @@ RSpec.describe Transaction, type: :model do
         expect(results).not_to include(old_txn)
       end
     end
+
+    describe ".filter_by_type" do
+      let!(:income_txn) { create(:transaction, :income, user: user, title: "Salário") }
+      let!(:expense_txn) { create(:transaction, :expense, user: user, title: "Aluguel", payment_method: "boleto") }
+
+      it "filters only income transactions" do
+        expect(user.transactions.filter_by_type("income")).to include(income_txn)
+        expect(user.transactions.filter_by_type("income")).not_to include(expense_txn)
+      end
+
+      it "filters only expense transactions" do
+        expect(user.transactions.filter_by_type("expense")).to include(expense_txn)
+        expect(user.transactions.filter_by_type("expense")).not_to include(income_txn)
+      end
+
+      it "returns all transactions when type is all, empty or nil" do
+        expect(user.transactions.filter_by_type("all")).to include(income_txn, expense_txn)
+        expect(user.transactions.filter_by_type("")).to include(income_txn, expense_txn)
+        expect(user.transactions.filter_by_type(nil)).to include(income_txn, expense_txn)
+      end
+
+      it "ignores invalid types" do
+        expect(user.transactions.filter_by_type("unknown")).to include(income_txn, expense_txn)
+      end
+    end
+
+    describe ".filter_by_payment_method" do
+      let!(:pix_txn) { create(:transaction, :expense, user: user, payment_method: "pix") }
+      let!(:boleto_txn) { create(:transaction, :expense, user: user, payment_method: "boleto") }
+      let!(:cash_txn) { create(:transaction, :expense, user: user, payment_method: "cash") }
+
+      it "filters by specific payment method" do
+        expect(user.transactions.filter_by_payment_method("pix")).to contain_exactly(pix_txn)
+        expect(user.transactions.filter_by_payment_method("boleto")).to contain_exactly(boleto_txn)
+        expect(user.transactions.filter_by_payment_method("cash")).to contain_exactly(cash_txn)
+      end
+
+      it "returns all transactions when payment method is all, empty or nil" do
+        expect(user.transactions.filter_by_payment_method("all")).to include(pix_txn, boleto_txn, cash_txn)
+        expect(user.transactions.filter_by_payment_method("")).to include(pix_txn, boleto_txn, cash_txn)
+        expect(user.transactions.filter_by_payment_method(nil)).to include(pix_txn, boleto_txn, cash_txn)
+      end
+    end
+
+    describe ".search_by_title" do
+      let!(:target_txn) { create(:transaction, user: user, title: "Hortifrúti Semanal") }
+      let!(:other_txn) { create(:transaction, user: user, title: "Farmácia Central") }
+      let!(:special_txn) { create(:transaction, user: user, title: "100% Bonus_Plan") }
+
+      it "matches case-insensitively" do
+        expect(user.transactions.search_by_title("hortifrúti")).to contain_exactly(target_txn)
+        expect(user.transactions.search_by_title("SEMANAL")).to contain_exactly(target_txn)
+      end
+
+      it "handles SQL wildcards as literal text" do
+        expect(user.transactions.search_by_title("100%")).to contain_exactly(special_txn)
+        expect(user.transactions.search_by_title("Bonus_Plan")).to contain_exactly(special_txn)
+      end
+
+      it "returns all records when query is blank or nil" do
+        expect(user.transactions.search_by_title("")).to include(target_txn, other_txn, special_txn)
+        expect(user.transactions.search_by_title(nil)).to include(target_txn, other_txn, special_txn)
+      end
+    end
+
+    describe ".sorted_by" do
+      let!(:txn_a) { create(:transaction, user: user, title: "Alpha", amount: 100, occurred_at: 3.days.ago) }
+      let!(:txn_b) { create(:transaction, user: user, title: "Beta", amount: 500, occurred_at: 1.day.ago) }
+      let!(:txn_c) { create(:transaction, user: user, title: "Gamma", amount: 250, occurred_at: 2.days.ago) }
+
+      it "orders by date_desc by default" do
+        expect(user.transactions.where(id: [ txn_a.id, txn_b.id, txn_c.id ]).sorted_by("date_desc").to_a).to eq([ txn_b, txn_c, txn_a ])
+      end
+
+      it "orders by date_asc" do
+        expect(user.transactions.where(id: [ txn_a.id, txn_b.id, txn_c.id ]).sorted_by("date_asc").to_a).to eq([ txn_a, txn_c, txn_b ])
+      end
+
+      it "orders by amount_desc" do
+        expect(user.transactions.where(id: [ txn_a.id, txn_b.id, txn_c.id ]).sorted_by("amount_desc").to_a).to eq([ txn_b, txn_c, txn_a ])
+      end
+
+      it "orders by amount_asc" do
+        expect(user.transactions.where(id: [ txn_a.id, txn_b.id, txn_c.id ]).sorted_by("amount_asc").to_a).to eq([ txn_a, txn_c, txn_b ])
+      end
+
+      it "orders by title_asc" do
+        expect(user.transactions.where(id: [ txn_a.id, txn_b.id, txn_c.id ]).sorted_by("title_asc").to_a).to eq([ txn_a, txn_b, txn_c ])
+      end
+
+      it "orders by title_desc" do
+        expect(user.transactions.where(id: [ txn_a.id, txn_b.id, txn_c.id ]).sorted_by("title_desc").to_a).to eq([ txn_c, txn_b, txn_a ])
+      end
+    end
+
+    describe ".filter_and_sort" do
+      let!(:item1) { create(:transaction, :income, user: user, title: "Salary Advance", amount: 1000) }
+      let!(:item2) { create(:transaction, :expense, user: user, title: "Office Rent", amount: 800, payment_method: "boleto") }
+      let!(:item3) { create(:transaction, :expense, user: user, title: "Office Supplies", amount: 200, payment_method: "pix") }
+
+      it "combines filtering and sorting" do
+        result = described_class.filter_and_sort(
+          user.transactions,
+          transaction_type: "expense",
+          payment_method: "pix",
+          query: "Office",
+          sort: "amount_desc"
+        )
+        expect(result).to contain_exactly(item3)
+      end
+    end
   end
 
   describe "PostgreSQL database-level constraints (defense in depth)" do

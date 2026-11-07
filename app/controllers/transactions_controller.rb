@@ -2,6 +2,7 @@
 
 class TransactionsController < ApplicationController
   include PeriodFilterable
+  include TransactionFilterable
 
   before_action :set_transaction, only: %i[edit update destroy]
 
@@ -76,7 +77,8 @@ class TransactionsController < ApplicationController
       start_date: start_date,
       end_date: end_date
     )
-    @pagination = Pagination.new(@metrics.transactions, page: params[:page], per_page: 25)
+    filtered_transactions = resolve_transaction_filters(@metrics.transactions)
+    @pagination = Pagination.new(filtered_transactions, page: params[:page], per_page: 25)
   end
 
   def transaction_params

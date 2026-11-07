@@ -1,6 +1,7 @@
 <% 
   pagination = local_assigns[:pagination] || @pagination || Pagination.new(local_assigns[:transactions] || @metrics&.transactions || [], page: params[:page], per_page: 25)
   transactions = pagination.records
+  group_by = local_assigns[:group_by] || @group_by || params[:group_by] || "none"
 %>
 
 <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-2xs overflow-hidden flex flex-col">
@@ -21,6 +22,9 @@
     </span>
   </div>
 
+  <!-- Filters Toolbar -->
+  <%= render "transactions/filters" %>
+
   <!-- Internal Scrollable Table Container -->
   <div class="overflow-x-auto <%= pagination.total_pages > 1 ? 'max-h-[calc(100vh-460px)]' : 'max-h-[calc(100vh-395px)]' %> min-h-[160px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 relative">
     <table class="min-w-full table-fixed divide-y divide-slate-100 dark:divide-slate-800 text-left">
@@ -36,7 +40,61 @@
       </thead>
       <tbody id="transactions_table_body" class="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900">
         <% if transactions.any? %>
-          <%= render partial: "transactions/row", collection: transactions, as: :transaction %>
+          <% if %w[day month].include?(group_by) %>
+            <%
+              grouped_records = if group_by == "day"
+                transactions.group_by { |t| t.occurred_at.to_date }
+              else
+                transactions.group_by { |t| t.occurred_at.to_date.beginning_of_month }
+              end
+              sorted_groups = if params[:sort] == "date_asc"
+                grouped_records.sort_by { |date, _| date }
+              else
+                grouped_records.sort_by { |date, _| date }.reverse
+              end
+            %>
+            <% sorted_groups.each do |group_date, group_records| %>
+              <%
+                group_income = group_records.select(&:income?).sum(&:amount)
+                group_expense = group_records.select(&:expense?).sum(&:amount)
+                group_net = group_income - group_expense
+              %>
+              <tr class="bg-slate-100/80 dark:bg-slate-800/80 border-t border-b border-slate-200 dark:border-slate-700/80 font-medium">
+                <td colspan="6" class="px-4 py-2 text-xs">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span>
+                      <span class="font-bold text-slate-800 dark:text-slate-100">
+                        <%= group_by == "day" ? l(group_date, format: :long) : l(group_date, format: :month_year).capitalize %>
+                      </span>
+                      <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        (<%= t("transactions.list.group_count", count: group_records.size) %>)
+                      </span>
+                    </div>
+
+                    <div class="flex items-center gap-2 text-[11px] font-semibold tabular-nums">
+                      <% if group_income > 0 %>
+                        <span class="text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-200/50 dark:border-emerald-800/50">
+                          <%= t("transactions.list.subtotal_income_abbr") %> +<%= format_currency(group_income) %>
+                        </span>
+                      <% end %>
+                      <% if group_expense > 0 %>
+                        <span class="text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 rounded border border-rose-200/50 dark:border-rose-800/50">
+                          <%= t("transactions.list.subtotal_expense_abbr") %> -<%= format_currency(group_expense) %>
+                        </span>
+                      <% end %>
+                      <span class="px-2 py-0.5 rounded border <%= group_net >= 0 ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-50/50 dark:bg-emerald-950/30 border-emerald-200/50 dark:border-emerald-900/40' : 'text-rose-700 dark:text-rose-300 bg-rose-50/50 dark:bg-rose-950/30 border-rose-200/50 dark:border-rose-900/40' %>">
+                        <%= t("transactions.list.subtotal") %>: <%= format_currency(group_net) %>
+                      </span>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              <%= render partial: "transactions/row", collection: group_records, as: :transaction %>
+            <% end %>
+          <% else %>
+            <%= render partial: "transactions/row", collection: transactions, as: :transaction %>
+          <% end %>
         <% else %>
           <tr id="empty_transactions_row">
             <td colspan="6" class="px-4 py-12 text-center">
@@ -47,7 +105,7 @@
                   </svg>
                 </div>
                 <h4 class="text-xs font-semibold text-slate-800 dark:text-slate-200"><%= t("transactions.list.empty_title") %></h4>
-                <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5"><%= t("transactions.list.empty_desc") %></p>
+                <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5"><%= (@query.present? || (@transaction_type.present? && @transaction_type != "all") || (@payment_method.present? && @payment_method != "all")) ? t("transactions.list.empty_filtered_desc") : t("transactions.list.empty_desc") %></p>
               </div>
             </td>
           </tr>
