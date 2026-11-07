@@ -2,11 +2,11 @@
   pt_path = respond_to?(:change_locale_path) ? change_locale_path(locale: "pt-BR") : "/locale/pt-BR"
   en_path = respond_to?(:change_locale_path) ? change_locale_path(locale: "en") : "/locale/en"
 %>
-<div class="inline-flex items-center p-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-2xs" role="group" aria-label="<%= t('common.language') %>">
+<div class="inline-flex items-center p-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-2xs shrink-0" role="group" aria-label="<%= t('common.language') %>">
   <%= button_to pt_path,
                 method: :post,
                 form_class: "inline-flex",
-                class: "inline-flex items-center gap-1.5 px-2 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer #{ I18n.locale.to_s == 'pt-BR' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }",
+                class: "inline-flex items-center justify-center gap-1.5 px-1.5 sm:px-2 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer min-w-[28px] sm:min-w-[50px] #{ I18n.locale.to_s == 'pt-BR' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }",
                 title: "Português (Brasil) 🇧🇷",
                 aria: { label: "Português (Brasil) 🇧🇷", current: (I18n.locale.to_s == "pt-BR" ? "true" : nil) } do %>
     <svg class="w-4 h-3 rounded-2xs overflow-hidden flex-shrink-0 shadow-2xs" viewBox="0 0 720 504" aria-hidden="true">
@@ -15,13 +15,13 @@
       <circle cx="360" cy="252" r="126" fill="#002776"/>
       <path d="M 234 252 A 126 126 0 0 0 486 252" stroke="#ffffff" stroke-width="12" fill="none"/>
     </svg>
-    <span class="text-[11px] font-bold">PT</span>
+    <span class="hidden sm:inline text-[11px] font-bold">PT</span>
   <% end %>
 
   <%= button_to en_path,
                 method: :post,
                 form_class: "inline-flex",
-                class: "inline-flex items-center gap-1.5 px-2 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer #{ I18n.locale.to_s == 'en' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }",
+                class: "inline-flex items-center justify-center gap-1.5 px-1.5 sm:px-2 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer min-w-[28px] sm:min-w-[50px] #{ I18n.locale.to_s == 'en' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }",
                 title: "English (US) 🇺🇸",
                 aria: { label: "English (US) 🇺🇸", current: (I18n.locale.to_s == "en" ? "true" : nil) } do %>
     <svg class="w-4 h-3 rounded-2xs overflow-hidden flex-shrink-0 shadow-2xs" viewBox="0 0 741 390" aria-hidden="true">
@@ -29,6 +29,6 @@
       <path d="M0,30H741M0,90H741M0,150H741M0,210H741M0,270H741M0,330H741" stroke="#fff" stroke-width="30"/>
       <rect width="296" height="210" fill="#3c3b6e"/>
     </svg>
-    <span class="text-[11px] font-bold">EN</span>
+    <span class="hidden sm:inline text-[11px] font-bold">EN</span>
   <% end %>
 </div>

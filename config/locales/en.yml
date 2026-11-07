@@ -124,6 +124,8 @@ en:
       admin_panel: "Admin Panel"
       admin: "Admin"
     theme_toggle_aria: "Toggle dark/light mode"
+    theme_toggle_light: "Switch to light mode"
+    theme_toggle_dark: "Switch to dark mode"
     edit_profile: "Edit profile"
     logout: "Sign out"
 

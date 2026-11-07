@@ -124,6 +124,8 @@ pt-BR:
       admin_panel: "Painel Admin"
       admin: "Admin"
     theme_toggle_aria: "Alternar modo claro/escuro"
+    theme_toggle_light: "Alternar para modo claro"
+    theme_toggle_dark: "Alternar para modo escuro"
     edit_profile: "Editar perfil"
     logout: "Sair"
 
