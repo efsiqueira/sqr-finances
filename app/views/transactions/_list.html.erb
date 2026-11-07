@@ -13,25 +13,27 @@
         </svg>
       </div>
       <div>
-        <h3 class="text-xs font-bold text-slate-900 dark:text-white leading-none">Extrato de Movimentações</h3>
+        <h3 class="text-xs font-bold text-slate-900 dark:text-white leading-none"><%= t("transactions.list.title") %></h3>
       </div>
     </div>
     <span id="transactions_count" class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-      <%= pagination.total_count %> registros
+      <%= t("transactions.list.records_count", count: pagination.total_count) %>
     </span>
   </div>
 
-  <!-- Internal Scrollable Table Container (Nunca estoura o limite vertical da tela, mesmo com barra de paginação) -->
+  <!-- Internal Scrollable Table Container -->
   <div class="overflow-x-auto <%= pagination.total_pages > 1 ? 'max-h-[calc(100vh-460px)]' : 'max-h-[calc(100vh-395px)]' %> min-h-[160px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 relative">
     <table class="min-w-full divide-y divide-slate-100 dark:divide-slate-800 text-left">
       <thead class="bg-slate-50 dark:bg-slate-800/90 sticky top-0 z-10 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider shadow-2xs">
         <tr>
-          <th scope="col" class="px-4 py-2 w-28 whitespace-nowrap">Data</th>
-          <th scope="col" class="px-4 py-2 min-w-[220px]">Título</th>
-          <th scope="col" class="px-4 py-2 w-28 whitespace-nowrap">Tipo</th>
-          <th scope="col" class="px-4 py-2 w-28 whitespace-nowrap">Pagamento</th>
-          <th scope="col" class="px-4 py-2 w-32 text-right whitespace-nowrap">Valor</th>
-          <th scope="col" class="px-4 py-2 w-36 text-right whitespace-nowrap">Ações</th>
+        <tr>
+          <th scope="col" class="px-4 py-2 w-28 whitespace-nowrap"><%= t("transactions.list.headers.date") %></th>
+          <th scope="col" class="px-4 py-2 min-w-[220px]"><%= t("transactions.list.headers.title") %></th>
+          <th scope="col" class="px-4 py-2 w-28 whitespace-nowrap"><%= t("transactions.list.headers.type") %></th>
+          <th scope="col" class="px-4 py-2 w-28 whitespace-nowrap"><%= t("transactions.list.headers.payment") %></th>
+          <th scope="col" class="px-4 py-2 w-32 text-right whitespace-nowrap"><%= t("transactions.list.headers.amount") %></th>
+          <th scope="col" class="px-4 py-2 w-36 text-right whitespace-nowrap"><%= t("transactions.list.headers.actions") %></th>
+        </tr>
         </tr>
       </thead>
       <tbody id="transactions_table_body" class="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900">
@@ -46,8 +48,8 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
                   </svg>
                 </div>
-                <h4 class="text-xs font-semibold text-slate-800 dark:text-slate-200">Nenhuma movimentação encontrada</h4>
-                <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Nenhuma movimentação encontrada para o período selecionado.</p>
+                <h4 class="text-xs font-semibold text-slate-800 dark:text-slate-200"><%= t("transactions.list.empty_title") %></h4>
+                <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5"><%= t("transactions.list.empty_desc") %></p>
               </div>
             </td>
           </tr>

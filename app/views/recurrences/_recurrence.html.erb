@@ -7,10 +7,10 @@
           <div data-inline-edit-target="display"
                data-action="click->inline-edit#start"
                class="group/edit h-7 inline-flex items-center gap-1.5 cursor-pointer rounded px-1.5 -mx-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-               title="Clique para editar título">
+               title="<%= t('transactions.row.edit_title_tooltip') %>">
             <h3 data-inline-edit-target="text" class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight"><%= recurrence.title %></h3>
             <svg class="w-3 h-3 text-slate-400 opacity-0 group-hover/edit:opacity-100 transition-opacity flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" />
             </svg>
           </div>
 
@@ -41,9 +41,9 @@
                     aria-haspopup="true"
                     aria-expanded="false"
                     class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold transition-all cursor-pointer select-none hover:shadow-xs group <%= recurrence.income? ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/60' : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/60 hover:bg-rose-100/70 dark:hover:bg-rose-900/60' %>"
-                    title="Alterar tipo">
+                    title="<%= t('transactions.row.change_type_tooltip') %>">
               <span class="w-1.5 h-1.5 rounded-full <%= recurrence.income? ? 'bg-emerald-500' : 'bg-rose-500' %>"></span>
-              <span><%= recurrence.income? ? "Receita" : "Despesa" %></span>
+              <span><%= recurrence.income? ? t("transactions.types.income_badge") : t("transactions.types.expense_badge") %></span>
               <svg class="w-2.5 h-2.5 opacity-60 group-hover:opacity-100 transition-opacity ml-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
               </svg>
@@ -60,7 +60,7 @@
                             data: { action: "click->inline-badge#select" } do %>
                 <span class="flex items-center gap-1.5">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                  <span>Receita</span>
+                  <span><%= t("transactions.types.income_badge") %></span>
                 </span>
                 <% if recurrence.income? %>
                   <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
@@ -75,7 +75,7 @@
                             data: { action: "click->inline-badge#select" } do %>
                 <span class="flex items-center gap-1.5">
                   <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                  <span>Despesa</span>
+                  <span><%= t("transactions.types.expense_badge") %></span>
                 </span>
                 <% if recurrence.expense? %>
                   <svg class="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
@@ -88,12 +88,12 @@
           <% if recurrence.active? %>
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100/70 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-              Ativa
+              <%= t("recurrences.card.status_active") %>
             </span>
           <% else %>
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
               <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-              Pausada
+              <%= t("recurrences.card.status_paused") %>
             </span>
           <% end %>
         </div>
@@ -102,7 +102,7 @@
       <!-- Valor em Destaque -->
       <div class="text-right flex-shrink-0">
         <span class="text-sm sm:text-base font-extrabold tabular-nums <%= recurrence.income? ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-slate-100' %>">
-          <%= number_to_currency(recurrence.amount, unit: "R$ ", separator: ",", delimiter: ".") %>
+          <%= format_currency(recurrence.amount) %>
         </span>
       </div>
     </div>
@@ -110,14 +110,20 @@
     <!-- Linha 2: Metadados em Grid Simétrico de 2 colunas no Mobile -->
     <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-4 py-2 border-y border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
       <div class="flex items-center gap-1">
-        <strong class="font-semibold text-slate-700 dark:text-slate-300">Frequência:</strong>
+        <strong class="font-semibold text-slate-700 dark:text-slate-300"><%= t("recurrences.card.frequency_label") %></strong>
         <div class="relative inline-block" data-controller="inline-badge">
+          <% current_freq_label = case recurrence.frequency
+                                  when "weekly" then t("recurrences.frequencies.weekly")
+                                  when "monthly" then t("recurrences.frequencies.monthly")
+                                  when "yearly" then t("recurrences.frequencies.yearly")
+                                  else recurrence.frequency
+                                  end %>
           <button type="button"
                   data-inline-badge-target="button"
                   data-action="click->inline-badge#toggle"
                   class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition cursor-pointer select-none group"
-                  title="Alterar frequência">
-            <span><%= { "weekly" => "Semanal", "monthly" => "Mensal", "yearly" => "Anual" }[recurrence.frequency] || recurrence.frequency %></span>
+                  title="<%= t('transactions.row.change_type_tooltip') %>">
+            <span><%= current_freq_label %></span>
             <svg class="w-2.5 h-2.5 opacity-60 group-hover:opacity-100 transition-opacity ml-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
             </svg>
@@ -126,7 +132,11 @@
           <!-- Dropdown Flutuante de Frequência -->
           <div data-inline-badge-target="menu"
                class="hidden absolute left-0 mt-1 z-50 w-32 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl p-1 space-y-0.5 focus:outline-none">
-            <% [["Semanal", "weekly"], ["Mensal", "monthly"], ["Anual", "yearly"]].each do |label, value| %>
+            <% [
+                 [t("recurrences.frequencies.weekly"), "weekly"],
+                 [t("recurrences.frequencies.monthly"), "monthly"],
+                 [t("recurrences.frequencies.yearly"), "yearly"]
+               ].each do |label, value| %>
               <% is_current = recurrence.frequency == value %>
               <%= button_to recurrence_path(recurrence),
                             method: :patch,
@@ -146,14 +156,21 @@
 
       <% if recurrence.expense? && recurrence.payment_method.present? %>
         <div class="flex items-center gap-1">
-          <strong class="font-semibold text-slate-700 dark:text-slate-300">Pagamento:</strong>
+          <strong class="font-semibold text-slate-700 dark:text-slate-300"><%= t("recurrences.card.payment_label") %></strong>
           <div class="relative inline-block" data-controller="inline-badge">
+            <% current_pay_label = case recurrence.payment_method
+                                   when "pix" then t("transactions.payment_methods.pix")
+                                   when "debit" then t("transactions.payment_methods.debit_short")
+                                   when "boleto" then t("transactions.payment_methods.boleto")
+                                   when "cash" then t("transactions.payment_methods.cash")
+                                   else recurrence.payment_method
+                                   end %>
             <button type="button"
                     data-inline-badge-target="button"
                     data-action="click->inline-badge#toggle"
                     class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition cursor-pointer select-none group"
-                    title="Alterar forma de pagamento">
-              <span><%= { "pix" => "Pix", "debit" => "Débito", "boleto" => "Boleto", "cash" => "Dinheiro" }[recurrence.payment_method] || recurrence.payment_method %></span>
+                    title="<%= t('transactions.row.change_payment_tooltip') %>">
+              <span><%= current_pay_label %></span>
               <svg class="w-2.5 h-2.5 opacity-60 group-hover:opacity-100 transition-opacity ml-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
               </svg>
@@ -162,7 +179,12 @@
             <!-- Dropdown Flutuante de Pagamentos -->
             <div data-inline-badge-target="menu"
                  class="hidden absolute left-0 mt-1 z-50 w-32 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl p-1 space-y-0.5 focus:outline-none">
-              <% [["Pix", "pix"], ["Débito", "debit"], ["Boleto", "boleto"], ["Dinheiro", "cash"]].each do |label, value| %>
+              <% [
+                   [t("transactions.payment_methods.pix"), "pix"],
+                   [t("transactions.payment_methods.debit_short"), "debit"],
+                   [t("transactions.payment_methods.boleto"), "boleto"],
+                   [t("transactions.payment_methods.cash"), "cash"]
+                 ].each do |label, value| %>
                 <% is_current = recurrence.payment_method == value %>
                 <%= button_to recurrence_path(recurrence),
                               method: :patch,
@@ -182,14 +204,14 @@
       <% end %>
 
       <div class="flex items-center gap-1 tabular-nums">
-        <strong class="font-semibold text-slate-700 dark:text-slate-300">Início:</strong>
-        <span><%= recurrence.start_date.strftime("%d/%m/%Y") %></span>
+        <strong class="font-semibold text-slate-700 dark:text-slate-300"><%= t("recurrences.card.start_label") %></strong>
+        <span><%= l(recurrence.start_date) %></span>
       </div>
 
       <% if recurrence.end_date.present? %>
         <div class="flex items-center gap-1 tabular-nums">
-          <strong class="font-semibold text-slate-700 dark:text-slate-300">Término:</strong>
-          <span><%= recurrence.end_date.strftime("%d/%m/%Y") %></span>
+          <strong class="font-semibold text-slate-700 dark:text-slate-300"><%= t("recurrences.card.end_label") %></strong>
+          <span><%= l(recurrence.end_date) %></span>
         </div>
       <% end %>
     </div>
@@ -200,21 +222,21 @@
                     method: :patch,
                     form_class: "w-full sm:w-auto",
                     class: "w-full inline-flex items-center justify-center text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition shadow-2xs cursor-pointer text-center" do %>
-        <%= recurrence.active? ? "Pausar" : "Reativar" %>
+        <%= recurrence.active? ? t("recurrences.card.pause_action") : t("recurrences.card.resume_action") %>
       <% end %>
 
       <%= link_to edit_recurrence_path(recurrence),
                   class: "w-full sm:w-auto inline-flex items-center justify-center text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-200 dark:hover:border-blue-800 transition shadow-2xs cursor-pointer text-center",
                   data: { turbo_frame: "recurrence_form_container" } do %>
-        Editar
+        <%= t("common.edit") %>
       <% end %>
 
       <%= button_to recurrence_path(recurrence),
                     method: :delete,
                     form_class: "w-full sm:w-auto",
-                    data: { turbo_confirm: "Tem certeza que deseja excluir esta regra de recorrência? Transações passadas serão preservadas." },
+                    data: { turbo_confirm: t("recurrences.card.delete_confirm") },
                     class: "w-full inline-flex items-center justify-center text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:border-rose-300 dark:hover:border-rose-800 transition shadow-2xs cursor-pointer text-center" do %>
-        Excluir
+        <%= t("common.delete") %>
       <% end %>
     </div>
   </div>

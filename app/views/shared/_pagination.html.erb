@@ -2,16 +2,16 @@
 <% if pagination.total_pages > 1 %>
   <div class="px-4 py-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
     <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">
-      Exibindo <span class="font-bold text-slate-800 dark:text-slate-200"><%= pagination.from_record %></span> a <span class="font-bold text-slate-800 dark:text-slate-200"><%= pagination.to_record %></span> de <span class="font-bold text-slate-800 dark:text-slate-200"><%= pagination.total_count %></span> registros
+      <%= t("pagination.showing_html", from: content_tag(:span, pagination.from_record, class: "font-bold text-slate-800 dark:text-slate-200"), to: content_tag(:span, pagination.to_record, class: "font-bold text-slate-800 dark:text-slate-200"), total: content_tag(:span, pagination.total_count, class: "font-bold text-slate-800 dark:text-slate-200")).html_safe %>
     </div>
 
     <div class="inline-flex items-center gap-1.5">
       <% if pagination.first_page? %>
         <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed">
-          &larr; Anterior
+          <%= t("pagination.previous_html").html_safe %>
         </span>
       <% else %>
-        <%= link_to "&larr; Anterior".html_safe,
+        <%= link_to t("pagination.previous_html").html_safe,
                     url_for(request.query_parameters.merge(page: pagination.prev_page)),
                     class: "px-2.5 py-1 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition-colors shadow-2xs",
                     data: (turbo_frame.present? ? { turbo_frame: turbo_frame } : { turbo_action: "advance" }) %>
@@ -36,10 +36,10 @@
 
       <% if pagination.last_page? %>
         <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed">
-          Próxima &rarr;
+          <%= t("pagination.next_html").html_safe %>
         </span>
       <% else %>
-        <%= link_to "Próxima &rarr;".html_safe,
+        <%= link_to t("pagination.next_html").html_safe,
                     url_for(request.query_parameters.merge(page: pagination.next_page)),
                     class: "px-2.5 py-1 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition-colors shadow-2xs",
                     data: (turbo_frame.present? ? { turbo_frame: turbo_frame } : { turbo_action: "advance" }) %>

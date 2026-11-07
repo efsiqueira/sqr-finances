@@ -15,9 +15,9 @@
       <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
       </svg>
-      <span>Perfil atualizado com sucesso.</span>
+      <span><%= t("flash.profiles.updated", default: "Perfil atualizado com sucesso.") %></span>
     </div>
-    <button type="button" data-action="click->auto-dismiss#dismiss" class="text-emerald-600 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-200 p-0.5 rounded cursor-pointer" title="Fechar">
+    <button type="button" data-action="click->auto-dismiss#dismiss" class="text-emerald-600 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-200 p-0.5 rounded cursor-pointer" title="<%= t('common.close', default: 'Fechar') %>">
       <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
       </svg>

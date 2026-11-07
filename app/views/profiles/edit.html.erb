@@ -12,12 +12,12 @@
             <%= @user.initials %>
           </div>
           <div>
-            <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-tight">Meu Perfil</h2>
-            <p class="text-xs text-slate-400">Atualize seus dados de cadastro e acesso</p>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-tight"><%= t("profiles.edit.title") %></h2>
+            <p class="text-xs text-slate-400"><%= t("profiles.edit.subtitle") %></p>
           </div>
         </div>
 
-        <button type="button" data-action="modal#close" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer" aria-label="Fechar">
+        <button type="button" data-action="modal#close" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer" aria-label="<%= t('common.close') %>">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
           </svg>

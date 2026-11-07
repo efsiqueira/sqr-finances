@@ -13,6 +13,8 @@ class AdminConstraint
 end
 
 Rails.application.routes.draw do
+  match "locale/:locale", to: "locales#update", via: %i[get post patch], as: :change_locale
+
   get    "login",  to: "sessions#new",     as: :login
   post   "login",  to: "sessions#create"
   delete "logout", to: "sessions#destroy", as: :logout

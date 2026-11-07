@@ -13,22 +13,22 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
             </svg>
           </span>
-          <%= f.text_field :q, value: params[:q], placeholder: "Buscar por nome, @username ou e-mail...",
+          <%= f.text_field :q, value: params[:q], placeholder: t("admin.users.search_placeholder"),
                            class: "w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg shadow-2xs focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20" %>
         </div>
-        <%= f.submit "Buscar", class: "px-3.5 py-1.5 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg shadow-xs transition-colors cursor-pointer" %>
+        <%= f.submit t("admin.users.search_button"), class: "px-3.5 py-1.5 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg shadow-xs transition-colors cursor-pointer" %>
         <% if params[:q].present? || params[:role].present? %>
-          <%= link_to "Limpar", admin_users_path, class: "px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 rounded-lg" %>
+          <%= link_to t("admin.users.clear_button"), admin_users_path, class: "px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 rounded-lg" %>
         <% end %>
       <% end %>
 
       <!-- Role Filter Pills -->
       <div class="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-lg self-start md:self-auto">
-        <%= link_to "Todos", admin_users_path(q: params[:q]),
+        <%= link_to t("admin.users.filter_all"), admin_users_path(q: params[:q]),
                     class: "px-2.5 py-1 text-xs font-semibold rounded-md transition-all #{ params[:role].blank? ? 'bg-white dark:bg-slate-700 text-purple-700 dark:text-purple-300 shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200' }" %>
-        <%= link_to "Admins", admin_users_path(role: "admin", q: params[:q]),
+        <%= link_to t("admin.users.filter_admins"), admin_users_path(role: "admin", q: params[:q]),
                     class: "px-2.5 py-1 text-xs font-semibold rounded-md transition-all #{ params[:role] == 'admin' ? 'bg-white dark:bg-slate-700 text-purple-700 dark:text-purple-300 shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200' }" %>
-        <%= link_to "Usuários", admin_users_path(role: "regular", q: params[:q]),
+        <%= link_to t("admin.users.filter_regular"), admin_users_path(role: "regular", q: params[:q]),
                     class: "px-2.5 py-1 text-xs font-semibold rounded-md transition-all #{ params[:role] == 'regular' ? 'bg-white dark:bg-slate-700 text-purple-700 dark:text-purple-300 shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200' }" %>
       </div>
     </div>
@@ -40,12 +40,12 @@
       <table class="w-full text-left border-collapse">
         <thead>
           <tr class="border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/40 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-            <th class="px-4 py-2.5">Usuário</th>
-            <th class="px-4 py-2.5">Função</th>
-            <th class="px-4 py-2.5 text-center">Transações</th>
-            <th class="px-4 py-2.5 text-center">Recorrências</th>
-            <th class="px-4 py-2.5">Cadastro</th>
-            <th class="px-4 py-2.5 text-right">Ações</th>
+            <th class="px-4 py-2.5"><%= t("admin.users.table.user") %></th>
+            <th class="px-4 py-2.5"><%= t("admin.users.table.role") %></th>
+            <th class="px-4 py-2.5 text-center"><%= t("admin.users.table.transactions") %></th>
+            <th class="px-4 py-2.5 text-center"><%= t("admin.users.table.recurrences") %></th>
+            <th class="px-4 py-2.5"><%= t("admin.users.table.created_at") %></th>
+            <th class="px-4 py-2.5 text-right"><%= t("admin.users.table.actions") %></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
@@ -67,11 +67,11 @@
                 <td class="px-4 py-2.5 whitespace-nowrap">
                   <% if user.admin? %>
                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-100 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-                      <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span> Admin
+                      <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span> <%= t("admin.users.role_admin") %>
                     </span>
                   <% else %>
                     <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-                      Usuário
+                      <%= t("admin.users.filter_regular") %>
                     </span>
                   <% end %>
                 </td>

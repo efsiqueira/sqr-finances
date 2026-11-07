@@ -33,7 +33,7 @@ module Admin
 
     def toggle_admin
       if @user == Current.user && @user.admin?
-        redirect_back fallback_location: admin_users_path, alert: "Você não pode revogar seu próprio privilégio de administrador."
+        redirect_back fallback_location: admin_users_path, alert: I18n.t("flash.admin.users.cannot_revoke_own_admin", default: "Você não pode revogar seu próprio privilégio de administrador.")
         return
       end
 
@@ -41,7 +41,7 @@ module Admin
       @user.update!(admin: new_admin_state)
 
       action_label = new_admin_state ? "promovido a Administrador" : "alterado para Usuário comum"
-      redirect_back fallback_location: admin_users_path, notice: "Usuário #{@user.name} foi #{action_label} com sucesso."
+      redirect_back fallback_location: admin_users_path, notice: I18n.t("flash.admin.users.status_updated", name: @user.name, action: action_label, default: "Usuário #{@user.name} foi #{action_label} com sucesso.")
     end
 
     private

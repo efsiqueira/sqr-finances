@@ -4,7 +4,7 @@
   <!-- Back Link -->
   <div>
     <%= link_to admin_users_path, class: "inline-flex items-center gap-1.5 text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline" do %>
-      <span>&larr; Voltar para Usuários</span>
+      <span><%= t("admin.users.back_to_users") %></span>
     <% end %>
   </div>
 
@@ -19,16 +19,16 @@
           <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate"><%= @user.name %></h2>
           <% if @user.admin? %>
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-100 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-              <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span> Admin
+              <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span> <%= t("admin.users.role_admin") %>
             </span>
           <% else %>
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-              Usuário Comum
+              <%= t("admin.users.role_regular") %>
             </span>
           <% end %>
         </div>
         <div class="text-xs text-slate-400 dark:text-slate-500 mt-0.5 truncate">
-          @<%= @user.username %> &bull; <%= @user.email %> &bull; Cadastrado em <%= @user.created_at.strftime("%d/%m/%Y às %H:%M") %>
+          @<%= @user.username %> &bull; <%= @user.email %> &bull; <%= t("admin.users.registered_at", date: l(@user.created_at, format: :default)) %>
         </div>
       </div>
     </div>
@@ -38,13 +38,13 @@
       <% if @user != Current.user %>
         <%= button_to toggle_admin_admin_user_path(@user),
                       method: :patch,
-                      data: { turbo_confirm: @user.admin? ? "Deseja revogar o acesso de administrador de #{@user.name}?" : "Deseja promover #{@user.name} a administrador?" },
+                      data: { turbo_confirm: @user.admin? ? t("admin.users.confirm_revoke", name: @user.name) : t("admin.users.confirm_promote", name: @user.name) },
                       class: "px-3.5 py-2 text-xs font-semibold rounded-lg #{ @user.admin? ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800' : 'bg-purple-600 hover:bg-purple-700 text-white shadow-xs' } transition-all cursor-pointer" do %>
-          <%= @user.admin? ? "Revogar Privilégio de Admin" : "Promover a Administrador" %>
+          <%= @user.admin? ? t("admin.users.revoke_admin") : t("admin.users.promote_admin") %>
         <% end %>
       <% else %>
         <span class="px-3 py-1.5 text-xs font-semibold text-slate-400 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
-          Sua Conta
+          <%= t("admin.users.your_account") %>
         </span>
       <% end %>
     </div>

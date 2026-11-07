@@ -25,17 +25,21 @@ module Authentication
   end
 
   def require_authentication
-    redirect_to login_path, alert: "Faça login para continuar." unless authenticated?
+    redirect_to login_path, alert: I18n.t("flash.authentication.required", default: "Faça login para continuar.") unless authenticated?
   end
 
   def start_new_session_for(user)
+    saved_locale = session[:locale] || cookies[:locale]
     reset_session
+    session[:locale] = saved_locale if saved_locale.present?
     session[:user_id] = user.id
     Current.user = user
   end
 
   def terminate_session
+    saved_locale = session[:locale] || cookies[:locale]
     reset_session
+    session[:locale] = saved_locale if saved_locale.present?
     Current.user = nil
   end
 end

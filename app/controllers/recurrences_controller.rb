@@ -29,7 +29,7 @@ class RecurrencesController < ApplicationController
       @recurrences_count = Current.user.recurrences.not_deleted.count
       respond_to do |format|
         format.turbo_stream
-        format.html { redirect_to recurrences_path, notice: "Regra de recorrência criada." }
+        format.html { redirect_to recurrences_path, notice: I18n.t("flash.recurrences.created", default: "Regra de recorrência criada.") }
       end
     else
       @recurrences_scope = Current.user.recurrences.not_deleted.order(created_at: :desc)
@@ -50,7 +50,7 @@ class RecurrencesController < ApplicationController
     if @recurrence.update(recurrence_params)
       respond_to do |format|
         format.turbo_stream
-        format.html { redirect_to recurrences_path, notice: "Regra de recorrência atualizada." }
+        format.html { redirect_to recurrences_path, notice: I18n.t("flash.recurrences.updated", default: "Regra de recorrência atualizada.") }
       end
     else
       respond_to do |format|
@@ -70,7 +70,7 @@ class RecurrencesController < ApplicationController
     @recurrence.update!(active: !@recurrence.active?)
     respond_to do |format|
       format.turbo_stream { render :update }
-      format.html { redirect_to recurrences_path, notice: "Status da recorrência atualizado." }
+      format.html { redirect_to recurrences_path, notice: I18n.t("flash.recurrences.status_updated", default: "Status da recorrência atualizado.") }
     end
   end
 
@@ -80,7 +80,7 @@ class RecurrencesController < ApplicationController
 
     respond_to do |format|
       format.turbo_stream
-      format.html { redirect_to recurrences_path, status: :see_other, notice: "Regra de recorrência removida." }
+      format.html { redirect_to recurrences_path, status: :see_other, notice: I18n.t("flash.recurrences.destroyed", default: "Regra de recorrência removida.") }
     end
   end
 

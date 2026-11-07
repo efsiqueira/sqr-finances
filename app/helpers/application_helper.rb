@@ -2,6 +2,6 @@
 
 module ApplicationHelper
   def format_currency(amount)
-    number_to_currency(amount.to_d, unit: "R$ ", separator: ",", delimiter: ".")
+    number_to_currency(amount.to_d)
   end
 end

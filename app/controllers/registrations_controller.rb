@@ -11,7 +11,7 @@ class RegistrationsController < ApplicationController
     @user = User.new(user_params)
     if @user.save
       start_new_session_for(@user)
-      redirect_to root_path, notice: "Conta criada com sucesso."
+      redirect_to root_path, notice: I18n.t("flash.registrations.created", default: "Conta criada com sucesso.")
     else
       render :new, status: :unprocessable_entity
     end

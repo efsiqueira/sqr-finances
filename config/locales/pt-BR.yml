@@ -1,4 +1,31 @@
 pt-BR:
+  number:
+    format:
+      separator: ","
+      delimiter: "."
+      precision: 2
+      significant: false
+      strip_insignificant_zeros: false
+    currency:
+      format:
+        format: "%u%n"
+        unit: "R$ "
+        separator: ","
+        delimiter: "."
+        precision: 2
+        significant: false
+        strip_insignificant_zeros: false
+  date:
+    formats:
+      default: "%d/%m/%Y"
+      short: "%d/%m"
+      long: "%d de %B de %Y"
+  time:
+    formats:
+      default: "%d/%m/%Y %H:%M"
+      short: "%d/%m %H:%M"
+      long: "%d de %B de %Y às %H:%M"
+
   activerecord:
     models:
       transaction: "Movimentação"
@@ -29,11 +56,17 @@ pt-BR:
         password: "Senha"
         password_confirmation: "Confirmação de senha"
     errors:
+      models:
+        recurrence:
+          attributes:
+            end_date:
+              greater_than_or_equal_to_start_date: "deve ser maior ou igual à data de início"
       messages:
         record_invalid: "A validação falhou: %{errors}"
         restrict_dependent_destroy:
           has_one: "Não é possível excluir o registro pois existe um %{record} dependente"
           has_many: "Não é possível excluir o registro pois existem %{record} dependentes"
+
   errors:
     format: "%{attribute} %{message}"
     messages:
@@ -67,3 +100,276 @@ pt-BR:
       wrong_length:
         one: "não possui o tamanho esperado (1 caractere)"
         other: "não possui o tamanho esperado (%{count} caracteres)"
+
+  common:
+    app_title: "Sqr Finance - Controle Financeiro Pessoal"
+    language_selector: "Seletor de idioma"
+    language: "Idioma"
+    close: "Fechar"
+    filter: "Filtrar"
+    cancel: "Cancelar"
+    edit: "Editar"
+    delete: "Excluir"
+    save: "Salvar"
+    select: "Selecione..."
+    select_short: "SELECIONE"
+    errors_header: "Por favor, corrija os erros abaixo:"
+
+  layout:
+    header:
+      personal_finances: "Finanças Pessoais"
+    nav:
+      dashboard: "Dashboard"
+      recurrences: "Recorrências"
+      admin_panel: "Painel Admin"
+      admin: "Admin"
+    theme_toggle_aria: "Alternar modo claro/escuro"
+    edit_profile: "Editar perfil"
+    logout: "Sair"
+
+  sessions:
+    new:
+      title_html: "Entrar no Sqr%{brand}"
+      subtitle: "Gestão de fluxo de caixa pessoal e controle financeiro"
+      login_label: "E-mail ou Nome de usuário"
+      login_placeholder: "seu@email.com ou username"
+      password_label: "Senha de Acesso"
+      password_placeholder: "••••••••"
+      submit: "Entrar na Conta"
+      no_account: "Ainda não tem conta?"
+      signup_link: "Cadastre-se gratuitamente"
+
+  registrations:
+    new:
+      title_html: "Criar Conta no Sqr%{brand}"
+      subtitle: "Comece seu controle financeiro pessoal em segundos"
+      errors_prohibited:
+        one: "1 erro impediu a criação da conta:"
+        other: "%{count} erros impediram a criação da conta:"
+      name_label: "Nome Completo"
+      name_placeholder: "Seu nome"
+      username_label: "Nome de Usuário"
+      username_placeholder: "usuario_exemplo"
+      email_label: "E-mail"
+      email_placeholder: "seu@email.com"
+      password_label: "Senha"
+      password_placeholder: "••••••••"
+      password_confirmation_label: "Confirmar Senha"
+      password_confirmation_placeholder: "••••••••"
+      submit: "Criar Minha Conta"
+      has_account: "Já possui uma conta?"
+      login_link: "Fazer login"
+
+  dashboard:
+    periods:
+      day: "Dia"
+      month: "Mês"
+      year: "Ano"
+      custom: "Personalizado"
+    date_interval:
+      to: "até"
+      from_label: "De:"
+      to_label: "Até:"
+    filter_error:
+      end_date_before_start: "A data final deve ser maior ou igual à data inicial."
+      max_days_exceeded: "O intervalo personalizado não pode exceder 365 dias."
+    automation:
+      title: "Automação de Recorrências"
+      description: "Cadastre contas fixas e salários para lançamento diário automático."
+      link_html: "Gerenciar Recorrências &rarr;"
+    metrics:
+      accumulated_balance: "Saldo Acumulado"
+      accumulated_balance_desc: "Posição histórica até o fim do período"
+      total_income: "Total Entradas"
+      total_income_desc: "Receitas no período selecionado"
+      total_expense: "Total Saídas"
+      total_expense_desc: "Despesas e pagamentos efetuados"
+      period_result: "Resultado do Período"
+      period_result_desc: "Receitas menos despesas no intervalo"
+
+  transactions:
+    form:
+      new_title: "Nova Movimentação"
+      new_subtitle: "Lançamento financeiro manual"
+      edit_title: "Editar Movimentação"
+      edit_subtitle: "Edição de movimentação"
+      title_label: "Título da Movimentação"
+      title_placeholder: "Ex: Aluguel, Supermercado, Salário"
+      amount_label: "Valor (%{currency})"
+      type_label: "Tipo"
+      payment_label: "Pagamento"
+      date_label: "Data"
+      add_button: "Adicionar Movimentação"
+      save_button: "Salvar Movimentação"
+      close_modal: "Fechar"
+    list:
+      title: "Extrato de Movimentações"
+      records_count:
+        one: "1 registro"
+        other: "%{count} registros"
+      headers:
+        date: "Data"
+        title: "Título"
+        type: "Tipo"
+        payment: "Pagamento"
+        amount: "Valor"
+        actions: "Ações"
+      empty_title: "Nenhuma movimentação encontrada"
+      empty_desc: "Nenhuma movimentação encontrada para o período selecionado."
+    row:
+      edit_title_tooltip: "Clique para editar título"
+      change_type_tooltip: "Alterar tipo"
+      change_payment_tooltip: "Alterar forma de pagamento"
+      income_no_payment: "Receitas não possuem forma de pagamento"
+      edit_tooltip: "Editar movimentação"
+      delete_tooltip: "Excluir movimentação"
+      delete_confirm: "Tem certeza que deseja excluir esta movimentação?"
+    types:
+      income: "Receita (Entrada)"
+      expense: "Despesa (Saída)"
+      income_badge: "Receita"
+      expense_badge: "Despesa"
+    payment_methods:
+      pix: "Pix"
+      debit: "Cartão de Débito"
+      debit_short: "Débito"
+      boleto: "Boleto"
+      cash: "Dinheiro"
+
+  recurrences:
+    index:
+      title: "Regras de Recorrência"
+      subtitle: "Automatize o lançamento de receitas e despesas com agendamento cíclico."
+      automation_notice: "Varredura diária automática via Sidekiq Cron (00:05 UTC)"
+      list_title: "Recorrências Cadastradas"
+      list_subtitle: "Exclusões preservam todas as movimentações passadas"
+      rules_count:
+        one: "1 regra"
+        other: "%{count} regras"
+      empty_title: "Nenhuma regra de recorrência cadastrada"
+      empty_desc: "Preencha o formulário ao lado para configurar salários, assinaturas ou despesas fixas."
+    form:
+      new_title: "Nova Regra de Recorrência"
+      new_subtitle: "Agendamento periódico automático"
+      edit_title: "Editar Regra de Recorrência"
+      edit_subtitle: "Atualize os parâmetros da recorrência"
+      title_label: "Título da Regra"
+      title_placeholder: "Ex: Aluguel, Salário, Internet"
+      amount_label: "Valor (%{currency})"
+      type_label: "Tipo"
+      payment_method_label: "Pagamento"
+      frequency_label: "Frequência"
+      start_date_label: "Início"
+      end_date_label: "Término (Opcional)"
+      active_label: "Regra Ativa"
+      submit: "Salvar Recorrência"
+    card:
+      status_active: "Ativa"
+      status_paused: "Pausada"
+      frequency_label: "Frequência:"
+      payment_label: "Pagamento:"
+      start_label: "Início:"
+      end_label: "Término:"
+      pause_action: "Pausar"
+      resume_action: "Reativar"
+      delete_confirm: "Tem certeza que deseja excluir esta regra de recorrência? Transações passadas serão preservadas."
+    frequencies:
+      weekly: "Semanal"
+      monthly: "Mensal"
+      yearly: "Anual"
+
+  profiles:
+    edit:
+      title: "Meu Perfil"
+      subtitle: "Atualize seus dados de cadastro e acesso"
+    form:
+      name_label: "Nome Completo"
+      name_placeholder: "Seu nome completo"
+      username_label: "Nome de Usuário"
+      username_hint: "letras, números, ponto e _"
+      username_placeholder: "seu_usuario"
+      email_label: "E-mail"
+      email_placeholder: "seu@email.com"
+      change_password: "Alterar Senha"
+      change_password_hint: "Deixe em branco caso não deseje alterar a senha atual"
+      new_password_label: "Nova Senha"
+      new_password_placeholder: "Mínimo 8 dígitos"
+      confirm_password_label: "Confirmar Senha"
+      confirm_password_placeholder: "Repita a nova senha"
+      submit: "Salvar Alterações"
+
+  admin:
+    header:
+      title: "Painel Administrativo"
+      badge: "Admin"
+      subtitle: "Controle global de usuários, métricas da plataforma e infraestrutura"
+      overview: "Visão Geral"
+      users: "Usuários"
+      sidekiq: "Sidekiq Web &nearr;"
+    dashboard:
+      total_users: "Total de Usuários"
+      new_users_30d: "+%{count} últimos 30d"
+      active_admins:
+        one: "1 administrador ativo"
+        other: "%{count} administradores ativos"
+      transacted_volume: "Volume Transacionado"
+      income_abbr: "Rec:"
+      expense_abbr: "Desp:"
+      total_transactions: "Total de Movimentações"
+      platform_records: "Registros totais na plataforma"
+      active_recurrences: "Recorrências Ativas"
+      registered_recurrences: "de %{count} cadastradas"
+    users:
+      search_placeholder: "Buscar por nome, @username ou e-mail..."
+      search_button: "Buscar"
+      clear_button: "Limpar"
+      filter_all: "Todos"
+      filter_admins: "Admins"
+      filter_regular: "Usuários"
+      table:
+        user: "Usuário"
+        role: "Função"
+        transactions: "Transações"
+        recurrences: "Recorrências"
+        created_at: "Cadastro"
+        actions: "Ações"
+      role_admin: "Admin"
+      role_regular: "Usuário Comum"
+      back_to_users: "&larr; Voltar para Usuários"
+      your_account: "Sua Conta"
+      registered_at: "Cadastrado em %{date}"
+      promote_admin: "Promover a Administrador"
+      revoke_admin: "Revogar Privilégio de Admin"
+      confirm_promote: "Deseja promover %{name} a administrador?"
+      confirm_revoke: "Deseja revogar o acesso de administrador de %{name}?"
+
+  flash:
+    sessions:
+      created: "Login realizado com sucesso."
+      destroyed: "Sessão encerrada."
+      invalid: "Credenciais inválidas."
+      rate_limited: "Muitas tentativas. Tente novamente mais tarde."
+    registrations:
+      created: "Conta criada com sucesso."
+    authentication:
+      required: "Faça login para continuar."
+    profiles:
+      updated: "Perfil atualizado com sucesso."
+    transactions:
+      created: "Movimentação registrada."
+      updated: "Movimentação atualizada."
+      destroyed: "Movimentação excluída."
+    recurrences:
+      created: "Regra de recorrência criada."
+      updated: "Regra de recorrência atualizada."
+      status_updated: "Status da recorrência atualizado."
+      destroyed: "Regra de recorrência removida."
+    admin:
+      users:
+        cannot_revoke_own_admin: "Você não pode revogar seu próprio privilégio de administrador."
+        status_updated: "Usuário %{name} foi %{action} com sucesso."
+
+  pagination:
+    showing_html: "Exibindo %{from} a %{to} de %{total} registros"
+    previous_html: "&larr; Anterior"
+    next_html: "Próxima &rarr;"

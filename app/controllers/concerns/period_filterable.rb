@@ -36,12 +36,12 @@ module PeriodFilterable
     custom_end   = parse_date(params[:end_date])   || parse_date(session[:dashboard_end_date])   || fallback_date.end_of_month
 
     if custom_end < custom_start
-      @filter_error = "A data final deve ser maior ou igual à data inicial."
+      @filter_error = I18n.t("dashboard.filter_error.end_date_before_start", default: "A data final deve ser maior ou igual à data inicial.")
       return [ fallback_date.beginning_of_month, fallback_date.end_of_month ]
     end
 
     if (custom_end - custom_start).to_i > MAX_CUSTOM_DAYS
-      @filter_error = "O intervalo personalizado não pode exceder 365 dias."
+      @filter_error = I18n.t("dashboard.filter_error.max_days_exceeded", default: "O intervalo personalizado não pode exceder 365 dias.")
       custom_end = custom_start + MAX_CUSTOM_DAYS.days
     end
 

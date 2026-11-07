@@ -1,7 +1,7 @@
 <tr id="<%= dom_id(transaction) %>" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors group">
   <!-- Data (12px) -->
   <td class="px-4 py-2 whitespace-nowrap text-xs font-medium text-slate-600 dark:text-slate-400 tabular-nums">
-    <%= transaction.occurred_at.strftime("%d/%m/%Y") %>
+    <%= l(transaction.occurred_at.to_date) %>
   </td>
 
   <!-- Título (com Edição Inline) -->
@@ -9,7 +9,7 @@
     <div data-inline-edit-target="display"
          data-action="click->inline-edit#start"
          class="group/edit h-7 inline-flex items-center gap-1.5 cursor-pointer rounded px-1.5 -mx-1.5 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors max-w-full"
-         title="Clique para editar título">
+         title="<%= t('transactions.row.edit_title_tooltip') %>">
       <span data-inline-edit-target="text" class="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate max-w-[200px] sm:max-w-xs block">
         <%= transaction.title %>
       </span>
@@ -45,9 +45,9 @@
               aria-haspopup="true"
               aria-expanded="false"
               class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer select-none hover:shadow-xs group <%= transaction.income? ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200/60 dark:border-emerald-800/60 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/60' : 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-400 border border-rose-200/60 dark:border-rose-800/60 hover:bg-rose-100/70 dark:hover:bg-rose-900/60' %>"
-              title="Alterar tipo">
+              title="<%= t('transactions.row.change_type_tooltip') %>">
         <span class="w-1.5 h-1.5 rounded-full <%= transaction.income? ? 'bg-emerald-500' : 'bg-rose-500' %>"></span>
-        <span><%= transaction.income? ? "Receita" : "Despesa" %></span>
+        <span><%= transaction.income? ? t("transactions.types.income_badge") : t("transactions.types.expense_badge") %></span>
         <svg class="w-2.5 h-2.5 opacity-60 group-hover:opacity-100 transition-opacity ml-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
         </svg>
@@ -64,7 +64,7 @@
                       data: { action: "click->inline-badge#select" } do %>
           <span class="flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            <span>Receita</span>
+            <span><%= t("transactions.types.income_badge") %></span>
           </span>
           <% if transaction.income? %>
             <svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
@@ -79,7 +79,7 @@
                       data: { action: "click->inline-badge#select" } do %>
           <span class="flex items-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-            <span>Despesa</span>
+            <span><%= t("transactions.types.expense_badge") %></span>
           </span>
           <% if transaction.expense? %>
             <svg class="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
@@ -100,14 +100,22 @@
           "cash" => "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border-emerald-200/60 dark:border-emerald-800/60 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/60"
         }[transaction.payment_method] || "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700" %>
 
+        <% current_method_label = case transaction.payment_method
+                                  when "pix" then t("transactions.payment_methods.pix")
+                                  when "debit" then t("transactions.payment_methods.debit_short")
+                                  when "boleto" then t("transactions.payment_methods.boleto")
+                                  when "cash" then t("transactions.payment_methods.cash")
+                                  else transaction.payment_method ? transaction.payment_method.upcase : t("common.select_short")
+                                  end %>
+
         <button type="button"
                 data-inline-badge-target="button"
                 data-action="click->inline-badge#toggle"
                 aria-haspopup="true"
                 aria-expanded="false"
                 class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-bold border transition-all cursor-pointer select-none group <%= method_styles %>"
-                title="Alterar forma de pagamento">
-          <span><%= transaction.payment_method ? transaction.payment_method.upcase : "SELECIONE" %></span>
+                title="<%= t('transactions.row.change_payment_tooltip') %>">
+          <span><%= transaction.payment_method ? transaction.payment_method.upcase : t("common.select_short", default: "SELECIONE") %></span>
           <svg class="w-2.5 h-2.5 opacity-60 group-hover:opacity-100 transition-opacity ml-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
           </svg>
@@ -116,7 +124,12 @@
         <!-- Dropdown Flutuante de Pagamentos -->
         <div data-inline-badge-target="menu"
              class="hidden absolute left-0 mt-1 z-50 w-36 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl p-1 space-y-0.5 focus:outline-none">
-          <% [["Pix", "pix"], ["Débito", "debit"], ["Boleto", "boleto"], ["Dinheiro", "cash"]].each do |label, value| %>
+          <% [
+               [t("transactions.payment_methods.pix"), "pix"],
+               [t("transactions.payment_methods.debit_short"), "debit"],
+               [t("transactions.payment_methods.boleto"), "boleto"],
+               [t("transactions.payment_methods.cash"), "cash"]
+             ].each do |label, value| %>
             <% is_current = transaction.payment_method == value %>
             <%= button_to transaction_path(transaction),
                           method: :patch,
@@ -133,7 +146,7 @@
         </div>
       </div>
     <% else %>
-      <span class="text-slate-400 dark:text-slate-600 text-xs select-none" title="Receitas não possuem forma de pagamento">-</span>
+      <span class="text-slate-400 dark:text-slate-600 text-xs select-none" title="<%= t('transactions.row.income_no_payment') %>">-</span>
     <% end %>
   </td>
 
@@ -147,24 +160,24 @@
     <div class="inline-flex items-center justify-end gap-1.5">
       <%= link_to edit_transaction_path(transaction),
                   class: "inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200 dark:border-slate-700 hover:border-blue-200 dark:hover:border-blue-800 shadow-2xs transition-all cursor-pointer",
-                  title: "Editar movimentação",
+                  title: t("transactions.row.edit_tooltip"),
                   data: { turbo_frame: "transaction_form_container" } do %>
         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" />
         </svg>
-        <span>Editar</span>
+        <span><%= t("common.edit") %></span>
       <% end %>
 
       <%= button_to transaction_path(transaction),
                     method: :delete,
                     form_class: "inline-flex",
-                    data: { turbo_confirm: "Tem certeza que deseja excluir esta movimentação?" },
+                    data: { turbo_confirm: t("transactions.row.delete_confirm") },
                     class: "inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-200 dark:border-slate-700 hover:border-rose-200 dark:hover:border-rose-800 shadow-2xs transition-all cursor-pointer",
-                    title: "Excluir movimentação" do %>
+                    title: t("transactions.row.delete_tooltip") do %>
         <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
         </svg>
-        <span>Excluir</span>
+        <span><%= t("common.delete") %></span>
       <% end %>
     </div>
   </td>
