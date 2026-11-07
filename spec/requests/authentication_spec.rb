@@ -19,6 +19,16 @@ RSpec.describe "Authentication and Tenant Isolation", type: :request do
       get signup_path
       expect(response.body).to include("A senha deve conter no mínimo 10 caracteres, pelo menos uma letra maiúscula e um caractere especial.")
     end
+
+    it "translates the password policy hint into English when locale is en" do
+      post change_locale_path(locale: "en")
+      get signup_path
+      expect(response.body).to include("Password must contain at least 8 characters (local environment).")
+
+      allow(Rails.env).to receive(:production?).and_return(true)
+      get signup_path
+      expect(response.body).to include("Password must contain at least 10 characters, at least one uppercase letter and one special character.")
+    end
   end
 
   describe "GET /login (SessionsController)" do
