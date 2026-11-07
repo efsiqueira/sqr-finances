@@ -57,6 +57,12 @@ pt-BR:
         password_confirmation: "Confirmação de senha"
     errors:
       models:
+        user:
+          attributes:
+            username:
+              invalid_format: "permite apenas letras, números, ponto e sublinhado"
+            password:
+              strong_password: "deve conter no mínimo 10 caracteres, pelo menos uma letra maiúscula e um caractere especial"
         recurrence:
           attributes:
             end_date:

@@ -57,6 +57,12 @@ en:
         password_confirmation: "Password confirmation"
     errors:
       models:
+        user:
+          attributes:
+            username:
+              invalid_format: "allows only letters, numbers, dot and underscore"
+            password:
+              strong_password: "must contain at least 10 characters, at least one uppercase letter and one special character"
         recurrence:
           attributes:
             end_date:
