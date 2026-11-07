@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+require "flipper"
+require "flipper/adapters/active_record"
+
 Rails.application.configure do
   config.flipper.strict = false
 end

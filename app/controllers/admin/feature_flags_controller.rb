@@ -41,7 +41,7 @@ module Admin
       end
 
       key = FeatureFlags.normalize_key(raw_key)
-      if Flipper.exist?(key)
+      if FeatureFlags.exist?(key)
         redirect_to admin_feature_flags_path, alert: t("flash.admin.feature_flags.already_exists", key: key)
         return
       end
@@ -107,7 +107,7 @@ module Admin
 
     def set_feature
       key = FeatureFlags.normalize_key(params[:id])
-      unless Flipper.exist?(key)
+      unless FeatureFlags.exist?(key)
         redirect_to admin_feature_flags_path, alert: t("flash.admin.feature_flags.not_found")
         return
       end
