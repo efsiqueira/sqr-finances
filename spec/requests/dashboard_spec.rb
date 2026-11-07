@@ -517,7 +517,4 @@ RSpec.describe "DashboardController", type: :request do
       end
     end
   end
-      end
-    end
-  end
 end

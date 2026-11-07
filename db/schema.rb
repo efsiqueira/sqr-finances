@@ -41,6 +41,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_07_011630) do
     t.index ["key"], name: "index_plans_on_key", unique: true
     t.check_constraint "price_cents >= 0", name: "chk_plans_price_cents"
   end
+
   create_table "recurrence_executions", force: :cascade do |t|
     t.bigint "recurrence_id", null: false
     t.bigint "transaction_id"
@@ -68,9 +69,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_07_011630) do
     t.index ["user_id"], name: "index_recurrences_on_user_id"
     t.check_constraint "amount > 0::numeric", name: "chk_rec_amount"
     t.check_constraint "end_date IS NULL OR end_date >= start_date", name: "chk_rec_dates"
-    t.check_constraint "frequency::text = ANY (ARRAY['weekly'::character varying::text, 'monthly'::character varying::text, 'yearly'::character varying::text])", name: "chk_rec_frequency"
-    t.check_constraint "transaction_type::text = 'income'::text AND payment_method IS NULL OR transaction_type::text = 'expense'::text AND payment_method IS NOT NULL AND (payment_method::text = ANY (ARRAY['pix'::character varying::text, 'debit'::character varying::text, 'boleto'::character varying::text, 'cash'::character varying::text]))", name: "chk_rec_payment_method"
-    t.check_constraint "transaction_type::text = ANY (ARRAY['income'::character varying::text, 'expense'::character varying::text])", name: "chk_rec_transaction_type"
+    t.check_constraint "frequency::text = ANY (ARRAY['weekly'::character varying, 'monthly'::character varying, 'yearly'::character varying]::text[])", name: "chk_rec_frequency"
+    t.check_constraint "transaction_type::text = 'income'::text AND payment_method IS NULL OR transaction_type::text = 'expense'::text AND payment_method IS NOT NULL AND (payment_method::text = ANY (ARRAY['pix'::character varying, 'debit'::character varying, 'boleto'::character varying, 'cash'::character varying]::text[]))", name: "chk_rec_payment_method"
+    t.check_constraint "transaction_type::text = ANY (ARRAY['income'::character varying, 'expense'::character varying]::text[])", name: "chk_rec_transaction_type"
   end
 
   create_table "transactions", force: :cascade do |t|
@@ -85,8 +86,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_07_011630) do
     t.index ["user_id", "occurred_at"], name: "idx_transactions_user_date", order: { occurred_at: :desc }
     t.index ["user_id"], name: "index_transactions_on_user_id"
     t.check_constraint "amount > 0::numeric", name: "chk_positive_amount"
-    t.check_constraint "transaction_type::text = 'income'::text AND payment_method IS NULL OR transaction_type::text = 'expense'::text AND payment_method IS NOT NULL AND (payment_method::text = ANY (ARRAY['pix'::character varying::text, 'debit'::character varying::text, 'boleto'::character varying::text, 'cash'::character varying::text]))", name: "chk_payment_method"
-    t.check_constraint "transaction_type::text = ANY (ARRAY['income'::character varying::text, 'expense'::character varying::text])", name: "chk_transaction_type"
+    t.check_constraint "transaction_type::text = 'income'::text AND payment_method IS NULL OR transaction_type::text = 'expense'::text AND payment_method IS NOT NULL AND (payment_method::text = ANY (ARRAY['pix'::character varying, 'debit'::character varying, 'boleto'::character varying, 'cash'::character varying]::text[]))", name: "chk_payment_method"
+    t.check_constraint "transaction_type::text = ANY (ARRAY['income'::character varying, 'expense'::character varying]::text[])", name: "chk_transaction_type"
   end
 
   create_table "users", force: :cascade do |t|
