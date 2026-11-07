@@ -32,13 +32,14 @@ RSpec.describe "Admin::UsersController", type: :request do
       sign_in(admin_user)
     end
 
-    it "lists all users by default" do
+    it "lists all users by default with their subscription plan badges" do
       get admin_users_path
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Admin Boss")
       expect(response.body).to include("Carlos Silva")
       expect(response.body).to include("Second Admin")
+      expect(response.body).to include("Gratuito")
     end
 
     it "filters users by search query" do
@@ -82,6 +83,93 @@ RSpec.describe "Admin::UsersController", type: :request do
       expect(response.body).to include("normal@example.com")
       expect(response.body).to include("Freelance")
       expect(response.body).to include("Streaming")
+      expect(response.body).to include("Plano de Assinatura &amp; Funcionalidades")
+      expect(response.body).to include("Recorrências Automáticas")
+    end
+  end
+
+  describe "PATCH /admin/users/:id" do
+    let!(:pro_plan) { Plan.find_by(key: "pro") || create(:plan, :pro) }
+    let!(:enterprise_plan) { Plan.find_by(key: "enterprise") || create(:plan, :enterprise) }
+
+    before do
+      sign_in(admin_user)
+    end
+
+    it "updates user plan successfully" do
+      patch admin_user_path(regular_user), params: {
+        user: { plan_id: pro_plan.id }
+      }
+
+      expect(response).to redirect_to(admin_user_path(regular_user))
+      follow_redirect!
+      expect(flash[:notice]).to eq("Plano e funcionalidades atualizados com sucesso.")
+
+      regular_user.reload
+      expect(regular_user.plan).to eq(pro_plan)
+      expect(regular_user.can_use_feature?(:recurrences)).to be true
+    end
+
+    it "overrides allowed features individually with checkbox list" do
+      patch admin_user_path(regular_user), params: {
+        user: {
+          plan_id: pro_plan.id,
+          custom_features_enabled: "1",
+          features: %w[export_reports custom_categories]
+        }
+      }
+
+      expect(response).to redirect_to(admin_user_path(regular_user))
+      follow_redirect!
+
+      regular_user.reload
+      expect(regular_user.custom_features_override?).to be true
+      expect(regular_user.can_use_feature?(:export_reports)).to be true
+      expect(regular_user.can_use_feature?(:custom_categories)).to be true
+      # Recurrences was NOT checked, so it is disabled for this user even though plan has it
+      expect(regular_user.can_use_feature?(:recurrences)).to be false
+    end
+
+    it "clears overrides when custom_features_enabled is unchecked (0)" do
+      regular_user.update!(custom_features: { "recurrences" => true })
+
+      patch admin_user_path(regular_user), params: {
+        user: {
+          plan_id: pro_plan.id,
+          custom_features_enabled: "0"
+        }
+      }
+
+      expect(response).to redirect_to(admin_user_path(regular_user))
+      regular_user.reload
+      expect(regular_user.custom_features_override?).to be false
+      expect(regular_user.custom_features).to eq({})
+    end
+
+    it "resets features to plan defaults when reset_features param is passed" do
+      regular_user.update!(plan: pro_plan, custom_features: { "recurrences" => false, "advanced_charts" => false })
+      expect(regular_user.custom_features_override?).to be true
+
+      patch admin_user_path(regular_user), params: { reset_features: true }
+
+      expect(response).to redirect_to(admin_user_path(regular_user))
+      follow_redirect!
+      expect(flash[:notice]).to eq("Funcionalidades restauradas para os padrões do plano com sucesso.")
+
+      regular_user.reload
+      expect(regular_user.custom_features_override?).to be false
+      expect(regular_user.custom_features).to eq({})
+      expect(regular_user.can_use_feature?(:recurrences)).to be true
+    end
+
+    it "renders unprocessable_entity when update is invalid" do
+      allow_any_instance_of(User).to receive(:update).and_return(false)
+
+      patch admin_user_path(regular_user), params: {
+        user: { plan_id: pro_plan.id }
+      }
+
+      expect(response).to have_http_status(:unprocessable_entity)
     end
   end
 

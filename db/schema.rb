@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_07_011451) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_07_011630) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -30,6 +30,17 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_07_011451) do
     t.index ["feature_key", "key", "value"], name: "index_flipper_gates_on_feature_key_and_key_and_value", unique: true
   end
 
+  create_table "plans", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "key", null: false
+    t.integer "price_cents", default: 0, null: false
+    t.string "description"
+    t.jsonb "features", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_plans_on_key", unique: true
+    t.check_constraint "price_cents >= 0", name: "chk_plans_price_cents"
+  end
   create_table "recurrence_executions", force: :cascade do |t|
     t.bigint "recurrence_id", null: false
     t.bigint "transaction_id"
@@ -86,8 +97,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_07_011451) do
     t.datetime "created_at", default: -> { "now()" }, null: false
     t.datetime "updated_at", default: -> { "now()" }, null: false
     t.boolean "admin", default: false, null: false
+    t.bigint "plan_id"
+    t.jsonb "custom_features", default: {}, null: false
     t.index ["admin"], name: "index_users_on_admin"
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["plan_id"], name: "index_users_on_plan_id"
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 
@@ -95,4 +109,5 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_07_011451) do
   add_foreign_key "recurrence_executions", "transactions", on_delete: :nullify
   add_foreign_key "recurrences", "users", on_delete: :cascade
   add_foreign_key "transactions", "users", on_delete: :cascade
+  add_foreign_key "users", "plans"
 end

@@ -23,6 +23,12 @@ RSpec.describe User, type: :model do
       expect(association.macro).to eq(:has_many)
       expect(association.options[:dependent]).to eq(:destroy)
     end
+
+    it "defines belongs_to plan as optional" do
+      association = described_class.reflect_on_association(:plan)
+      expect(association.macro).to eq(:belongs_to)
+      expect(association.options[:optional]).to be true
+    end
   end
 
   describe "validations" do
@@ -284,6 +290,103 @@ RSpec.describe User, type: :model do
 
     it "returns empty string when name is blank" do
       expect(build(:user, name: "").initials).to eq("")
+    end
+  end
+
+  describe "Subscription Plans & Feature Flags" do
+    let!(:free_plan) { Plan.find_by(key: "free") || create(:plan, :free) }
+    let!(:pro_plan) { Plan.find_by(key: "pro") || create(:plan, :pro) }
+
+    describe "default plan assignment" do
+      it "automatically assigns default free plan on create if plan is nil" do
+        new_user = create(:user, plan: nil)
+        expect(new_user.plan).to eq(free_plan)
+      end
+
+      it "respects explicitly assigned plan on create" do
+        new_user = create(:user, plan: pro_plan)
+        expect(new_user.plan).to eq(pro_plan)
+      end
+    end
+
+    describe "#plan" do
+      it "returns assigned plan" do
+        user = build(:user, plan: pro_plan)
+        expect(user.plan).to eq(pro_plan)
+      end
+
+      it "falls back to default plan if plan_id is nil" do
+        user = build(:user)
+        user.plan_id = nil
+        expect(user.plan).to eq(free_plan)
+      end
+    end
+
+    describe "#can_use_feature?" do
+      it "returns false for unknown feature keys" do
+        user = build(:user, plan: pro_plan)
+        expect(user.can_use_feature?(:unknown_feature)).to be false
+        expect(user.can_use_feature?("some_other_thing")).to be false
+      end
+
+      it "uses plan default features when no custom override is set" do
+        free_user = build(:user, plan: free_plan, custom_features: {})
+        pro_user = build(:user, plan: pro_plan, custom_features: {})
+
+        expect(free_user.can_use_feature?(:recurrences)).to be false
+        expect(free_user.can_use_feature?(:advanced_charts)).to be false
+
+        expect(pro_user.can_use_feature?(:recurrences)).to be true
+        expect(pro_user.can_use_feature?(:advanced_charts)).to be true
+        expect(pro_user.can_use_feature?(:unlimited_transactions)).to be false
+      end
+
+      it "allows overriding a plan feature to true for a free user" do
+        user = build(:user, plan: free_plan, custom_features: { "recurrences" => true })
+        expect(user.can_use_feature?(:recurrences)).to be true
+        expect(user.can_use_feature?(:advanced_charts)).to be false
+      end
+
+      it "allows overriding a plan feature to false for a pro user" do
+        user = build(:user, plan: pro_plan, custom_features: { "recurrences" => false })
+        expect(user.can_use_feature?(:recurrences)).to be false
+        expect(user.can_use_feature?(:advanced_charts)).to be true
+      end
+    end
+
+    describe "#custom_features=" do
+      it "accepts an array of feature strings" do
+        user = build(:user)
+        user.custom_features = %w[recurrences export_reports]
+        expect(user.can_use_feature?(:recurrences)).to be true
+        expect(user.can_use_feature?(:export_reports)).to be true
+        expect(user.can_use_feature?(:advanced_charts)).to be false
+      end
+
+      it "accepts a hash with truthy/falsy values and ignores unknown keys" do
+        user = build(:user)
+        user.custom_features = { "recurrences" => "1", "advanced_charts" => "0", "hacker_feature" => true }
+        expect(user.custom_features).to eq({ "recurrences" => true, "advanced_charts" => false })
+      end
+
+      it "clears overrides when set to blank or nil" do
+        user = build(:user, custom_features: { "recurrences" => true })
+        user.custom_features = nil
+        expect(user.custom_features).to eq({})
+        expect(user.custom_features_override?).to be false
+      end
+    end
+
+    describe "#custom_features_override?" do
+      it "returns true when custom_features has entries" do
+        user = build(:user, custom_features: { "recurrences" => true })
+        expect(user.custom_features_override?).to be true
+      end
+
+      it "returns false when custom_features is empty" do
+        user = build(:user, custom_features: {})
+        expect(user.custom_features_override?).to be false
+      end
     end
   end
 end

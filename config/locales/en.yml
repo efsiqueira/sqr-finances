@@ -28,10 +28,17 @@ en:
 
   activerecord:
     models:
+      plan: "Plan"
       transaction: "Transaction"
       recurrence: "Recurrence Rule"
       user: "User"
     attributes:
+      plan:
+        name: "Name"
+        key: "Identifier"
+        price_cents: "Price in cents"
+        description: "Description"
+        features: "Features"
       transaction:
         title: "Title"
         amount: "Amount"
@@ -290,6 +297,9 @@ en:
       yearly: "Yearly"
 
   profiles:
+    plan:
+      title: "Subscription Plan"
+      features_included: "Enabled features"
     edit:
       title: "My Profile"
       subtitle: "Update your account details and access"
@@ -359,6 +369,7 @@ en:
       table:
         user: "User"
         role: "Role"
+        plan: "Plan"
         transactions: "Transactions"
         recurrences: "Recurrences"
         created_at: "Created"
@@ -372,6 +383,21 @@ en:
       revoke_admin: "Revoke Admin Privilege"
       confirm_promote: "Do you want to promote %{name} to administrator?"
       confirm_revoke: "Do you want to revoke admin access for %{name}?"
+      plan_card:
+        title: "Subscription Plan & Features"
+        subtitle: "Manage subscription plan and control allowed features for this user"
+        plan_label: "Selected Plan"
+        plan_defaults_badge: "Plan Default"
+        customized_badge: "Customized"
+        override_checkbox: "Customize features individually (override plan defaults)"
+        override_hint: "When enabled, check or uncheck individual features for this specific user."
+        features_title: "Allowed Features"
+        features_subtitle: "Check the features this user is permitted to use"
+        plan_includes: "Included in plan"
+        plan_excludes: "Not included in plan"
+        save_button: "Save Plan Changes"
+        reset_button: "Reset to Plan Defaults"
+        confirm_reset: "Are you sure you want to reset this user's features to the plan defaults?"
     feature_flags:
       metrics:
         total: "Total Flags"
@@ -440,6 +466,8 @@ en:
       users:
         cannot_revoke_own_admin: "You cannot revoke your own administrator privilege."
         status_updated: "User %{name} was successfully %{action}."
+        plan_updated: "Plan and features updated successfully."
+        features_reset: "Features reset to plan defaults successfully."
       feature_flags:
         key_required: "Feature flag key is required."
         already_exists: "Feature flag '%{key}' already exists."
@@ -453,6 +481,27 @@ en:
         actor_added: "User %{user} added to flag '%{key}'."
         actor_removed: "User %{user} removed from flag '%{key}'."
         not_found: "Feature flag not found."
+
+  plans:
+    names:
+      free: "Free"
+      pro: "Pro"
+      enterprise: "Enterprise"
+    descriptions:
+      free: "Essential plan for daily personal finances"
+      pro: "Advanced features for complete financial management"
+      enterprise: "Maximum power with analytics and customization tools"
+    features:
+      recurrences: "Automatic Recurrences"
+      recurrences_desc: "Automatic creation and scheduling of recurring income and expenses"
+      advanced_charts: "Advanced Charts"
+      advanced_charts_desc: "Analytical cash flow visualizations and net worth projections"
+      export_reports: "Export Reports"
+      export_reports_desc: "Download detailed statements and reports in PDF and CSV format"
+      unlimited_transactions: "Unlimited Transactions"
+      unlimited_transactions_desc: "Transactions and entries without monthly limits or caps"
+      custom_categories: "Custom Categories"
+      custom_categories_desc: "Create custom categories and tags tailored to your budget"
 
   pagination:
     showing_html: "Showing %{from} to %{to} of %{total} records"

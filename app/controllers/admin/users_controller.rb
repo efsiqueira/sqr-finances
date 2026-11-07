@@ -2,7 +2,7 @@
 
 module Admin
   class UsersController < BaseController
-    before_action :set_user, only: %i[show toggle_admin]
+    before_action :set_user, only: %i[show toggle_admin update]
 
     def index
       users = User.all.order(created_at: :desc)
@@ -22,13 +22,38 @@ module Admin
     end
 
     def show
-      @transactions_count = @user.transactions.count
-      @recurrences_count = @user.recurrences.not_deleted.count
-      @total_income = @user.transactions.where(transaction_type: "income").sum(:amount)
-      @total_expense = @user.transactions.where(transaction_type: "expense").sum(:amount)
-      @balance = @total_income - @total_expense
-      @recent_transactions = @user.transactions.order(occurred_at: :desc).limit(10)
-      @recurrences = @user.recurrences.not_deleted.order(created_at: :desc).limit(10)
+      load_user_metrics
+      @available_plans = Plan.order(:price_cents)
+    end
+
+    def update
+      if params[:reset_features].present?
+        @user.update!(custom_features: {})
+        redirect_to admin_user_path(@user), notice: t("flash.admin.users.features_reset", default: "Funcionalidades restauradas para os padrões do plano com sucesso.")
+        return
+      end
+
+      user_attributes = {}
+      user_attributes[:plan_id] = user_params[:plan_id] if user_params[:plan_id].present?
+
+      if user_params[:custom_features_enabled] == "1"
+        selected_features = Array(user_params[:features]).map(&:to_s)
+        user_attributes[:custom_features] = Plan::AVAILABLE_FEATURES.index_with do |feature|
+          selected_features.include?(feature)
+        end
+      elsif user_params[:custom_features_enabled] == "0"
+        user_attributes[:custom_features] = {}
+      elsif user_params[:custom_features].present?
+        user_attributes[:custom_features] = user_params[:custom_features]
+      end
+
+      if @user.update(user_attributes)
+        redirect_to admin_user_path(@user), notice: t("flash.admin.users.plan_updated", default: "Plano e funcionalidades atualizados com sucesso.")
+      else
+        load_user_metrics
+        @available_plans = Plan.order(:price_cents)
+        render :show, status: :unprocessable_entity
+      end
     end
 
     def toggle_admin
@@ -48,6 +73,20 @@ module Admin
 
     def set_user
       @user = User.find(params[:id])
+    end
+
+    def load_user_metrics
+      @transactions_count = @user.transactions.count
+      @recurrences_count = @user.recurrences.not_deleted.count
+      @total_income = @user.transactions.where(transaction_type: "income").sum(:amount)
+      @total_expense = @user.transactions.where(transaction_type: "expense").sum(:amount)
+      @balance = @total_income - @total_expense
+      @recent_transactions = @user.transactions.order(occurred_at: :desc).limit(10)
+      @recurrences = @user.recurrences.not_deleted.order(created_at: :desc).limit(10)
+    end
+
+    def user_params
+      params.require(:user).permit(:plan_id, :custom_features_enabled, features: [], custom_features: {})
     end
   end
 end

@@ -28,10 +28,17 @@ pt-BR:
 
   activerecord:
     models:
+      plan: "Plano"
       transaction: "Movimentação"
       recurrence: "Regra de Recorrência"
       user: "Usuário"
     attributes:
+      plan:
+        name: "Nome"
+        key: "Identificador"
+        price_cents: "Preço em centavos"
+        description: "Descrição"
+        features: "Funcionalidades"
       transaction:
         title: "Título"
         amount: "Valor"
@@ -290,6 +297,9 @@ pt-BR:
       yearly: "Anual"
 
   profiles:
+    plan:
+      title: "Plano de Assinatura"
+      features_included: "Funcionalidades habilitadas"
     edit:
       title: "Meu Perfil"
       subtitle: "Atualize seus dados de cadastro e acesso"
@@ -359,6 +369,7 @@ pt-BR:
       table:
         user: "Usuário"
         role: "Função"
+        plan: "Plano"
         transactions: "Transações"
         recurrences: "Recorrências"
         created_at: "Cadastro"
@@ -372,6 +383,21 @@ pt-BR:
       revoke_admin: "Revogar Privilégio de Admin"
       confirm_promote: "Deseja promover %{name} a administrador?"
       confirm_revoke: "Deseja revogar o acesso de administrador de %{name}?"
+      plan_card:
+        title: "Plano de Assinatura & Funcionalidades"
+        subtitle: "Gerencie o plano contratado e controle as funcionalidades permitidas para o usuário"
+        plan_label: "Plano Selecionado"
+        plan_defaults_badge: "Padrão do Plano"
+        customized_badge: "Customizado"
+        override_checkbox: "Personalizar funcionalidades individualmente (sobrescrever padrão do plano)"
+        override_hint: "Ao habilitar, marque ou desmarque as funcionalidades desejadas para este usuário específico."
+        features_title: "Funcionalidades Permitidas"
+        features_subtitle: "Marque as funcionalidades que este usuário pode utilizar"
+        plan_includes: "Incluso no plano"
+        plan_excludes: "Não incluso no plano"
+        save_button: "Salvar Alterações de Plano"
+        reset_button: "Restaurar Padrões do Plano"
+        confirm_reset: "Deseja restaurar as funcionalidades deste usuário para o padrão do plano?"
     feature_flags:
       metrics:
         total: "Total de Flags"
@@ -440,6 +466,8 @@ pt-BR:
       users:
         cannot_revoke_own_admin: "Você não pode revogar seu próprio privilégio de administrador."
         status_updated: "Usuário %{name} foi %{action} com sucesso."
+        plan_updated: "Plano e funcionalidades atualizados com sucesso."
+        features_reset: "Funcionalidades restauradas para os padrões do plano com sucesso."
       feature_flags:
         key_required: "Informe a chave da feature flag."
         already_exists: "A feature flag '%{key}' já existe."
@@ -453,6 +481,27 @@ pt-BR:
         actor_added: "Usuário %{user} adicionado à flag '%{key}'."
         actor_removed: "Usuário %{user} removido da flag '%{key}'."
         not_found: "Feature flag não encontrada."
+
+  plans:
+    names:
+      free: "Gratuito"
+      pro: "Pro"
+      enterprise: "Enterprise"
+    descriptions:
+      free: "Plano essencial para controle financeiro diário"
+      pro: "Recursos avançados para gestão financeira completa"
+      enterprise: "Poder total com ferramentas analíticas e personalização"
+    features:
+      recurrences: "Recorrências Automáticas"
+      recurrences_desc: "Criação e agendamento automático de despesas e receitas periódicas"
+      advanced_charts: "Gráficos Avançados"
+      advanced_charts_desc: "Visualizações de fluxo analítico e projeções de patrimônio"
+      export_reports: "Exportação de Relatórios"
+      export_reports_desc: "Download de relatórios detalhados em PDF e planilhas CSV"
+      unlimited_transactions: "Transações Ilimitadas"
+      unlimited_transactions_desc: "Lançamentos e movimentações sem restrições ou cotas mensais"
+      custom_categories: "Categorias Personalizadas"
+      custom_categories_desc: "Criação de categorias e tags sob medida para o orçamento"
 
   pagination:
     showing_html: "Exibindo %{from} a %{to} de %{total} registros"
