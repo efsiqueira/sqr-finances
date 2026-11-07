@@ -94,11 +94,81 @@ RSpec.describe User, type: :model do
     end
 
     describe "password" do
-      it { is_expected.to validate_length_of(:password).is_at_least(8) }
-
       it "allows updating user attributes without re-specifying password" do
         persisted_user = create(:user)
         expect(persisted_user.update(name: "New Name")).to be(true)
+      end
+
+      context "when in local/development environment (simplified policy)" do
+        it { is_expected.to validate_length_of(:password).is_at_least(8) }
+
+        it "accepts passwords with 8+ characters without uppercase or special character" do
+          user.password = "simplesenha1"
+          user.password_confirmation = "simplesenha1"
+          user.valid?
+          expect(user.errors[:password]).to be_empty
+        end
+
+        it "rejects passwords with less than 8 characters" do
+          user.password = "curta"
+          user.password_confirmation = "curta"
+          expect(user).not_to be_valid
+          expect(user.errors[:password]).to include("é muito curto (mínimo: 8 caracteres)")
+        end
+      end
+
+      context "when strong password policy is enabled (production)" do
+        before do
+          allow(Rails.env).to receive(:production?).and_return(true)
+        end
+
+        it "accepts passwords meeting all complexity requirements (10+ chars, uppercase, special)" do
+          user.password = "FortePass123!"
+          user.password_confirmation = "FortePass123!"
+          user.valid?
+          expect(user.errors[:password]).to be_empty
+        end
+
+        it "rejects passwords with less than 10 characters" do
+          user.password = "Pass123!"
+          user.password_confirmation = "Pass123!"
+          expect(user).not_to be_valid
+          expect(user.errors[:password]).to include(
+            "deve conter no mínimo 10 caracteres, pelo menos uma letra maiúscula e um caractere especial"
+          )
+        end
+
+        it "rejects passwords without an uppercase letter" do
+          user.password = "senhaforte123!"
+          user.password_confirmation = "senhaforte123!"
+          expect(user).not_to be_valid
+          expect(user.errors[:password]).to include(
+            "deve conter no mínimo 10 caracteres, pelo menos uma letra maiúscula e um caractere especial"
+          )
+        end
+
+        it "rejects passwords without a special character" do
+          user.password = "SenhaForte1234"
+          user.password_confirmation = "SenhaForte1234"
+          expect(user).not_to be_valid
+          expect(user.errors[:password]).to include(
+            "deve conter no mínimo 10 caracteres, pelo menos uma letra maiúscula e um caractere especial"
+          )
+        end
+      end
+
+      describe ".strong_password_required?" do
+        it "returns false in development environment" do
+          allow(Rails.env).to receive(:development?).and_return(true)
+          allow(Rails.env).to receive(:production?).and_return(false)
+          expect(described_class.strong_password_required?).to be(false)
+        end
+
+        it "returns true in production environment" do
+          allow(Rails.env).to receive(:development?).and_return(false)
+          allow(Rails.env).to receive(:production?).and_return(true)
+          expect(described_class.strong_password_required?).to be(true)
+        end
       end
     end
   end

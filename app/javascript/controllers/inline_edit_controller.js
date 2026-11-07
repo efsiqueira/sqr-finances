@@ -15,11 +15,11 @@ export default class extends Controller {
     this.cancelled = false
     this.submitting = false
 
-    // Garante que o texto original suma completamente (evita conflito entre .inline-flex e .hidden)
+    // Oculta o texto original com precisão sem causar layout shift
     this.displayTarget.style.display = "none"
     this.displayTarget.classList.add("hidden")
 
-    // Exibe o formulário inline no exato lugar do texto
+    // Exibe o input inline
     this.formTarget.style.display = "inline-flex"
     this.formTarget.classList.remove("hidden")
 
@@ -44,6 +44,9 @@ export default class extends Controller {
     if (event.key === "Escape") {
       event.preventDefault()
       this.cancel()
+    } else if (event.key === "Enter") {
+      event.preventDefault()
+      this.save()
     }
   }
 
@@ -52,13 +55,9 @@ export default class extends Controller {
     this.save()
   }
 
-  submit(event) {
-    event?.preventDefault()
-    this.save()
-  }
-
   save() {
-    if (this.cancelled) return
+    if (this.submitting || this.cancelled) return
+
     const trimmed = this.inputTarget.value.trim()
     if (!trimmed || trimmed === this.originalValue) {
       this.cancel()
@@ -70,6 +69,16 @@ export default class extends Controller {
     if (this.hasTextTarget) {
       this.textTarget.textContent = trimmed
     }
+
+    // Dispara a submissão via Turbo
     this.formTarget.requestSubmit()
+  }
+
+  handleSubmitEnd(event) {
+    this.submitting = false
+    this.element.classList.remove("opacity-60")
+    if (!event.detail?.success) {
+      this.cancel()
+    }
   }
 }

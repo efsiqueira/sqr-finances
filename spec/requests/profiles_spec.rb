@@ -36,6 +36,15 @@ RSpec.describe "ProfilesController", type: :request do
         expect(response.body).to include("AL") # Ada Lovelace initials
         expect(response.body).to include("adalovelace")
         expect(response.body).to include("ada@sqrfinance.dev")
+        expect(response.body).to include("A senha deve conter no mínimo 8 caracteres (ambiente local).")
+      end
+
+      it "displays strong password hint in production environment" do
+        allow(Rails.env).to receive(:production?).and_return(true)
+        get edit_profile_path
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("A senha deve conter no mínimo 10 caracteres, pelo menos uma letra maiúscula e um caractere especial.")
       end
     end
 
@@ -164,6 +173,48 @@ RSpec.describe "ProfilesController", type: :request do
 
           expect(response).to have_http_status(:unprocessable_content)
           expect(response.body).to include("é muito curto")
+        end
+
+        it "fails in production environment when new password violates strong password policy" do
+          allow(Rails.env).to receive(:production?).and_return(true)
+
+          patch profile_path, params: {
+            user: {
+              password: "WeakPassword1234", # Missing special character
+              password_confirmation: "WeakPassword1234"
+            }
+          }
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.body).to include(
+            "deve conter no mínimo 10 caracteres, pelo menos uma letra maiúscula e um caractere especial"
+          )
+        end
+
+        it "succeeds in production environment when new password satisfies strong password policy" do
+          allow(Rails.env).to receive(:production?).and_return(true)
+
+          patch profile_path, params: {
+            user: {
+              password: "StrongPass456#",
+              password_confirmation: "StrongPass456#"
+            }
+          }
+
+          expect(response).to redirect_to(root_path)
+          expect(user.reload.authenticate("StrongPass456#")).to eq(user)
+        end
+
+        it "allows updating with an 8-character simple password in local/development environment" do
+          patch profile_path, params: {
+            user: {
+              password: "simplepassword",
+              password_confirmation: "simplepassword"
+            }
+          }
+
+          expect(response).to redirect_to(root_path)
+          expect(user.reload.authenticate("simplepassword")).to eq(user)
         end
 
         it "renders turbo_stream replacement with validation errors and 422 status" do

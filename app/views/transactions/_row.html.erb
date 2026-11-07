@@ -5,10 +5,10 @@
   </td>
 
   <!-- Título (com Edição Inline) -->
-  <td class="px-4 py-2 whitespace-nowrap" data-controller="inline-edit">
+  <td class="px-4 py-2 whitespace-nowrap min-w-[220px]" data-controller="inline-edit">
     <div data-inline-edit-target="display"
          data-action="click->inline-edit#start"
-         class="group/edit inline-flex items-center gap-1.5 cursor-pointer rounded px-1.5 py-0.5 -mx-1.5 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors"
+         class="group/edit h-7 inline-flex items-center gap-1.5 cursor-pointer rounded px-1.5 -mx-1.5 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors max-w-full"
          title="<%= t('transactions.row.edit_title_tooltip') %>">
       <span data-inline-edit-target="text" class="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate max-w-[200px] sm:max-w-xs block">
         <%= transaction.title %>
@@ -23,16 +23,16 @@
                   method: :patch,
                   data: {
                     inline_edit_target: "form",
-                    action: "submit->inline-edit#submit"
+                    action: "turbo:submit-end->inline-edit#handleSubmitEnd"
                   },
-                  class: "hidden items-center w-full max-w-xs") do |f| %>
+                  class: "hidden h-7 items-center w-full max-w-[260px]") do |f| %>
       <%= f.text_field :title,
                        value: transaction.title,
                        data: {
                          inline_edit_target: "input",
                          action: "keydown->inline-edit#handleKeydown blur->inline-edit#saveOnBlur"
                        },
-                       class: "px-2 py-0.5 text-xs font-semibold bg-white dark:bg-slate-800 border border-blue-500 dark:border-blue-400 rounded-md text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 w-full min-w-[160px] shadow-2xs" %>
+                       class: "h-7 px-2 text-xs font-semibold bg-white dark:bg-slate-800 border border-blue-500 dark:border-blue-400 rounded-md text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-blue-500 w-full shadow-2xs" %>
     <% end %>
   </td>
 
