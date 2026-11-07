@@ -12,7 +12,10 @@
             <%= @user.initials %>
           </div>
           <div>
-            <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-tight"><%= t("profiles.edit.title") %></h2>
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-tight"><%= t("profiles.edit.title") %></h2>
+              <%= plan_badge(@user.plan) %>
+            </div>
             <p class="text-xs text-slate-400"><%= t("profiles.edit.subtitle") %></p>
           </div>
         </div>

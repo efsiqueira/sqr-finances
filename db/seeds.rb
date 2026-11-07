@@ -1,9 +1,30 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# frozen_string_literal: true
+
+plans = [
+  {
+    key: "free",
+    name: "Free",
+    price_cents: 0,
+    description: "Plano essencial para controle financeiro diário",
+    features: []
+  },
+  {
+    key: "pro",
+    name: "Pro",
+    price_cents: 2990,
+    description: "Recursos avançados para gestão financeira completa",
+    features: %w[recurrences advanced_charts export_reports]
+  },
+  {
+    key: "enterprise",
+    name: "Enterprise",
+    price_cents: 7990,
+    description: "Poder total com ferramentas analíticas e personalização",
+    features: %w[recurrences advanced_charts export_reports unlimited_transactions custom_categories]
+  }
+]
+
+plans.each do |attributes|
+  plan = Plan.find_or_initialize_by(key: attributes[:key])
+  plan.update!(attributes)
+end

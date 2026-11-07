@@ -33,7 +33,7 @@ Rails.application.routes.draw do
   constraints AdminConstraint.new do
     namespace :admin do
       root to: "dashboard#index"
-      resources :users, only: %i[index show] do
+      resources :users, only: %i[index show update] do
         patch :toggle_admin, on: :member
       end
     end

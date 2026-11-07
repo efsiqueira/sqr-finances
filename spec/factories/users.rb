@@ -12,5 +12,13 @@ FactoryBot.define do
     trait :admin do
       admin { true }
     end
+
+    trait :with_pro_plan do
+      association :plan, factory: %i[plan pro]
+    end
+
+    trait :with_enterprise_plan do
+      association :plan, factory: %i[plan enterprise]
+    end
   end
 end

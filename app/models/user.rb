@@ -3,8 +3,12 @@
 class User < ApplicationRecord
   has_secure_password
 
+  belongs_to :plan, optional: true
+
   has_many :transactions, dependent: :destroy
   has_many :recurrences, dependent: :destroy
+
+  before_validation :assign_default_plan, on: :create
 
   scope :admins, -> { where(admin: true) }
   scope :regular, -> { where(admin: false) }
@@ -58,7 +62,50 @@ class User < ApplicationRecord
     user&.authenticate(password) || nil
   end
 
+  def plan
+    super || Plan.default_plan
+  end
+
+  def can_use_feature?(feature_key)
+    key = feature_key.to_s
+    return false unless Plan::AVAILABLE_FEATURES.include?(key)
+
+    if custom_features.present? && custom_features.key?(key)
+      return ActiveModel::Type::Boolean.new.cast(custom_features[key])
+    end
+
+    plan&.has_feature?(key) || false
+  end
+
+  def custom_features_override?
+    custom_features.present?
+  end
+
+  def custom_features=(value)
+    if value.is_a?(Array)
+      hash = Plan::AVAILABLE_FEATURES.index_with { |f| value.map(&:to_s).include?(f) }
+      super(hash)
+    elsif value.is_a?(Hash) || value.is_a?(ActionController::Parameters)
+      cleaned = {}
+      value.each do |k, v|
+        k_str = k.to_s
+        next unless Plan::AVAILABLE_FEATURES.include?(k_str)
+
+        cleaned[k_str] = ActiveModel::Type::Boolean.new.cast(v)
+      end
+      super(cleaned)
+    elsif value.blank?
+      super({})
+    else
+      super
+    end
+  end
+
   private
+
+  def assign_default_plan
+    self.plan_id ||= Plan.default_plan&.id
+  end
 
   def validate_strong_password
     return if password.blank?
