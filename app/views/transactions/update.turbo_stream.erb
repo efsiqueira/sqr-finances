@@ -1,5 +1,6 @@
 <%= turbo_stream.replace dom_id(@transaction), partial: "transactions/row", locals: { transaction: @transaction } %>
 <%= turbo_stream.replace "dashboard_metrics", partial: "dashboard/metrics", locals: { metrics: @metrics } %>
+<%= turbo_stream.replace "dashboard_charts", partial: "dashboard/charts", locals: { metrics: @metrics } %>
 <% unless params[:inline] %>
   <%= turbo_stream.replace "transaction_form_container" do %>
     <%= turbo_frame_tag "transaction_form_container" do %>

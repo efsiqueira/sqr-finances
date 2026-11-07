@@ -123,6 +123,8 @@ RSpec.describe FinancialAggregationService do
       it "retorna uma instância de FinancialAggregationService::Result congelada (immutable Data value object)" do
         expect(result).to be_a(FinancialAggregationService::Result)
         expect(result).to be_frozen
+        expect(result.cash_flow_chart).to be_a(DashboardChartsService::CashFlowData)
+        expect(result.payment_methods_chart).to be_a(DashboardChartsService::PaymentMethodsData)
       end
 
       it "garante que todos os campos monetários são instâncias de BigDecimal" do

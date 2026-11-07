@@ -6,7 +6,9 @@ class FinancialAggregationService
     :total_expense,
     :period_result,
     :accumulated_balance,
-    :transactions
+    :transactions,
+    :cash_flow_chart,
+    :payment_methods_chart
   )
 
   def self.call(user:, start_date:, end_date:)
@@ -41,12 +43,20 @@ class FinancialAggregationService
       .where(occurred_at: @start_date..@end_date)
       .order(occurred_at: :desc)
 
+    chart_results = DashboardChartsService.call(
+      user: @user,
+      start_date: @start_date,
+      end_date: @end_date
+    )
+
     Result.new(
       total_income: income,
       total_expense: expense,
       period_result: result,
       accumulated_balance: accumulated_balance,
-      transactions: transactions
+      transactions: transactions,
+      cash_flow_chart: chart_results.cash_flow,
+      payment_methods_chart: chart_results.payment_methods
     )
   end
 end

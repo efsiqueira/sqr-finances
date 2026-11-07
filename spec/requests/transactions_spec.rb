@@ -128,7 +128,9 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           # Turbo Stream contract validations
           expect(response.body).to include('<turbo-stream action="prepend" target="transactions_table_body">')
           expect(response.body).to include('<turbo-stream action="replace" target="dashboard_metrics">')
+          expect(response.body).to include('<turbo-stream action="replace" target="dashboard_charts">')
           expect(response.body).to include('<turbo-frame id="dashboard_metrics">')
+          expect(response.body).to include('<turbo-frame id="dashboard_charts">')
           expect(response.body).to include('<turbo-stream action="update" target="transaction_form_container">')
           expect(response.body).to include('<turbo-stream action="update" target="transactions_count">')
 
@@ -259,7 +261,9 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
 
           expect(response.body).to include("<turbo-stream action=\"replace\" target=\"transaction_#{transaction.id}\">")
           expect(response.body).to include('<turbo-stream action="replace" target="dashboard_metrics">')
+          expect(response.body).to include('<turbo-stream action="replace" target="dashboard_charts">')
           expect(response.body).to include('<turbo-frame id="dashboard_metrics">')
+          expect(response.body).to include('<turbo-frame id="dashboard_charts">')
 
           expect(transaction.reload.title).to eq("Compra Atualizada")
           expect(transaction.amount).to eq(BigDecimal("350.00"))
@@ -436,7 +440,9 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
 
           expect(response.body).to include("<turbo-stream action=\"remove\" target=\"transaction_#{transaction.id}\">")
           expect(response.body).to include('<turbo-stream action="replace" target="dashboard_metrics">')
+          expect(response.body).to include('<turbo-stream action="replace" target="dashboard_charts">')
           expect(response.body).to include('<turbo-frame id="dashboard_metrics">')
+          expect(response.body).to include('<turbo-frame id="dashboard_charts">')
           expect(response.body).to include('<turbo-stream action="update" target="transactions_count">')
         end
       end
