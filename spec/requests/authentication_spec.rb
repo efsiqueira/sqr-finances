@@ -19,6 +19,34 @@ RSpec.describe "Authentication and Tenant Isolation", type: :request do
       get signup_path
       expect(response.body).to include("A senha deve conter no mínimo 10 caracteres, pelo menos uma letra maiúscula e um caractere especial.")
     end
+
+    it "translates the password policy hint into English when locale is en" do
+      post change_locale_path(locale: "en")
+      get signup_path
+      expect(response.body).to include("Password must contain at least 8 characters (local environment).")
+
+      allow(Rails.env).to receive(:production?).and_return(true)
+      get signup_path
+      expect(response.body).to include("Password must contain at least 10 characters, at least one uppercase letter and one special character.")
+    end
+
+    context "when already authenticated" do
+      let(:user) { create(:user) }
+
+      before do
+        post login_path, params: { login: user.email, password: "SecretPass123!" }
+      end
+
+      it "redirects GET /signup to root_path" do
+        get signup_path
+        expect(response).to redirect_to(root_path)
+      end
+
+      it "redirects POST /signup to root_path" do
+        post signup_path, params: { user: { name: "Test" } }
+        expect(response).to redirect_to(root_path)
+      end
+    end
   end
 
   describe "GET /login (SessionsController)" do
@@ -27,6 +55,24 @@ RSpec.describe "Authentication and Tenant Isolation", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('data-controller="theme"')
       expect(response.body).to include('data-action="click->theme#toggle"')
+    end
+
+    context "when already authenticated" do
+      let(:user) { create(:user) }
+
+      before do
+        post login_path, params: { login: user.email, password: "SecretPass123!" }
+      end
+
+      it "redirects GET /login to root_path" do
+        get login_path
+        expect(response).to redirect_to(root_path)
+      end
+
+      it "redirects POST /login to root_path" do
+        post login_path, params: { login: user.email, password: "SecretPass123!" }
+        expect(response).to redirect_to(root_path)
+      end
     end
   end
 
@@ -114,6 +160,12 @@ RSpec.describe "Authentication and Tenant Isolation", type: :request do
         expect(response).to have_http_status(:unprocessable_entity)
         expect(response.body).to include(
           "deve conter no mínimo 10 caracteres, pelo menos uma letra maiúscula e um caractere especial"
+        )
+
+        post change_locale_path(locale: "en")
+        post signup_path, params: weak_params
+        expect(response.body).to include(
+          "must contain at least 10 characters, at least one uppercase letter and one special character"
         )
       end
     end

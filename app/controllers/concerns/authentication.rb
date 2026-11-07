@@ -28,6 +28,10 @@ module Authentication
     redirect_to login_path, alert: I18n.t("flash.authentication.required", default: "Faça login para continuar.") unless authenticated?
   end
 
+  def redirect_if_authenticated
+    redirect_to root_path if authenticated?
+  end
+
   def start_new_session_for(user)
     saved_locale = session[:locale] || cookies[:locale]
     reset_session

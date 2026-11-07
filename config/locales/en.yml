@@ -57,6 +57,12 @@ en:
         password_confirmation: "Password confirmation"
     errors:
       models:
+        user:
+          attributes:
+            username:
+              invalid_format: "allows only letters, numbers, dot and underscore"
+            password:
+              strong_password: "must contain at least 10 characters, at least one uppercase letter and one special character"
         recurrence:
           attributes:
             end_date:
@@ -124,6 +130,8 @@ en:
       admin_panel: "Admin Panel"
       admin: "Admin"
     theme_toggle_aria: "Toggle dark/light mode"
+    theme_toggle_light: "Switch to light mode"
+    theme_toggle_dark: "Switch to dark mode"
     edit_profile: "Edit profile"
     logout: "Sign out"
 
@@ -154,8 +162,11 @@ en:
       email_placeholder: "your@email.com"
       password_label: "Password"
       password_placeholder: "••••••••"
+      password_placeholder_strong: "Min. 10 characters"
       password_confirmation_label: "Confirm Password"
       password_confirmation_placeholder: "••••••••"
+      password_hint_strong: "Password must contain at least 10 characters, at least one uppercase letter and one special character."
+      password_hint_dev: "Password must contain at least 8 characters (local environment)."
       submit: "Create My Account"
       has_account: "Already have an account?"
       login_link: "Sign in"
@@ -296,6 +307,9 @@ en:
       new_password_placeholder: "Minimum 8 characters"
       confirm_password_label: "Confirm Password"
       confirm_password_placeholder: "Repeat new password"
+      password_placeholder_strong: "Min. 10 characters"
+      password_hint_strong: "Password must contain at least 10 characters, at least one uppercase letter and one special character."
+      password_hint_dev: "Password must contain at least 8 characters (local environment)."
       submit: "Save Changes"
 
   admin:
@@ -305,7 +319,7 @@ en:
       subtitle: "Global control of users, platform metrics and infrastructure"
       overview: "Overview"
       users: "Users"
-      sidekiq: "Sidekiq Web &nearr;"
+      sidekiq: "Sidekiq Web ↗"
     dashboard:
       total_users: "Total Users"
       new_users_30d: "+%{count} last 30d"
@@ -319,6 +333,21 @@ en:
       platform_records: "Total records on platform"
       active_recurrences: "Active Recurrences"
       registered_recurrences: "of %{count} registered"
+      recurrence_processing_hint: "Processed daily at 00:00"
+      sidekiq_title: "Background Jobs Infrastructure (Sidekiq)"
+      sidekiq_active: "Active"
+      sidekiq_desc: "Running asynchronous and scheduled jobs with Redis and Sidekiq-Cron"
+      sidekiq_processed: "Processed"
+      sidekiq_failed: "Failed"
+      sidekiq_enqueued: "Enqueued"
+      sidekiq_open: "Open Sidekiq Dashboard"
+      recent_users_title: "Recent Users"
+      view_all_html: "View all &rarr;"
+      user_details: "Details"
+      recent_transactions_title: "Latest Transactions on Platform"
+      transaction_by: "By %{user}"
+      income_badge: "Income"
+      no_transactions: "No transactions recorded yet."
     users:
       search_placeholder: "Search by name, @username or email..."
       search_button: "Search"

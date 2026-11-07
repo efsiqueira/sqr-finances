@@ -23,7 +23,7 @@ class User < ApplicationRecord
   validates :username,
             presence: true,
             length: { minimum: 3, maximum: 50 },
-            format: { with: /\A[a-z0-9_.]+\z/, message: "permite apenas letras, números, ponto e sublinhado" },
+            format: { with: /\A[a-z0-9_.]+\z/, message: :invalid_format },
             uniqueness: { case_sensitive: false }
   validates :email,
             presence: true,
@@ -69,6 +69,6 @@ class User < ApplicationRecord
 
     return if valid
 
-    errors.add(:password, "deve conter no mínimo 10 caracteres, pelo menos uma letra maiúscula e um caractere especial")
+    errors.add(:password, :strong_password)
   end
 end

@@ -40,10 +40,24 @@ RSpec.describe "Admin::DashboardController", type: :request do
       expect(response.body).to include("Total de Usuários")
       expect(response.body).to include("Volume Transacionado")
       expect(response.body).to include("Recorrências Ativas")
-      expect(response.body).to include("Sidekiq")
+      expect(response.body).to include("Sidekiq Web ↗")
+      expect(response.body).not_to include("&nearr;")
+      expect(response.body).not_to include("&amp;nearr;")
       expect(response.body).to include("/admin/sidekiq")
       expect(response.body).to include("Regular User")
       expect(response.body).to include("Salário")
+    end
+
+    it "renders admin dashboard in English when locale is en" do
+      post change_locale_path(locale: "en")
+      get admin_root_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Admin Panel")
+      expect(response.body).to include("Total Users")
+      expect(response.body).to include("Transacted Volume")
+      expect(response.body).to include("Sidekiq Web ↗")
+      expect(response.body).not_to include("&nearr;")
     end
   end
 end

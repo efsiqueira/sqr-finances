@@ -23,17 +23,15 @@
 
   <!-- Internal Scrollable Table Container -->
   <div class="overflow-x-auto <%= pagination.total_pages > 1 ? 'max-h-[calc(100vh-460px)]' : 'max-h-[calc(100vh-395px)]' %> min-h-[160px] overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 relative">
-    <table class="min-w-full divide-y divide-slate-100 dark:divide-slate-800 text-left">
+    <table class="min-w-full table-fixed divide-y divide-slate-100 dark:divide-slate-800 text-left">
       <thead class="bg-slate-50 dark:bg-slate-800/90 sticky top-0 z-10 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider shadow-2xs">
         <tr>
-        <tr>
           <th scope="col" class="px-4 py-2 w-28 whitespace-nowrap"><%= t("transactions.list.headers.date") %></th>
-          <th scope="col" class="px-4 py-2 min-w-[220px]"><%= t("transactions.list.headers.title") %></th>
+          <th scope="col" class="px-4 py-2 w-auto min-w-[200px]"><%= t("transactions.list.headers.title") %></th>
           <th scope="col" class="px-4 py-2 w-28 whitespace-nowrap"><%= t("transactions.list.headers.type") %></th>
           <th scope="col" class="px-4 py-2 w-28 whitespace-nowrap"><%= t("transactions.list.headers.payment") %></th>
           <th scope="col" class="px-4 py-2 w-32 text-right whitespace-nowrap"><%= t("transactions.list.headers.amount") %></th>
           <th scope="col" class="px-4 py-2 w-36 text-right whitespace-nowrap"><%= t("transactions.list.headers.actions") %></th>
-        </tr>
         </tr>
       </thead>
       <tbody id="transactions_table_body" class="divide-y divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900">

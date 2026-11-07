@@ -50,11 +50,12 @@ const Portuguese = {
 
 export default class extends Controller {
   connect() {
+    const isEnglish = document.documentElement.lang === "en"
     this.fp = flatpickr(this.element, {
-      locale: Portuguese,
+      locale: isEnglish ? "default" : Portuguese,
       dateFormat: "Y-m-d",
       altInput: true,
-      altFormat: "d/m/Y",
+      altFormat: isEnglish ? "m/d/Y" : "d/m/Y",
       altInputClass: this.element.className,
       disableMobile: true,
       allowInput: true,

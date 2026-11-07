@@ -57,6 +57,12 @@ pt-BR:
         password_confirmation: "Confirmação de senha"
     errors:
       models:
+        user:
+          attributes:
+            username:
+              invalid_format: "permite apenas letras, números, ponto e sublinhado"
+            password:
+              strong_password: "deve conter no mínimo 10 caracteres, pelo menos uma letra maiúscula e um caractere especial"
         recurrence:
           attributes:
             end_date:
@@ -124,6 +130,8 @@ pt-BR:
       admin_panel: "Painel Admin"
       admin: "Admin"
     theme_toggle_aria: "Alternar modo claro/escuro"
+    theme_toggle_light: "Alternar para modo claro"
+    theme_toggle_dark: "Alternar para modo escuro"
     edit_profile: "Editar perfil"
     logout: "Sair"
 
@@ -154,8 +162,11 @@ pt-BR:
       email_placeholder: "seu@email.com"
       password_label: "Senha"
       password_placeholder: "••••••••"
+      password_placeholder_strong: "Mín. 10 caracteres"
       password_confirmation_label: "Confirmar Senha"
       password_confirmation_placeholder: "••••••••"
+      password_hint_strong: "A senha deve conter no mínimo 10 caracteres, pelo menos uma letra maiúscula e um caractere especial."
+      password_hint_dev: "A senha deve conter no mínimo 8 caracteres (ambiente local)."
       submit: "Criar Minha Conta"
       has_account: "Já possui uma conta?"
       login_link: "Fazer login"
@@ -296,6 +307,9 @@ pt-BR:
       new_password_placeholder: "Mínimo 8 dígitos"
       confirm_password_label: "Confirmar Senha"
       confirm_password_placeholder: "Repita a nova senha"
+      password_placeholder_strong: "Mín. 10 caracteres"
+      password_hint_strong: "A senha deve conter no mínimo 10 caracteres, pelo menos uma letra maiúscula e um caractere especial."
+      password_hint_dev: "A senha deve conter no mínimo 8 caracteres (ambiente local)."
       submit: "Salvar Alterações"
 
   admin:
@@ -305,7 +319,7 @@ pt-BR:
       subtitle: "Controle global de usuários, métricas da plataforma e infraestrutura"
       overview: "Visão Geral"
       users: "Usuários"
-      sidekiq: "Sidekiq Web &nearr;"
+      sidekiq: "Sidekiq Web ↗"
     dashboard:
       total_users: "Total de Usuários"
       new_users_30d: "+%{count} últimos 30d"
@@ -319,6 +333,21 @@ pt-BR:
       platform_records: "Registros totais na plataforma"
       active_recurrences: "Recorrências Ativas"
       registered_recurrences: "de %{count} cadastradas"
+      recurrence_processing_hint: "Processadas diariamente à 00:00"
+      sidekiq_title: "Infraestrutura de Background Jobs (Sidekiq)"
+      sidekiq_active: "Ativo"
+      sidekiq_desc: "Executando tarefas assíncronas e agendadas com Redis e Sidekiq-Cron"
+      sidekiq_processed: "Processados"
+      sidekiq_failed: "Falhas"
+      sidekiq_enqueued: "Na Fila"
+      sidekiq_open: "Abrir Painel Sidekiq"
+      recent_users_title: "Usuários Recentes"
+      view_all_html: "Ver todos &rarr;"
+      user_details: "Detalhes"
+      recent_transactions_title: "Últimas Movimentações na Plataforma"
+      transaction_by: "Por %{user}"
+      income_badge: "Receita"
+      no_transactions: "Nenhuma movimentação registrada até o momento."
     users:
       search_placeholder: "Buscar por nome, @username ou e-mail..."
       search_button: "Buscar"

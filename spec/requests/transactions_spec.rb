@@ -340,6 +340,36 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
             expect(transaction.reload.payment_method).to eq("boleto")
           end
 
+          it "renders translated payment badges in Portuguese (DÉBITO and DINHEIRO)" do
+            patch transaction_path(transaction), params: {
+              inline: true,
+              transaction: { payment_method: "debit" }
+            }, as: :turbo_stream
+            expect(response.body).to include("DÉBITO")
+
+            patch transaction_path(transaction), params: {
+              inline: true,
+              transaction: { payment_method: "cash" }
+            }, as: :turbo_stream
+            expect(response.body).to include("DINHEIRO")
+          end
+
+          it "renders translated payment badges in English (DEBIT and CASH)" do
+            post change_locale_path(locale: "en")
+
+            patch transaction_path(transaction), params: {
+              inline: true,
+              transaction: { payment_method: "debit" }
+            }, as: :turbo_stream
+            expect(response.body).to include("DEBIT")
+
+            patch transaction_path(transaction), params: {
+              inline: true,
+              transaction: { payment_method: "cash" }
+            }, as: :turbo_stream
+            expect(response.body).to include("CASH")
+          end
+
           it "switches transaction type inline between expense and income" do
             patch transaction_path(transaction), params: {
               inline: true,
