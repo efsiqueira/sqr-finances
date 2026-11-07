@@ -20,6 +20,7 @@ en:
       default: "%m/%d/%Y"
       short: "%m/%d"
       long: "%B %d, %Y"
+      month_year: "%B %Y"
   time:
     formats:
       default: "%m/%d/%Y %H:%M"
@@ -220,11 +221,48 @@ en:
       add_button: "Add Transaction"
       save_button: "Save Transaction"
       close_modal: "Close"
+    filter:
+      search_placeholder: "Search by title..."
+      search_button: "Search"
+      filter_button: "Filter"
+      clear_button: "Clear filters"
+      active_filters: "Active filters"
+      types:
+        label: "Type"
+        all: "All types"
+        income: "Income"
+        expense: "Expenses"
+      payment_methods:
+        label: "Payment method"
+        all: "All methods"
+        pix: "Pix"
+        debit: "Debit Card"
+        boleto: "Boleto"
+        cash: "Cash"
+      sort:
+        label: "Sort by"
+        date_desc: "Date: newest first"
+        date_asc: "Date: oldest first"
+        amount_desc: "Amount: highest first"
+        amount_asc: "Amount: lowest first"
+        title_asc: "Title: A-Z"
+        title_desc: "Title: Z-A"
+      group:
+        label: "Group by"
+        none: "No grouping"
+        day: "Group by day"
+        month: "Group by month"
     list:
       title: "Transaction Statement"
       records_count:
         one: "1 record"
         other: "%{count} records"
+      group_count:
+        one: "1 transaction"
+        other: "%{count} transactions"
+      subtotal: "Subtotal"
+      subtotal_income_abbr: "Income:"
+      subtotal_expense_abbr: "Expense:"
       headers:
         date: "Date"
         title: "Title"
@@ -234,6 +272,7 @@ en:
         actions: "Actions"
       empty_title: "No transactions found"
       empty_desc: "No transactions found for the selected period."
+      empty_filtered_desc: "No transactions match the selected filters."
     row:
       edit_title_tooltip: "Click to edit title"
       change_type_tooltip: "Change type"

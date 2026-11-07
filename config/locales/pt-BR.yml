@@ -20,11 +20,62 @@ pt-BR:
       default: "%d/%m/%Y"
       short: "%d/%m"
       long: "%d de %B de %Y"
+      month_year: "%B de %Y"
+    day_names:
+      - Domingo
+      - Segunda-feira
+      - Terça-feira
+      - Quarta-feira
+      - Quinta-feira
+      - Sexta-feira
+      - Sábado
+    abbr_day_names:
+      - Dom
+      - Seg
+      - Ter
+      - Qua
+      - Qui
+      - Sex
+      - Sáb
+    month_names:
+      - ~
+      - Janeiro
+      - Fevereiro
+      - Março
+      - Abril
+      - Maio
+      - Junho
+      - Julho
+      - Agosto
+      - Setembro
+      - Outubro
+      - Novembro
+      - Dezembro
+    abbr_month_names:
+      - ~
+      - Jan
+      - Fev
+      - Mar
+      - Abr
+      - Mai
+      - Jun
+      - Jul
+      - Ago
+      - Set
+      - Out
+      - Nov
+      - Dez
+    order:
+      - :day
+      - :month
+      - :year
   time:
     formats:
       default: "%d/%m/%Y %H:%M"
       short: "%d/%m %H:%M"
       long: "%d de %B de %Y às %H:%M"
+    am: "am"
+    pm: "pm"
 
   activerecord:
     models:
@@ -220,11 +271,48 @@ pt-BR:
       add_button: "Adicionar Movimentação"
       save_button: "Salvar Movimentação"
       close_modal: "Fechar"
+    filter:
+      search_placeholder: "Buscar por título..."
+      search_button: "Buscar"
+      filter_button: "Filtrar"
+      clear_button: "Limpar filtros"
+      active_filters: "Filtros ativos"
+      types:
+        label: "Tipo"
+        all: "Todos os tipos"
+        income: "Receitas"
+        expense: "Despesas"
+      payment_methods:
+        label: "Forma de pagamento"
+        all: "Todas as formas"
+        pix: "Pix"
+        debit: "Cartão de Débito"
+        boleto: "Boleto"
+        cash: "Dinheiro"
+      sort:
+        label: "Ordenar por"
+        date_desc: "Data: mais recente"
+        date_asc: "Data: mais antiga"
+        amount_desc: "Valor: maior primeiro"
+        amount_asc: "Valor: menor primeiro"
+        title_asc: "Título: A-Z"
+        title_desc: "Título: Z-A"
+      group:
+        label: "Agrupar por"
+        none: "Sem agrupamento"
+        day: "Agrupar por dia"
+        month: "Agrupar por mês"
     list:
       title: "Extrato de Movimentações"
       records_count:
         one: "1 registro"
         other: "%{count} registros"
+      group_count:
+        one: "1 lançamento"
+        other: "%{count} lançamentos"
+      subtotal: "Subtotal"
+      subtotal_income_abbr: "Entradas:"
+      subtotal_expense_abbr: "Saídas:"
       headers:
         date: "Data"
         title: "Título"
@@ -234,6 +322,7 @@ pt-BR:
         actions: "Ações"
       empty_title: "Nenhuma movimentação encontrada"
       empty_desc: "Nenhuma movimentação encontrada para o período selecionado."
+      empty_filtered_desc: "Nenhuma movimentação corresponde aos filtros selecionados."
     row:
       edit_title_tooltip: "Clique para editar título"
       change_type_tooltip: "Alterar tipo"

@@ -292,4 +292,166 @@ RSpec.describe "DashboardController", type: :request do
       expect(response.body).not_to include("R$ 99.000,00")
     end
   end
+
+  describe "List filtering, sorting, and grouping (Activity 34017456)" do
+    before do
+      sign_in(user)
+
+      create(:transaction, :income, user: user, title: "Salário Empresa A", amount: BigDecimal("6000.00"), occurred_at: Time.current.beginning_of_month + 1.day)
+      create(:transaction, :expense, user: user, title: "Supermercado Semanal", amount: BigDecimal("450.00"), payment_method: "pix", occurred_at: Time.current.beginning_of_month + 2.days)
+      create(:transaction, :expense, user: user, title: "Energia Elétrica", amount: BigDecimal("180.00"), payment_method: "boleto", occurred_at: Time.current.beginning_of_month + 2.days)
+      create(:transaction, :expense, user: user, title: "Farmácia Centro", amount: BigDecimal("95.00"), payment_method: "debit", occurred_at: Time.current.beginning_of_month + 3.days)
+    end
+
+    describe "filter by transaction_type" do
+      it "filters only income transactions when transaction_type=income" do
+        get dashboard_path, params: { transaction_type: "income" }
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Salário Empresa A")
+        expect(response.body).not_to include("Supermercado Semanal")
+        expect(response.body).not_to include("Energia Elétrica")
+        expect(response.body).to include("1 registro")
+      end
+
+      it "filters only expense transactions when transaction_type=expense" do
+        get dashboard_path, params: { transaction_type: "expense" }
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).not_to include("Salário Empresa A")
+        expect(response.body).to include("Supermercado Semanal")
+        expect(response.body).to include("Energia Elétrica")
+        expect(response.body).to include("Farmácia Centro")
+        expect(response.body).to include("3 registros")
+      end
+    end
+
+    describe "filter by payment_method" do
+      it "filters transactions by specific payment method" do
+        get dashboard_path, params: { payment_method: "pix" }
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Supermercado Semanal")
+        expect(response.body).not_to include("Energia Elétrica")
+        expect(response.body).not_to include("Farmácia Centro")
+      end
+    end
+
+    describe "filter by textual search (query)" do
+      it "filters transactions matching query in title case-insensitively" do
+        get dashboard_path, params: { query: "supermercado" }
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Supermercado Semanal")
+        expect(response.body).not_to include("Energia Elétrica")
+        expect(response.body).not_to include("Salário Empresa A")
+      end
+
+      it "renders empty state message when no transactions match query" do
+        get dashboard_path, params: { query: "Inexistente XYZ" }
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Nenhuma movimentação corresponde aos filtros selecionados.")
+      end
+    end
+
+    describe "sorting" do
+      it "orders transactions by amount descending when sort=amount_desc" do
+        get dashboard_path, params: { sort: "amount_desc" }
+
+        expect(response).to have_http_status(:ok)
+        pos_salary = response.body.index("Salário Empresa A")
+        pos_supermarket = response.body.index("Supermercado Semanal")
+        pos_energy = response.body.index("Energia Elétrica")
+        pos_pharmacy = response.body.index("Farmácia Centro")
+
+        expect(pos_salary).to be < pos_supermarket
+        expect(pos_supermarket).to be < pos_energy
+        expect(pos_energy).to be < pos_pharmacy
+      end
+
+      it "orders transactions by title ascending when sort=title_asc" do
+        get dashboard_path, params: { sort: "title_asc" }
+
+        expect(response).to have_http_status(:ok)
+        pos_energy = response.body.index("Energia Elétrica")
+        pos_pharmacy = response.body.index("Farmácia Centro")
+        pos_salary = response.body.index("Salário Empresa A")
+        pos_supermarket = response.body.index("Supermercado Semanal")
+
+        expect(pos_energy).to be < pos_pharmacy
+        expect(pos_pharmacy).to be < pos_salary
+        expect(pos_salary).to be < pos_supermarket
+      end
+    end
+
+    describe "grouping with subtotals" do
+      it "groups transactions by day and calculates group subtotals when group_by=day" do
+        get dashboard_path, params: { group_by: "day" }
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).not_to include("translation missing")
+        # Subtotais somados por grupo no dia 2: Supermercado (450) + Energia (180) = 630 de saídas
+        expect(response.body).to include("Saídas: -R$ 630,00")
+        expect(response.body).to include("Subtotal: -R$ 630,00")
+        # Subtotais do dia 1: Salário (6000)
+        expect(response.body).to include("Entradas: +R$ 6.000,00")
+      end
+
+      it "groups transactions by month and calculates group subtotals when group_by=month" do
+        get dashboard_path, params: { group_by: "month" }
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).not_to include("translation missing")
+        # 4 lançamentos no mês
+        expect(response.body).to include("(4 lançamentos)")
+        # Entradas no mês: +R$ 6.000,00
+        expect(response.body).to include("Entradas: +R$ 6.000,00")
+        # Saídas no mês: 450 + 180 + 95 = 725
+        expect(response.body).to include("Saídas: -R$ 725,00")
+        # Subtotal líquido: 6000 - 725 = 5275
+        expect(response.body).to include("Subtotal: R$ 5.275,00")
+      end
+    end
+
+    describe "Turbo Frame reactivity" do
+      it "responds to Turbo-Frame transactions_list requests with the filtered frame" do
+        get dashboard_path, params: { query: "Energia" }, headers: { "Turbo-Frame" => "transactions_list" }
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include('<turbo-frame id="transactions_list">')
+        expect(response.body).to include("Energia Elétrica")
+        expect(response.body).not_to include("Supermercado Semanal")
+      end
+    end
+
+    describe "Multi-tenant isolation under filter/sort/group" do
+      let(:tenant2) { create(:user, email: "other_tenant@example.com") }
+
+      before do
+        create(:transaction, :income, user: tenant2, title: "Supermercado Semanal", amount: BigDecimal("9999.00"), occurred_at: Time.current)
+      end
+
+      it "never includes records from other tenants when searching with matching terms" do
+        get dashboard_path, params: { query: "Supermercado" }
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("R$ 450,00")
+        expect(response.body).not_to include("9999.00")
+        expect(response.body).not_to include("R$ 9.999,00")
+      end
+    end
+
+    describe "I18n English support" do
+      it "renders the filter bar and empty filtered message in English when locale is en" do
+        get change_locale_path("en")
+        get dashboard_path, params: { query: "NonExistent" }
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Search by title...")
+        expect(response.body).to include("All types")
+        expect(response.body).to include("No transactions match the selected filters.")
+      end
+    end
+  end
 end
