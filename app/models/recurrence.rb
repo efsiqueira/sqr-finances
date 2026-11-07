@@ -52,6 +52,6 @@ class Recurrence < ApplicationRecord
 
     return unless end_date < start_date
 
-    errors.add(:end_date, "deve ser maior ou igual à data de início")
+    errors.add(:end_date, :greater_than_or_equal_to_start_date, message: I18n.t("activerecord.errors.models.recurrence.attributes.end_date.greater_than_or_equal_to_start_date", default: "deve ser maior ou igual à data de início"))
   end
 end

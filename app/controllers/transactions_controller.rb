@@ -16,7 +16,7 @@ class TransactionsController < ApplicationController
       load_dashboard_metrics
       respond_to do |format|
         format.turbo_stream
-        format.html { redirect_to root_path, notice: "Movimentação registrada." }
+        format.html { redirect_to root_path, notice: I18n.t("flash.transactions.created", default: "Movimentação registrada.") }
       end
     else
       respond_to do |format|
@@ -37,7 +37,7 @@ class TransactionsController < ApplicationController
       load_dashboard_metrics
       respond_to do |format|
         format.turbo_stream
-        format.html { redirect_to root_path, notice: "Movimentação atualizada." }
+        format.html { redirect_to root_path, notice: I18n.t("flash.transactions.updated", default: "Movimentação atualizada.") }
       end
     else
       respond_to do |format|
@@ -59,7 +59,7 @@ class TransactionsController < ApplicationController
 
     respond_to do |format|
       format.turbo_stream
-      format.html { redirect_to root_path, status: :see_other, notice: "Movimentação excluída." }
+      format.html { redirect_to root_path, status: :see_other, notice: I18n.t("flash.transactions.destroyed", default: "Movimentação excluída.") }
     end
   end
 

@@ -15,7 +15,7 @@ class ProfilesController < ApplicationController
     if @user.update(update_params)
       respond_to do |format|
         format.turbo_stream
-        format.html { redirect_to root_path, notice: "Perfil atualizado com sucesso." }
+        format.html { redirect_to root_path, notice: I18n.t("flash.profiles.updated", default: "Perfil atualizado com sucesso.") }
       end
     else
       respond_to do |format|

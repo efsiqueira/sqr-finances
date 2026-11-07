@@ -6,7 +6,7 @@
     <!-- Card 1: Total Usuários -->
     <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
       <div class="flex items-center justify-between">
-        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total de Usuários</span>
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400"><%= t("admin.dashboard.total_users") %></span>
         <div class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Z" />
@@ -15,15 +15,15 @@
       </div>
       <div class="mt-2 flex items-baseline gap-2">
         <span class="text-2xl font-bold text-slate-900 dark:text-white tabular-nums"><%= @total_users %></span>
-        <span class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">+<%= @new_users_count %> últimos 30d</span>
+        <span class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400"><%= t("admin.dashboard.new_users_30d", count: @new_users_count) %></span>
       </div>
-      <p class="text-[11px] text-slate-400 mt-1"><%= @admins_count %> administradores ativos</p>
+      <p class="text-[11px] text-slate-400 mt-1"><%= t("admin.dashboard.active_admins", count: @admins_count) %></p>
     </div>
 
     <!-- Card 2: Volume Total Transacionado -->
     <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
       <div class="flex items-center justify-between">
-        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Volume Transacionado</span>
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400"><%= t("admin.dashboard.transacted_volume") %></span>
         <div class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
@@ -34,15 +34,15 @@
         <span class="text-2xl font-bold text-slate-900 dark:text-white tabular-nums"><%= format_currency(@total_volume) %></span>
       </div>
       <p class="text-[11px] text-slate-400 mt-1 flex items-center gap-2">
-        <span class="text-emerald-600 dark:text-emerald-400">Rec: <%= format_currency(@total_income) %></span>
-        <span class="text-rose-500 dark:text-rose-400">Desp: <%= format_currency(@total_expense) %></span>
+        <span class="text-emerald-600 dark:text-emerald-400"><%= t("admin.dashboard.income_abbr") %> <%= format_currency(@total_income) %></span>
+        <span class="text-rose-500 dark:text-rose-400"><%= t("admin.dashboard.expense_abbr") %> <%= format_currency(@total_expense) %></span>
       </p>
     </div>
 
     <!-- Card 3: Total Movimentações -->
     <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
       <div class="flex items-center justify-between">
-        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total de Movimentações</span>
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400"><%= t("admin.dashboard.total_transactions") %></span>
         <div class="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6" />
@@ -52,13 +52,13 @@
       <div class="mt-2">
         <span class="text-2xl font-bold text-slate-900 dark:text-white tabular-nums"><%= @total_transactions %></span>
       </div>
-      <p class="text-[11px] text-slate-400 mt-1">Registros totais na plataforma</p>
+      <p class="text-[11px] text-slate-400 mt-1"><%= t("admin.dashboard.platform_records") %></p>
     </div>
 
     <!-- Card 4: Recorrências e Automações -->
     <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
       <div class="flex items-center justify-between">
-        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Recorrências Ativas</span>
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400"><%= t("admin.dashboard.active_recurrences") %></span>
         <div class="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
@@ -67,7 +67,7 @@
       </div>
       <div class="mt-2 flex items-baseline gap-2">
         <span class="text-2xl font-bold text-slate-900 dark:text-white tabular-nums"><%= @active_recurrences %></span>
-        <span class="text-[11px] text-slate-400">de <%= @total_recurrences %> cadastradas</span>
+        <span class="text-[11px] text-slate-400"><%= t("admin.dashboard.registered_recurrences", count: @total_recurrences) %></span>
       </div>
       <p class="text-[11px] text-slate-400 mt-1">Processadas diariamente à 00:00</p>
     </div>

@@ -18,9 +18,9 @@
         </div>
         <div class="min-w-0">
           <h2 class="text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
-            Editar Regra de Recorrência
+            <%= t("recurrences.form.edit_title") %>
           </h2>
-          <p class="text-xs text-slate-400 truncate">Atualize os parâmetros da recorrência</p>
+          <p class="text-xs text-slate-400 truncate"><%= t("recurrences.form.edit_subtitle") %></p>
         </div>
       <% else %>
         <div class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0">
@@ -30,16 +30,16 @@
         </div>
         <div class="min-w-0">
           <h2 class="text-sm font-bold text-slate-900 dark:text-white leading-tight truncate">
-            Nova Regra de Recorrência
+            <%= t("recurrences.form.new_title") %>
           </h2>
-          <p class="text-xs text-slate-400 truncate">Agendamento periódico automático</p>
+          <p class="text-xs text-slate-400 truncate"><%= t("recurrences.form.new_subtitle") %></p>
         </div>
       <% end %>
     </div>
 
     <% if is_editing %>
       <!-- Botão Fechar Modal no Mobile -->
-      <%= link_to new_recurrence_path, data: { turbo_frame: "recurrence_form_container" }, class: "lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex-shrink-0 cursor-pointer", title: "Fechar" do %>
+      <%= link_to new_recurrence_path, data: { turbo_frame: "recurrence_form_container" }, class: "lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex-shrink-0 cursor-pointer", title: t("common.close") do %>
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
         </svg>
@@ -50,7 +50,7 @@
   <%= form_with(model: recurrence, id: dom_id(recurrence, :form), class: "space-y-3.5", data: { controller: "transaction-type" }) do |f| %>
     <% if recurrence.errors.any? %>
       <div class="p-3 text-sm text-rose-800 dark:text-rose-300 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60" role="alert" tabindex="-1" data-controller="scroll-to">
-        <div class="font-semibold mb-1">Por favor, corrija os erros abaixo:</div>
+        <div class="font-semibold mb-1"><%= t("common.errors_header") %></div>
         <ul class="list-disc list-inside space-y-0.5 text-xs">
           <% recurrence.errors.full_messages.each do |message| %>
             <li><%= message %></li>
@@ -61,28 +61,28 @@
 
     <!-- Título -->
     <div>
-      <%= f.label :title, "Título da Regra", class: "block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" %>
-      <%= f.text_field :title, required: true, maxlength: 120, placeholder: "Ex: Aluguel, Salário, Internet",
+      <%= f.label :title, t("recurrences.form.title_label"), class: "block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" %>
+      <%= f.text_field :title, required: true, maxlength: 120, placeholder: t("recurrences.form.title_placeholder"),
                        class: "w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg shadow-2xs placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all" %>
     </div>
 
     <!-- Valor e Tipo -->
     <div class="grid grid-cols-2 gap-3">
       <div>
-        <%= f.label :amount, "Valor (R$)", class: "block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" %>
+        <%= f.label :amount, t("recurrences.form.amount_label", currency: t("number.currency.format.unit").strip), class: "block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" %>
         <div class="relative">
-          <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-sm font-semibold text-slate-400 dark:text-slate-500">R$</span>
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-sm font-semibold text-slate-400 dark:text-slate-500"><%= t("number.currency.format.unit").strip %></span>
           <%= f.number_field :amount, step: "0.01", min: "0.01", required: true, placeholder: "0,00",
                              class: "w-full pl-9 pr-3 py-2 text-sm font-semibold tabular-nums bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg shadow-2xs focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all" %>
         </div>
       </div>
 
       <div>
-        <%= f.label :transaction_type, "Tipo", class: "block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" %>
+        <%= f.label :transaction_type, t("recurrences.form.type_label"), class: "block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" %>
         <%= render "shared/custom_select",
                    form: f,
                    field: :transaction_type,
-                   options: [["Despesa (Saída)", "expense"], ["Receita (Entrada)", "income"]],
+                   options: [[t("transactions.types.expense"), "expense"], [t("transactions.types.income"), "income"]],
                    input_data: { transaction_type_target: "typeSelect", action: "change->transaction-type#toggle" } %>
       </div>
     </div>
@@ -90,28 +90,28 @@
     <!-- Forma de Pagamento e Frequência -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div data-transaction-type-target="paymentMethodWrapper" class="<%= 'hidden' if recurrence.income? %>">
-        <%= f.label :payment_method, "Pagamento", class: "block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" %>
+        <%= f.label :payment_method, t("recurrences.form.payment_method_label"), class: "block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" %>
         <%= render "shared/custom_select",
                    form: f,
                    field: :payment_method,
-                   options: [["Pix", "pix"], ["Cartão de Débito", "debit"], ["Boleto", "boleto"], ["Dinheiro", "cash"]],
-                   prompt: "Selecione...",
+                   options: [[t("transactions.payment_methods.pix"), "pix"], [t("transactions.payment_methods.debit"), "debit"], [t("transactions.payment_methods.boleto"), "boleto"], [t("transactions.payment_methods.cash"), "cash"]],
+                   prompt: t("common.select"),
                    input_data: { transaction_type_target: "paymentMethodInput" } %>
       </div>
 
       <div class="<%= recurrence.income? ? 'sm:col-span-2' : '' %>">
-        <%= f.label :frequency, "Frequência", class: "block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" %>
+        <%= f.label :frequency, t("recurrences.form.frequency_label"), class: "block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" %>
         <%= render "shared/custom_select",
                    form: f,
                    field: :frequency,
-                   options: [["Mensal", "monthly"], ["Semanal", "weekly"], ["Anual", "yearly"]] %>
+                   options: [[t("recurrences.frequencies.monthly"), "monthly"], [t("recurrences.frequencies.weekly"), "weekly"], [t("recurrences.frequencies.yearly"), "yearly"]] %>
       </div>
     </div>
 
     <!-- Data Início e Data Término -->
     <div class="grid grid-cols-2 gap-3">
       <div>
-        <%= f.label :start_date, "Início", class: "block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" %>
+        <%= f.label :start_date, t("recurrences.form.start_date_label"), class: "block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" %>
         <%= f.text_field :start_date,
                          value: (recurrence.start_date || Date.current).strftime("%Y-%m-%d"),
                          required: true,
@@ -120,7 +120,7 @@
       </div>
 
       <div>
-        <%= f.label :end_date, "Término (Opcional)", class: "block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" %>
+        <%= f.label :end_date, t("recurrences.form.end_date_label"), class: "block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1" %>
         <%= f.text_field :end_date,
                          value: recurrence.end_date&.strftime("%Y-%m-%d"),
                          data: { controller: "datepicker" },
@@ -130,26 +130,26 @@
 
     <div class="flex items-center gap-2 pt-1">
       <%= f.check_box :active, class: "h-4 w-4 text-blue-600 focus:ring-blue-500 border-slate-300 dark:border-slate-700 rounded cursor-pointer" %>
-      <%= f.label :active, "Regra Ativa", class: "text-sm font-semibold text-slate-700 dark:text-slate-300 cursor-pointer" %>
+      <%= f.label :active, t("recurrences.form.active_label"), class: "text-sm font-semibold text-slate-700 dark:text-slate-300 cursor-pointer" %>
     </div>
 
     <!-- Botões -->
     <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
       <% if is_editing %>
-        <%= link_to "Cancelar", new_recurrence_path, data: { turbo_frame: "recurrence_form_container" }, class: "px-3 py-2 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition cursor-pointer" %>
+        <%= link_to t("common.cancel"), new_recurrence_path, data: { turbo_frame: "recurrence_form_container" }, class: "px-3 py-2 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition cursor-pointer" %>
 
         <%= f.button type: :submit, class: "inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs sm:text-sm font-semibold rounded-lg shadow-xs hover:shadow-sm transition-all cursor-pointer" do %>
           <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
           </svg>
-          <span>Salvar Recorrência</span>
+          <span><%= t("recurrences.form.submit") %></span>
         <% end %>
       <% else %>
         <%= f.button type: :submit, class: "w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs sm:text-sm font-semibold rounded-lg shadow-xs hover:shadow-sm transition-all cursor-pointer" do %>
           <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
           </svg>
-          <span>Salvar Recorrência</span>
+          <span><%= t("recurrences.form.submit") %></span>
         <% end %>
       <% end %>
     </div>

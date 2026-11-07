@@ -3,7 +3,7 @@
   model_value = form.object&.public_send(field)
   current_value = model_value.presence || (local_assigns[:prompt] ? "" : options.first&.last)
   selected_option = options.find { |opt| opt.last.to_s == current_value.to_s }
-  selected_label = selected_option&.first || local_assigns[:prompt] || "Selecione..."
+  selected_label = selected_option&.first || local_assigns[:prompt] || t("common.select")
   prompt = local_assigns[:prompt]
   input_data = local_assigns[:input_data] || {}
 %>
