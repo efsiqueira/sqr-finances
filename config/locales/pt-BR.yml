@@ -319,6 +319,7 @@ pt-BR:
       subtitle: "Controle global de usuários, métricas da plataforma e infraestrutura"
       overview: "Visão Geral"
       users: "Usuários"
+      feature_flags: "Feature Flags"
       sidekiq: "Sidekiq Web ↗"
     dashboard:
       total_users: "Total de Usuários"
@@ -371,6 +372,48 @@ pt-BR:
       revoke_admin: "Revogar Privilégio de Admin"
       confirm_promote: "Deseja promover %{name} a administrador?"
       confirm_revoke: "Deseja revogar o acesso de administrador de %{name}?"
+    feature_flags:
+      metrics:
+        total: "Total de Flags"
+        enabled: "Habilitadas (100%)"
+        conditional: "Parciais / Atores"
+        disabled: "Desabilitadas"
+      create_title: "Nova Feature Flag"
+      create_description: "Cadastre uma nova chave para controlar lançamentos e recursos da plataforma."
+      create_placeholder: "ex: dark_mode_v2, export_pdf..."
+      create_button: "Criar Flag"
+      search_placeholder: "Buscar por nome da flag..."
+      search_button: "Buscar"
+      clear_button: "Limpar"
+      filter_all: "Todas"
+      filter_enabled: "Habilitadas"
+      filter_conditional: "Condicionais"
+      filter_disabled: "Desabilitadas"
+      empty_state_title: "Nenhuma Feature Flag encontrada"
+      empty_state_description: "Crie sua primeira feature flag no formulário acima para gerenciar recursos do sistema."
+      status:
+        fully_enabled: "Habilitada Globalmente"
+        conditional: "Condicional"
+        disabled: "Desabilitada"
+      actions:
+        enable_global: "Habilitar Globalmente"
+        disable_global: "Desabilitar Globalmente"
+        delete: "Remover flag"
+      delete_confirm: "Tem certeza que deseja excluir a feature flag %{key}?"
+      percentage:
+        title: "Porcentagem de Atores"
+        description: "Habilita a flag para uma amostra aleatória consistente de usuários."
+        save: "Salvar %"
+        clear: "Limpar %"
+      actors:
+        title: "Usuários Específicos (Atores)"
+        description: "Habilita a flag para usuários individuais selecionados."
+        count_suffix: "envolvido(s)"
+        empty: "Nenhum usuário específico habilitado."
+        select_user: "Selecione um usuário..."
+        add_button: "Adicionar"
+        remove: "Remover %{user}"
+      code_helper: "Uso no código"
 
   flash:
     sessions:
@@ -397,6 +440,19 @@ pt-BR:
       users:
         cannot_revoke_own_admin: "Você não pode revogar seu próprio privilégio de administrador."
         status_updated: "Usuário %{name} foi %{action} com sucesso."
+      feature_flags:
+        key_required: "Informe a chave da feature flag."
+        already_exists: "A feature flag '%{key}' já existe."
+        created: "Feature flag '%{key}' criada com sucesso."
+        deleted: "Feature flag '%{key}' removida com sucesso."
+        enabled: "Feature flag '%{key}' habilitada globalmente."
+        disabled: "Feature flag '%{key}' desabilitada globalmente."
+        percentage_updated: "Feature flag '%{key}' configurada para %{percentage}%% dos atores."
+        percentage_cleared: "Porcentagem de atores da flag '%{key}' foi desativada."
+        user_not_found: "Usuário não encontrado."
+        actor_added: "Usuário %{user} adicionado à flag '%{key}'."
+        actor_removed: "Usuário %{user} removido da flag '%{key}'."
+        not_found: "Feature flag não encontrada."
 
   pagination:
     showing_html: "Exibindo %{from} a %{to} de %{total} registros"

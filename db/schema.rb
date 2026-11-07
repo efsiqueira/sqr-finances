@@ -10,9 +10,25 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_06_215230) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_07_011451) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "flipper_features", force: :cascade do |t|
+    t.string "key", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_flipper_features_on_key", unique: true
+  end
+
+  create_table "flipper_gates", force: :cascade do |t|
+    t.string "feature_key", null: false
+    t.string "key", null: false
+    t.text "value"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["feature_key", "key", "value"], name: "index_flipper_gates_on_feature_key_and_key_and_value", unique: true
+  end
 
   create_table "recurrence_executions", force: :cascade do |t|
     t.bigint "recurrence_id", null: false
@@ -41,9 +57,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_06_215230) do
     t.index ["user_id"], name: "index_recurrences_on_user_id"
     t.check_constraint "amount > 0::numeric", name: "chk_rec_amount"
     t.check_constraint "end_date IS NULL OR end_date >= start_date", name: "chk_rec_dates"
-    t.check_constraint "frequency::text = ANY (ARRAY['weekly'::character varying, 'monthly'::character varying, 'yearly'::character varying]::text[])", name: "chk_rec_frequency"
-    t.check_constraint "transaction_type::text = 'income'::text AND payment_method IS NULL OR transaction_type::text = 'expense'::text AND payment_method IS NOT NULL AND (payment_method::text = ANY (ARRAY['pix'::character varying, 'debit'::character varying, 'boleto'::character varying, 'cash'::character varying]::text[]))", name: "chk_rec_payment_method"
-    t.check_constraint "transaction_type::text = ANY (ARRAY['income'::character varying, 'expense'::character varying]::text[])", name: "chk_rec_transaction_type"
+    t.check_constraint "frequency::text = ANY (ARRAY['weekly'::character varying::text, 'monthly'::character varying::text, 'yearly'::character varying::text])", name: "chk_rec_frequency"
+    t.check_constraint "transaction_type::text = 'income'::text AND payment_method IS NULL OR transaction_type::text = 'expense'::text AND payment_method IS NOT NULL AND (payment_method::text = ANY (ARRAY['pix'::character varying::text, 'debit'::character varying::text, 'boleto'::character varying::text, 'cash'::character varying::text]))", name: "chk_rec_payment_method"
+    t.check_constraint "transaction_type::text = ANY (ARRAY['income'::character varying::text, 'expense'::character varying::text])", name: "chk_rec_transaction_type"
   end
 
   create_table "transactions", force: :cascade do |t|
@@ -58,8 +74,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_06_215230) do
     t.index ["user_id", "occurred_at"], name: "idx_transactions_user_date", order: { occurred_at: :desc }
     t.index ["user_id"], name: "index_transactions_on_user_id"
     t.check_constraint "amount > 0::numeric", name: "chk_positive_amount"
-    t.check_constraint "transaction_type::text = 'income'::text AND payment_method IS NULL OR transaction_type::text = 'expense'::text AND payment_method IS NOT NULL AND (payment_method::text = ANY (ARRAY['pix'::character varying, 'debit'::character varying, 'boleto'::character varying, 'cash'::character varying]::text[]))", name: "chk_payment_method"
-    t.check_constraint "transaction_type::text = ANY (ARRAY['income'::character varying, 'expense'::character varying]::text[])", name: "chk_transaction_type"
+    t.check_constraint "transaction_type::text = 'income'::text AND payment_method IS NULL OR transaction_type::text = 'expense'::text AND payment_method IS NOT NULL AND (payment_method::text = ANY (ARRAY['pix'::character varying::text, 'debit'::character varying::text, 'boleto'::character varying::text, 'cash'::character varying::text]))", name: "chk_payment_method"
+    t.check_constraint "transaction_type::text = ANY (ARRAY['income'::character varying::text, 'expense'::character varying::text])", name: "chk_transaction_type"
   end
 
   create_table "users", force: :cascade do |t|

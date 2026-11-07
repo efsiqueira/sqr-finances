@@ -319,6 +319,7 @@ en:
       subtitle: "Global control of users, platform metrics and infrastructure"
       overview: "Overview"
       users: "Users"
+      feature_flags: "Feature Flags"
       sidekiq: "Sidekiq Web ↗"
     dashboard:
       total_users: "Total Users"
@@ -371,6 +372,48 @@ en:
       revoke_admin: "Revoke Admin Privilege"
       confirm_promote: "Do you want to promote %{name} to administrator?"
       confirm_revoke: "Do you want to revoke admin access for %{name}?"
+    feature_flags:
+      metrics:
+        total: "Total Flags"
+        enabled: "Enabled (100%)"
+        conditional: "Partial / Actors"
+        disabled: "Disabled"
+      create_title: "New Feature Flag"
+      create_description: "Register a new key to control platform feature releases."
+      create_placeholder: "e.g., dark_mode_v2, export_pdf..."
+      create_button: "Create Flag"
+      search_placeholder: "Search by flag name..."
+      search_button: "Search"
+      clear_button: "Clear"
+      filter_all: "All"
+      filter_enabled: "Enabled"
+      filter_conditional: "Conditional"
+      filter_disabled: "Disabled"
+      empty_state_title: "No Feature Flags found"
+      empty_state_description: "Create your first feature flag using the form above to manage system features."
+      status:
+        fully_enabled: "Enabled Globally"
+        conditional: "Conditional"
+        disabled: "Disabled"
+      actions:
+        enable_global: "Enable Globally"
+        disable_global: "Disable Globally"
+        delete: "Delete flag"
+      delete_confirm: "Are you sure you want to delete feature flag %{key}?"
+      percentage:
+        title: "Percentage of Actors"
+        description: "Enables the flag for a consistent random sample of users."
+        save: "Save %"
+        clear: "Clear %"
+      actors:
+        title: "Specific Users (Actors)"
+        description: "Enables the flag for selected individual users."
+        count_suffix: "enrolled"
+        empty: "No specific users enrolled."
+        select_user: "Select a user..."
+        add_button: "Add"
+        remove: "Remove %{user}"
+      code_helper: "Code usage"
 
   flash:
     sessions:
@@ -397,6 +440,19 @@ en:
       users:
         cannot_revoke_own_admin: "You cannot revoke your own administrator privilege."
         status_updated: "User %{name} was successfully %{action}."
+      feature_flags:
+        key_required: "Feature flag key is required."
+        already_exists: "Feature flag '%{key}' already exists."
+        created: "Feature flag '%{key}' created successfully."
+        deleted: "Feature flag '%{key}' removed successfully."
+        enabled: "Feature flag '%{key}' enabled globally."
+        disabled: "Feature flag '%{key}' disabled globally."
+        percentage_updated: "Feature flag '%{key}' set to %{percentage}%% of actors."
+        percentage_cleared: "Percentage of actors for flag '%{key}' cleared."
+        user_not_found: "User not found."
+        actor_added: "User %{user} added to flag '%{key}'."
+        actor_removed: "User %{user} removed from flag '%{key}'."
+        not_found: "Feature flag not found."
 
   pagination:
     showing_html: "Showing %{from} to %{to} of %{total} records"
