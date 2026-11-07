@@ -66,3 +66,6 @@ group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
 end
+
+gem "flipper", "~> 1.4"
+gem "flipper-active_record", "~> 1.4"

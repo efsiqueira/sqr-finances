@@ -36,6 +36,15 @@ Rails.application.routes.draw do
       resources :users, only: %i[index show] do
         patch :toggle_admin, on: :member
       end
+      resources :feature_flags, only: %i[index create destroy], id: %r{[^/]+} do
+        member do
+          patch :toggle_global
+          patch :update_percentage
+          post :add_actor
+          delete :remove_actor
+        end
+      end
+      get "features", to: redirect("/admin/feature_flags")
     end
 
     mount Sidekiq::Web => "/admin/sidekiq"

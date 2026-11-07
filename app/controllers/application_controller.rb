@@ -3,6 +3,9 @@
 class ApplicationController < ActionController::Base
   include ActionView::RecordIdentifier
   include Authentication
+  include FeatureFlagsHelper
+
+  helper_method :feature_enabled?
 
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
