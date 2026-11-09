@@ -20,6 +20,7 @@ gem "tailwindcss-rails"
 # gem "redis", ">= 4.0.1"
 
 # Background job processing and scheduled cron execution
+gem "connection_pool", "< 3.0"
 gem "sidekiq", "~> 7.3"
 gem "sidekiq-cron", "~> 1.12"
 
@@ -60,6 +61,7 @@ group :test do
   gem "shoulda-matchers", "~> 6.4"
   gem "capybara"
   gem "selenium-webdriver"
+  gem "webmock"
 end
 
 group :development do
@@ -69,3 +71,7 @@ end
 
 gem "flipper", "~> 1.4"
 gem "flipper-active_record", "~> 1.4"
+
+# Observability and Telemetry
+gem "lograge", "~> 0.14"
+gem "posthog-ruby", "~> 2.4"

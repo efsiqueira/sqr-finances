@@ -6,6 +6,9 @@ class DashboardController < ApplicationController
 
   def index
     @start_date, @end_date, @period = resolve_period_range
+    if params[:period].present? || params[:date].present? || params[:start_date].present? || params[:end_date].present?
+      TelemetryService.capture("dashboard_filtered", { period: @period })
+    end
     @metrics = FinancialAggregationService.call(
       user: Current.user,
       start_date: @start_date,

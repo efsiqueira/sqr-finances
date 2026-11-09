@@ -176,7 +176,11 @@ RSpec.describe "Authentication and Tenant Isolation", type: :request do
       create(:user, username: "validuser", email: "user@example.com", password: "Password123!", password_confirmation: "Password123!")
     end
 
-    it "authenticates successfully using email" do
+    it "authenticates successfully using email and tracks telemetry" do
+      allow(TelemetryService).to receive(:capture).and_call_original
+      expect(TelemetryService).to receive(:identify).with(user)
+      expect(TelemetryService).to receive(:capture).with("user_logged_in", { auth_method: "password" }, user: user)
+
       post login_path, params: { login: "user@example.com", password: "Password123!" }
 
       expect(response).to redirect_to(root_path)
@@ -192,7 +196,10 @@ RSpec.describe "Authentication and Tenant Isolation", type: :request do
       expect(session[:user_id]).to eq(user.id)
     end
 
-    it "fails authentication with invalid password and returns 422 Unprocessable Entity" do
+    it "fails authentication with invalid password and returns 422 Unprocessable Entity without telemetry" do
+      expect(TelemetryService).not_to receive(:identify)
+      expect(TelemetryService).not_to receive(:capture)
+
       post login_path, params: { login: user.email, password: "WrongPassword" }
 
       expect(response).to have_http_status(:unprocessable_entity)
@@ -217,7 +224,9 @@ RSpec.describe "Authentication and Tenant Isolation", type: :request do
       expect(session[:user_id]).to eq(user.id)
     end
 
-    it "clears the session and redirects to login" do
+    it "clears the session and redirects to login tracking logout telemetry" do
+      expect(TelemetryService).to receive(:capture).with("user_logged_out", {}, user: user)
+
       delete logout_path
 
       expect(response).to redirect_to(login_path)

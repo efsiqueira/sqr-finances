@@ -10,6 +10,8 @@ class SessionsController < ApplicationController
   def create
     if (user = User.authenticate_by_login(params[:login], params[:password]))
       start_new_session_for(user)
+      TelemetryService.identify(user)
+      TelemetryService.capture("user_logged_in", { auth_method: "password" }, user: user)
       redirect_to root_path, notice: I18n.t("flash.sessions.created", default: "Login realizado com sucesso.")
     else
       flash.now[:alert] = I18n.t("flash.sessions.invalid", default: "Credenciais inválidas.")
@@ -18,6 +20,7 @@ class SessionsController < ApplicationController
   end
 
   def destroy
+    TelemetryService.capture("user_logged_out", {}, user: Current.user)
     terminate_session
     redirect_to login_path, status: :see_other, notice: I18n.t("flash.sessions.destroyed", default: "Sessão encerrada.")
   end

@@ -105,7 +105,15 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
           }
         end
 
-        it "creates an expense recurrence and redirects to index on HTML format" do
+        it "creates an expense recurrence, captures telemetry and redirects to index on HTML format" do
+          expect(TelemetryService).to receive(:capture).with(
+            "recurrence_created",
+            {
+              frequency: "monthly",
+              transaction_type: "expense"
+            }
+          )
+
           expect {
             post recurrences_path, params: valid_expense_params
           }.to change(user.recurrences, :count).by(1)
@@ -361,7 +369,15 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
     describe "PATCH /recurrences/:id/toggle_active" do
       let!(:recurrence) { create(:recurrence, user: user, active: true) }
 
-      it "pauses an active recurrence (active: false)" do
+      it "pauses an active recurrence (active: false) and captures recurrence_paused telemetry" do
+        expect(TelemetryService).to receive(:capture).with(
+          "recurrence_paused",
+          {
+            frequency: recurrence.frequency,
+            transaction_type: recurrence.transaction_type
+          }
+        )
+
         expect {
           patch toggle_active_recurrence_path(recurrence)
         }.to change { recurrence.reload.active }.from(true).to(false)
@@ -371,8 +387,16 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
         expect(response.body).to include("Status da recorrência atualizado.")
       end
 
-      it "reactivates a paused recurrence (active: true)" do
+      it "reactivates a paused recurrence (active: true) and captures recurrence_resumed telemetry" do
         recurrence.update!(active: false)
+
+        expect(TelemetryService).to receive(:capture).with(
+          "recurrence_resumed",
+          {
+            frequency: recurrence.frequency,
+            transaction_type: recurrence.transaction_type
+          }
+        )
 
         expect {
           patch toggle_active_recurrence_path(recurrence)
@@ -398,7 +422,15 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
         create(:transaction, user: user, title: "Execução Passada 2", amount: 200, occurred_at: 1.month.ago)
       end
 
-      it "performs soft-delete, marks active as false, and sets deleted_at" do
+      it "performs soft-delete, captures recurrence_cancelled telemetry, marks active as false, and sets deleted_at" do
+        expect(TelemetryService).to receive(:capture).with(
+          "recurrence_cancelled",
+          {
+            frequency: recurrence.frequency,
+            transaction_type: recurrence.transaction_type
+          }
+        )
+
         freeze_time do
           delete recurrence_path(recurrence)
 

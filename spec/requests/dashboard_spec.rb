@@ -149,7 +149,12 @@ RSpec.describe "DashboardController", type: :request do
       )
     end
 
-    it "filters transactions accurately for period=day" do
+    it "filters transactions accurately for period=day and captures dashboard_filtered telemetry" do
+      expect(TelemetryService).to receive(:capture).with(
+        "dashboard_filtered",
+        { period: "day" }
+      )
+
       get dashboard_path, params: { period: "day", date: "2026-05-15" }
 
       expect(response).to have_http_status(:ok)
