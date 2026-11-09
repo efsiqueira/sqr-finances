@@ -194,6 +194,8 @@ flowchart TD
         Router["Rails Router"]
         Controller["Thin Controllers"]
         Services["Domain Services"]
+        Telemetry["TelemetryService"]
+        Lograge["Lograge Engine"]
         Models["ActiveRecord Models"]
     end
 
@@ -207,6 +209,11 @@ flowchart TD
         Database[("PostgreSQL 16")]
     end
 
+    subgraph ObservabilityLayer["Observabilidade Externa"]
+        PostHog["PostHog Cloud (Product Analytics)"]
+        LogStdout["Structured JSON Logs (stdout)"]
+    end
+
     Browser --> Turbo
     Browser --> Stimulus
     Turbo --> Router
@@ -214,8 +221,13 @@ flowchart TD
     Router --> Controller
     Controller --> Services
     Controller --> Models
+    Controller --> Telemetry
+    Controller --> Lograge
     Services --> Models
     Models --> Database
+
+    Telemetry --> PostHog
+    Lograge --> LogStdout
 
     CronJob --> Queue
     Queue --> Worker

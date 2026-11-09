@@ -14,6 +14,15 @@ class ApplicationController < ActionController::Base
 
   rescue_from ActiveRecord::RecordNotFound, with: :render_not_found
 
+  protected
+
+  def append_info_to_payload(payload)
+    super
+    payload[:user_id] = Current.user&.id if defined?(Current) && Current.user
+    payload[:request_id] = request.request_id
+    payload[:ip] = request.remote_ip
+  end
+
   private
 
   def render_not_found

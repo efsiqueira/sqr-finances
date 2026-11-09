@@ -26,6 +26,13 @@ class RecurrencesController < ApplicationController
     @recurrence = Current.user.recurrences.new(recurrence_params)
 
     if @recurrence.save
+      TelemetryService.capture(
+        "recurrence_created",
+        {
+          frequency: @recurrence.frequency,
+          transaction_type: @recurrence.transaction_type
+        }
+      )
       @recurrences_count = Current.user.recurrences.not_deleted.count
       respond_to do |format|
         format.turbo_stream
@@ -67,7 +74,17 @@ class RecurrencesController < ApplicationController
   end
 
   def toggle_active
-    @recurrence.update!(active: !@recurrence.active?)
+    new_active = !@recurrence.active?
+    @recurrence.update!(active: new_active)
+    event_name = new_active ? "recurrence_resumed" : "recurrence_paused"
+    TelemetryService.capture(
+      event_name,
+      {
+        frequency: @recurrence.frequency,
+        transaction_type: @recurrence.transaction_type
+      }
+    )
+
     respond_to do |format|
       format.turbo_stream { render :update }
       format.html { redirect_to recurrences_path, notice: I18n.t("flash.recurrences.status_updated", default: "Status da recorrência atualizado.") }
@@ -75,7 +92,16 @@ class RecurrencesController < ApplicationController
   end
 
   def destroy
+    frequency = @recurrence.frequency
+    transaction_type = @recurrence.transaction_type
     @recurrence.soft_delete!
+    TelemetryService.capture(
+      "recurrence_cancelled",
+      {
+        frequency: frequency,
+        transaction_type: transaction_type
+      }
+    )
     @recurrences_count = Current.user.recurrences.not_deleted.count
 
     respond_to do |format|

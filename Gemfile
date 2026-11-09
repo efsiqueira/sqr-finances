@@ -60,6 +60,7 @@ group :test do
   gem "shoulda-matchers", "~> 6.4"
   gem "capybara"
   gem "selenium-webdriver"
+  gem "webmock"
 end
 
 group :development do
@@ -69,3 +70,7 @@ end
 
 gem "flipper", "~> 1.4"
 gem "flipper-active_record", "~> 1.4"
+
+# Observability and Telemetry
+gem "lograge", "~> 0.14"
+gem "posthog-ruby", "~> 2.4"

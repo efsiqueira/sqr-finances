@@ -6,8 +6,8 @@ Este documento consolida o acompanhamento operacional e o status de implementaç
 
 ## 1. Visão Geral do Progresso
 
-- **Progresso Global:** `13 / 13 tasks (100.0%)`
-- **Tasks Concluídas:** 13 (`T-001` a `T-013`)
+- **Progresso Global:** `14 / 14 tasks (100%)`
+- **Tasks Concluídas:** 14 (`T-001` a `T-014`)
 - **Tasks Desbloqueadas / Prontas para Execução:** 0
 - **Tasks Bloqueadas por Dependências:** 0
 
@@ -35,6 +35,7 @@ Este documento consolida o acompanhamento operacional e o status de implementaç
 | `T-011` | 🟢 Concluída | [TS-T011](./TS-T011-dashboard-temporal-filters-hotwire.md) | Dashboard & Filtros com Turbo Frames (RF-007, RF-008) | `feat/T-011-dashboard-temporal-filters-hotwire` | `T-004, T-008` | `ADR-003` (Formalizada) |
 | `T-012` | 🟢 Concluída | [TS-T012](./TS-T012-reactive-transactions-crud-hotwire.md) | CRUD Reativo de Transações Hotwire (RF-002, RF-003) | `feat/T-012-reactive-transactions-crud-hotwire` | `T-011` | `ADR-003` |
 | `T-013` | 🟢 Concluída | [TS-T013](./TS-T013-recurrences-crud-and-lifecycle-ui.md) | CRUD Reativo & Gestão de Recorrências (RF-004, RF-006) | `feat/T-013-recurrences-crud-and-lifecycle-ui` | `T-004, T-006` | `ADR-011` (Formalizada) |
+| `T-014` | 🟢 Concluída | [TS-T014](./TS-T014-observabilidade-telemetria-posthog-lograge.md) | Observabilidade, Telemetria & Product Analytics (PostHog & Lograge) | `feat/T-014-observabilidade-telemetria-posthog-lograge` | `T-004, T-012, T-013` | `ADR-012` (Formalizada) |
 
 ---
 
@@ -298,6 +299,25 @@ flowchart TD
   - [x] `bundle exec rspec spec/requests/transactions_spec.rb` passa com 0 falhas.
   - [x] `bundle exec rubocop` sem ofensas.
   - [x] Atualizar `ADR-003` com os contratos de Turbo Stream e Stimulus implementados.
+
+---
+
+### Onda 7: Observabilidade & Governança
+
+#### [x] `T-014`: Observabilidade, Telemetria e Product Analytics (PostHog & Lograge)
+- **Status:** 🟢 **Concluída / Implementada**
+- **Tech Spec:** [TS-T014-observabilidade-telemetria-posthog-lograge.md](./TS-T014-observabilidade-telemetria-posthog-lograge.md)
+- **Branch:** `feat/T-014-observabilidade-telemetria-posthog-lograge`
+- **Dependência:** `T-004, T-012, T-013`
+- **ADR Formalizada:** `docs/adrs/ADR-012-observabilidade-telemetria-posthog-lograge.md`
+- **Definition of Done (DoD):**
+  - [x] Lograge configurado para logs estruturados em JSON contendo `request_id`, `user_id`, `duration` e `status`.
+  - [x] `TelemetryService` implementado encapsulando PostHog com tratamento fail-open e chamadas não-bloqueantes.
+  - [x] Eventos-chave instrumentados (`user_logged_in`, `transaction_created`, `recurrence_created`, `dashboard_filtered`).
+  - [x] Isolamento em testes garantindo zero chamadas externas durante a execução do RSpec.
+  - [x] `bundle exec rspec` passa com 0 falhas.
+  - [x] `bundle exec rubocop` sem ofensas.
+  - [x] Formalizar a `ADR-012` em `docs/adrs/`.
 
 ---
 
