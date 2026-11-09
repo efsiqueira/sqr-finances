@@ -75,6 +75,16 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
         expect(response.body).not_to include("Academia Antiga")
         expect(response.body).not_to include("Segredo de Outro Usuário")
       end
+
+      it "renders recurrence cards with responsive symmetrical action buttons and aligned badges" do
+        get recurrences_path
+
+        expect(response).to have_http_status(:ok)
+        # Edit action link must include sm:w-auto to avoid taking full width in desktop flex container
+        expect(response.body).to include("w-full sm:w-auto sm:min-w-[58px]")
+        # Type badge container should be inline-flex items-center for vertical alignment with status badge
+        expect(response.body).to include("relative inline-flex items-center")
+      end
     end
 
     describe "POST /recurrences (create)" do

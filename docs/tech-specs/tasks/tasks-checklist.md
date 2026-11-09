@@ -36,6 +36,7 @@ Este documento consolida o acompanhamento operacional e o status de implementaç
 | `T-012` | 🟢 Concluída | [TS-T012](./TS-T012-reactive-transactions-crud-hotwire.md) | CRUD Reativo de Transações Hotwire (RF-002, RF-003) | `feat/T-012-reactive-transactions-crud-hotwire` | `T-011` | `ADR-003` |
 | `T-013` | 🟢 Concluída | [TS-T013](./TS-T013-recurrences-crud-and-lifecycle-ui.md) | CRUD Reativo & Gestão de Recorrências (RF-004, RF-006) | `feat/T-013-recurrences-crud-and-lifecycle-ui` | `T-004, T-006` | `ADR-011` (Formalizada) |
 | `T-014` | 🟢 Concluída | [TS-T014](./TS-T014-observabilidade-telemetria-posthog-lograge.md) | Observabilidade, Telemetria & Product Analytics (PostHog & Lograge) | `feat/T-014-observabilidade-telemetria-posthog-lograge` | `T-004, T-012, T-013` | `ADR-012` (Formalizada) |
+| `T-015` | 🟢 Concluída | [TS-T015](./TS-T015-correcao-layout-botoes-status-recorrencias.md) | Correção de Layout dos Botões e Status nas Recorrências | `fix/T-015-correcao-layout-botoes-status-recorrencias` | `T-013` | N/A (Bugfix UI) |
 
 ---
 
@@ -318,6 +319,23 @@ flowchart TD
   - [x] `bundle exec rspec` passa com 0 falhas.
   - [x] `bundle exec rubocop` sem ofensas.
   - [x] Formalizar a `ADR-012` em `docs/adrs/`.
+
+---
+
+### Onda 8: Polimento de UI & Correções
+
+#### [x] `T-015`: Correção de Layout dos Botões e Status nas Recorrências
+- **Status:** 🟢 **Concluída / Testes Validados**
+- **Tech Spec:** [TS-T015-correcao-layout-botoes-status-recorrencias.md](./TS-T015-correcao-layout-botoes-status-recorrencias.md)
+- **Branch:** `fix/T-015-correcao-layout-botoes-status-recorrencias`
+- **Dependência:** `T-013`
+- **Origem:** Artia [#34027380](https://app.artia.com/a/6797073/f/6797078/activities/34027380)
+- **Definition of Done (DoD):**
+  - [x] Aplicar `sm:w-auto` no elemento `link_to` de edição em `_recurrence.html.erb`.
+  - [x] Preservar simetria de 3 colunas (`grid-cols-3`) no layout mobile.
+  - [x] Harmonizar alinhamento vertical e centragem da tag de status ("Ativa" / "Pausada") com o seletor de tipo.
+  - [x] `bundle exec rspec spec/requests/recurrences_spec.rb` passando com 0 falhas.
+  - [x] `bundle exec rubocop` sem ofensas.
 
 ---
 
