@@ -20,6 +20,7 @@ gem "tailwindcss-rails"
 # gem "redis", ">= 4.0.1"
 
 # Background job processing and scheduled cron execution
+gem "connection_pool", "< 3.0"
 gem "sidekiq", "~> 7.3"
 gem "sidekiq-cron", "~> 1.12"
 
