@@ -21,7 +21,7 @@ gem "tailwindcss-rails"
 
 # Background job processing and scheduled cron execution
 gem "connection_pool", "< 3.0"
-gem "sidekiq", "~> 7.3"
+gem "sidekiq", "~> 8.0"
 gem "sidekiq-cron", "~> 1.12"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
