@@ -79,7 +79,8 @@ Este arquivo define os padrões mandatórios de arquitetura, codificação, segu
 
 ## 5. Fluxo de Trabalho de Desenvolvimento
 
-O ciclo de vida de qualquer demanda neste projeto segue o fluxo rigoroso de 5 etapas:
+O ciclo de vida de qualquer demanda neste projeto segue o fluxo de engenharia:
+0. **Spike (`sqr-spike` — quando aplicável):** Estudo preliminar de viabilidade e Prova de Conceito (PoC) com timebox definido para mitigar incertezas técnicas, comparar bibliotecas/alternativas e gerar evidências empíricas antes de iniciar a especificação formal.
 1. **Spec (`sqr-spec`):** Entrevista de levantamento de requisitos, edge cases, contratos de teste e geração do `.md` de especificação em `docs/tech-specs/tasks/`.
 2. **Plan (`sqr-plan`):** Decomposição da especificação aprovada em passos atômicos ordenados por camadas (Postgres, Domínio, Hotwire, Sidekiq), guiado por TDD.
 3. **Execution:** Codificação com TDD (testes primeiro ou paralelos), respeitando o isolamento arquitetural e executando validações contínuas (`bundle exec rspec` e `bundle exec rubocop`).
