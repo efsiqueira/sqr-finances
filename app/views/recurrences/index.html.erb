@@ -65,8 +65,8 @@
         </span>
       </div>
 
-      <!-- Container com scroll interno para a lista de recorrências -->
-      <div class="<%= @pagination && @pagination.total_pages > 1 ? 'max-h-[calc(100vh-340px)]' : 'max-h-[calc(100vh-270px)]' %> min-h-[180px] overflow-y-auto pr-1">
+      <!-- Lista de Recorrências (sem scroll interno para evitar scrollbars ao abrir dropdowns) -->
+      <div class="min-h-[180px]">
         <div id="recurrences_list" class="space-y-3">
           <%= render @recurrences %>
         </div>

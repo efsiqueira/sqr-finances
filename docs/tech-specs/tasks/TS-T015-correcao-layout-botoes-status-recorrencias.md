@@ -14,6 +14,7 @@
 ### 1.1 Comportamento Atual (Com Defeito)
 1. **Largura desproporcional do botão "Editar":** Na tela de **Recorrências** (`/recurrences`), nos cards individuais de recorrência (`app/views/recurrences/_recurrence.html.erb`), o botão de ação "Editar" expande-se ocupando quase todo o espaço horizontal residual no layout desktop (`sm:`), desbalanceando visualmente a barra de ações em relação aos botões "Pausar" / "Reativar" e "Excluir".
 2. **Desalinhamento da Tag de Status:** A badge indicando o status da recorrência (*"Ativa"* ou *"Pausada"*) encontra-se desalinhada verticalmente em relação à badge interativa de tipo (*"Receita"* ou *"Despesa"*), gerando quebra visual na linha de cabeçalho do card.
+3. **Scroll Indesejado na Box ao Abrir Dropdown de Frequência:** O container da lista de recorrências em `app/views/recurrences/index.html.erb` possuía classes de scroll interno (`overflow-y-auto max-h-[...]`). Ao abrir o dropdown flutuante de frequência, o container interpretava a expansão vertical do menu absoluto como overflow interno, criando scrollbars indesejadas na "box das recorrências cadastradas".
 
 ### 1.2 Comportamento Esperado (Correto)
 1. **Ações Simétricas no Desktop e Mobile:**
@@ -21,6 +22,8 @@
    - No breakpoint mobile (< 640px), as três ações devem continuar preenchendo o grid simétrico de 3 colunas (`grid-cols-3 gap-2`).
 2. **Alinhamento e Harmonia das Badges:**
    - A tag de status (*"Ativa"* / *"Pausada"*) deve alinhar-se perfeitamente no centro vertical com o componente de tipo (*"Receita"* / *"Despesa"*), com alturas, paddings e fontes coesos em temas claro (*light*) e escuro (*dark*).
+3. **Sem Scrollbars ao Abrir Menus Flutuantes:**
+   - A box de recorrências cadastradas não deve possuir restrição artificial de scroll interno (`overflow-y-auto`), permitindo que menus de frequência e pagamento flutuem livremente (`z-50 shadow-xl`) sem provocar scrollbars internas.
 
 ### 1.3 Passos para Reproduzir
 1. Autenticar no Sqr Finance com um usuário contendo recorrências cadastradas.
@@ -50,6 +53,9 @@
 * **Causa Raiz 2 (Badge de Status):**
   - O container de tags utiliza `<div class="flex flex-wrap items-center gap-1.5">`. A badge de tipo é encapsulada em um `<div class="relative inline-block" data-controller="inline-badge">` com botão contendo `border`, enquanto a badge de status é um `span` direto sem borda ou com alinhamento interno que destoa da altura efetiva da primeira badge.
 
+* **Causa Raiz 3 (Scroll na Box de Recorrências):**
+  - Em `app/views/recurrences/index.html.erb` (linha 69), a lista estava envolvida por um container com `overflow-y-auto` e altura máxima pré-fixada. Ao abrir o menu absoluto de frequência (`inline-badge`), o navegador recalculava a área de scroll (`scrollHeight`) expandindo o limite inferior, gerando scrollbars internas espúrias dentro da box de recorrências cadastradas.
+
 ---
 
 ## 3. Critérios de Aceite para a Correção
@@ -59,6 +65,7 @@
 - [ ] **CA-03 (Alinhamento de Badges):** A badge de status ("Ativa" ou "Pausada") e o seletor de tipo compartilham alinhamento vertical e centragem precisos (`items-center`), com compatibilidade visual em dark e light mode.
 - [ ] **CA-04 (Escopo Estrito de Frontend):** Nenhuma alteração estrutural em models, controllers, rotas, workers ou banco de dados.
 - [ ] **CA-05 (Conformidade e Regressão):** Suíte de testes automatizados (`bundle exec rspec`) passa sem falhas e o código respeita os padrões de estilo (`bundle exec rubocop`).
+- [ ] **CA-06 (Zero Scrollbars na Box ao Abrir Dropdowns):** A box de recorrências cadastradas em `index.html.erb` não deve conter `overflow-y-auto`, garantindo que a abertura de dropdowns de frequência/pagamento flutue sem criar scrolls internos.
 
 ---
 

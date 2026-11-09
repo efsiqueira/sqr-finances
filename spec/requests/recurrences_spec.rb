@@ -82,8 +82,10 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
         expect(response).to have_http_status(:ok)
         # Edit action link must include sm:w-auto to avoid taking full width in desktop flex container
         expect(response.body).to include("w-full sm:w-auto sm:min-w-[58px]")
-        # Type badge container should be inline-flex items-center for vertical alignment with status badge
+        # Type and frequency badge containers should be inline-flex items-center for vertical alignment
         expect(response.body).to include("relative inline-flex items-center")
+        # Recurrences list container must not enforce internal overflow-y-auto scrolling that creates scrollbars on opening dropdowns
+        expect(response.body).not_to include("overflow-y-auto pr-1")
       end
     end
 

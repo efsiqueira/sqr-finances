@@ -111,7 +111,7 @@
     <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-4 py-2 border-y border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
       <div class="flex items-center gap-1">
         <strong class="font-semibold text-slate-700 dark:text-slate-300"><%= t("recurrences.card.frequency_label") %></strong>
-        <div class="relative inline-block" data-controller="inline-badge">
+        <div class="relative inline-flex items-center" data-controller="inline-badge">
           <% current_freq_label = case recurrence.frequency
                                   when "weekly" then t("recurrences.frequencies.weekly")
                                   when "monthly" then t("recurrences.frequencies.monthly")
@@ -157,7 +157,7 @@
       <% if recurrence.expense? && recurrence.payment_method.present? %>
         <div class="flex items-center gap-1">
           <strong class="font-semibold text-slate-700 dark:text-slate-300"><%= t("recurrences.card.payment_label") %></strong>
-          <div class="relative inline-block" data-controller="inline-badge">
+          <div class="relative inline-flex items-center" data-controller="inline-badge">
             <% current_pay_label = case recurrence.payment_method
                                    when "pix" then t("transactions.payment_methods.pix")
                                    when "debit" then t("transactions.payment_methods.debit_short")
