@@ -86,7 +86,7 @@
             </div>
 
             <!-- User Menu, Language Switcher, Theme Toggle & Logout -->
-            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <div class="flex items-center gap-2 shrink-0">
               <!-- Language Selector Flags -->
               <%= render "shared/language_switcher" %>
 
@@ -96,7 +96,7 @@
                       data-action="click->theme#toggle"
                       data-theme-light-title-value="<%= t('layout.theme_toggle_light') %>"
                       data-theme-dark-title-value="<%= t('layout.theme_toggle_dark') %>"
-                      class="p-2 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 rounded-lg transition-all cursor-pointer shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 shrink-0"
+                      class="h-9 w-9 p-0 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100 bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 rounded-lg transition-all cursor-pointer shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 shrink-0"
                       title="<%= t('layout.theme_toggle_dark') %>"
                       aria-label="<%= t('layout.theme_toggle_aria', default: 'Alternar modo claro/escuro') %>">
                 <svg data-theme-target="sunIcon" class="w-4 h-4 hidden text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -107,20 +107,20 @@
                 </svg>
               </button>
 
-              <%= link_to edit_profile_path, data: { turbo_frame: "modal" }, class: "flex items-center gap-2 px-2 sm:px-2.5 py-1 rounded-lg bg-slate-100/70 hover:bg-slate-200/80 dark:bg-slate-800/80 dark:hover:bg-slate-800 border border-slate-200/60 dark:border-slate-700 transition-all cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 shrink-0", title: t("layout.edit_profile", default: "Editar perfil") do %>
-                <div id="header_user_avatar" class="w-6 h-6 rounded-md bg-blue-600 text-white font-bold text-[11px] flex items-center justify-center">
+              <%= link_to edit_profile_path, data: { turbo_frame: "modal" }, class: "h-9 flex items-center gap-2 px-2 sm:px-2.5 rounded-lg bg-slate-100/70 hover:bg-slate-200/80 dark:bg-slate-800/80 dark:hover:bg-slate-800 border border-slate-200/60 dark:border-slate-700 transition-all cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 shrink-0", title: t("layout.edit_profile", default: "Editar perfil") do %>
+                <div id="header_user_avatar" class="w-6 h-6 rounded-md bg-blue-600 text-white font-bold text-[11px] flex items-center justify-center shrink-0">
                   <%= Current.user.initials %>
                 </div>
-                <div id="header_user_info" class="hidden sm:flex flex-col text-left">
+                <div id="header_user_info" class="hidden sm:flex flex-col text-left justify-center">
                   <div class="flex items-center gap-1.5">
-                    <span class="text-xs font-semibold text-slate-800 dark:text-slate-200 leading-none group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors"><%= Current.user.name %></span>
+                    <span class="text-xs font-semibold text-slate-800 dark:text-slate-200 leading-tight group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors"><%= Current.user.name %></span>
                     <%= plan_badge(Current.user.plan, size: :xs) %>
                   </div>
                   <span class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">@<%= Current.user.username %></span>
                 </div>
               <% end %>
 
-              <%= button_to logout_path, method: :delete, class: "inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1 sm:min-w-[76px] text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-rose-700 dark:hover:text-rose-400 bg-white hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-950/40 border border-slate-200 dark:border-slate-700 hover:border-rose-200 dark:hover:border-rose-900/50 rounded-lg transition-all cursor-pointer shadow-2xs shrink-0" do %>
+              <%= button_to logout_path, method: :delete, form_class: "inline-flex", class: "h-9 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-rose-700 dark:hover:text-rose-400 bg-white hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-950/40 border border-slate-200 dark:border-slate-700 hover:border-rose-200 dark:hover:border-rose-900/50 rounded-lg transition-all cursor-pointer shadow-2xs shrink-0" do %>
                 <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
                 </svg>
@@ -139,6 +139,29 @@
 
       <!-- Modal Global Turbo Frame -->
       <%= turbo_frame_tag "modal" %>
+
+      <!-- Slide-over Drawer Global de Transações -->
+      <div id="transaction_drawer_container"
+           data-controller="drawer"
+           class="hidden fixed inset-0 z-50 overflow-hidden"
+           aria-labelledby="slide-over-title"
+           role="dialog"
+           aria-modal="true">
+        <!-- Backdrop translúcido suave -->
+        <div data-drawer-target="backdrop"
+             data-action="click->drawer#close"
+             class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity duration-300 opacity-0 cursor-pointer"></div>
+
+        <div class="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10 pointer-events-none">
+          <!-- Painel deslizante lateral -->
+          <div data-drawer-target="panel"
+               class="w-screen max-w-md transform transition-transform duration-300 ease-in-out translate-x-full bg-white dark:bg-slate-900 shadow-2xl flex flex-col h-full border-l border-slate-200/80 dark:border-slate-800 pointer-events-auto">
+            <%= turbo_frame_tag "transaction_form_container" do %>
+              <%= render "transactions/form", transaction: Current.user.transactions.new(occurred_at: Time.current, transaction_type: "expense") %>
+            <% end %>
+          </div>
+        </div>
+      </div>
 
       <!-- Bottom Navigation Bar (Exclusiva para Mobile) -->
       <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/90 dark:border-slate-800 px-4 py-1.5 flex items-center justify-around shadow-lg">

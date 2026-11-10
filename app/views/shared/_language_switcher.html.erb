@@ -2,11 +2,11 @@
   pt_path = respond_to?(:change_locale_path) ? change_locale_path(locale: "pt-BR") : "/locale/pt-BR"
   en_path = respond_to?(:change_locale_path) ? change_locale_path(locale: "en") : "/locale/en"
 %>
-<div class="inline-flex items-center p-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-2xs shrink-0" role="group" aria-label="<%= t('common.language') %>">
+<div class="inline-flex items-center h-9 p-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-2xs shrink-0" role="group" aria-label="<%= t('common.language') %>">
   <%= button_to pt_path,
                 method: :post,
-                form_class: "inline-flex",
-                class: "inline-flex items-center justify-center gap-1.5 px-1.5 sm:px-2 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer min-w-[28px] sm:min-w-[50px] #{ I18n.locale.to_s == 'pt-BR' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }",
+                form_class: "inline-flex h-full",
+                class: "h-full inline-flex items-center justify-center gap-1.5 px-2 py-0 text-xs font-semibold rounded-md transition-all cursor-pointer min-w-[28px] sm:min-w-[48px] #{ I18n.locale.to_s == 'pt-BR' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }",
                 title: "Português (Brasil) 🇧🇷",
                 aria: { label: "Português (Brasil) 🇧🇷", current: (I18n.locale.to_s == "pt-BR" ? "true" : nil) } do %>
     <svg class="w-4 h-3 rounded-2xs overflow-hidden flex-shrink-0 shadow-2xs" viewBox="0 0 720 504" aria-hidden="true">
@@ -20,8 +20,8 @@
 
   <%= button_to en_path,
                 method: :post,
-                form_class: "inline-flex",
-                class: "inline-flex items-center justify-center gap-1.5 px-1.5 sm:px-2 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer min-w-[28px] sm:min-w-[50px] #{ I18n.locale.to_s == 'en' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }",
+                form_class: "inline-flex h-full",
+                class: "h-full inline-flex items-center justify-center gap-1.5 px-2 py-0 text-xs font-semibold rounded-md transition-all cursor-pointer min-w-[28px] sm:min-w-[48px] #{ I18n.locale.to_s == 'en' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs font-bold' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200' }",
                 title: "English (US) 🇺🇸",
                 aria: { label: "English (US) 🇺🇸", current: (I18n.locale.to_s == "en" ? "true" : nil) } do %>
     <svg class="w-4 h-3 rounded-2xs overflow-hidden flex-shrink-0 shadow-2xs" viewBox="0 0 741 390" aria-hidden="true">

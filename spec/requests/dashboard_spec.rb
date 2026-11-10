@@ -46,6 +46,14 @@ RSpec.describe "DashboardController", type: :request do
       expect(response.body).to include('data-action="click->theme#toggle"')
       expect(response.body).to include("sqr_theme")
       expect(response.body).to include('<meta name="turbo-prefetch" content="false">')
+
+      # TS-T016: Slide-over Drawer, FAB and Header harmonization
+      expect(response.body).to include('id="transaction_drawer_container"')
+      expect(response.body).to include('data-controller="drawer"')
+      expect(response.body).to include('data-drawer-target="backdrop"')
+      expect(response.body).to include('data-drawer-target="panel"')
+      expect(response.body).to include('data-controller="drawer-trigger"')
+      expect(response.body).to include('drawer-trigger#open')
     end
 
     it "displays consolidated metrics cards and transactions for current month by default" do

@@ -337,6 +337,22 @@ flowchart TD
   - [x] `bundle exec rspec spec/requests/recurrences_spec.rb` passando com 0 falhas.
   - [x] `bundle exec rubocop` sem ofensas.
 
+#### [ ] `T-016`: Redesign UI/UX: Slide-over Drawer de Transações, Harmonização do Header e Padronização de Cards
+- **Status:** 🟡 **Especificada (Aguardando Planejamento)**
+- **Tech Spec:** [TS-T016-redesign-ui-ux-drawer-transacoes-e-padronizacao-visual.md](./TS-T016-redesign-ui-ux-drawer-transacoes-e-padronizacao-visual.md)
+- **Branch:** `refactor/T-016-redesign-ui-ux-drawer-transacoes-e-padronizacao-visual`
+- **Dependência:** `T-011, T-012, T-013`
+- **Origem:** Artia [#34027427](https://app2.artia.com/a/6797073/f/6797078/activities/34027427)
+- **Definition of Done (DoD):**
+  - [ ] Implementar `drawer_controller.js` (Stimulus) para abertura, fechamento suave, backdrop e atalho Escape.
+  - [ ] Converter o formulário de transação para Slide-over Drawer acionado por botão "+ Nova Transação" (desktop) e FAB flutuante (mobile).
+  - [ ] Integrar abertura do Drawer para edição completa de transação via Turbo Frame.
+  - [ ] Harmonizar alturas (`h-9`), paddings e alinhamento dos elementos utilitários do Header (Language, Theme, User Chip, Logout).
+  - [ ] Reestruturar o layout do Dashboard para utilizar 100% da largura útil sem a coluna fixa de formulário.
+  - [ ] Padronizar classes de bordas, cantos e paddings dos cards (Métricas, Gráficos, Extrato e Recorrências).
+  - [ ] `bundle exec rspec` passando com 0 falhas e preservação de testes de regressão.
+  - [ ] `bundle exec rubocop` sem ofensas.
+
 ---
 
 ## 5. Diretrizes Operacionais do Checklist

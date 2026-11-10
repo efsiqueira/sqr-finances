@@ -19,4 +19,4 @@ Exemplos:
 
 | ID | Data | Título | Status / Veredito | Insumo Gerado |
 |:---:|:---:|---|:---:|---|
-| — | — | *Nenhum spike registrado ainda* | — | — |
+| **S001** | 2026-11-09 | [Dashboard com Grid de Widgets Móveis e Redimensionáveis](./SPIKE-S001-dashboard-widgets-grid-customizavel.md) | **Rejeitado (No-Go)** / Pivotar | Atividade Artia #34017471 respondida |
