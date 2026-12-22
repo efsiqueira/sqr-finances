@@ -2,9 +2,6 @@
 <%= turbo_stream.replace "dashboard_metrics", partial: "dashboard/metrics", locals: { metrics: @metrics } %>
 <%= turbo_stream.replace "dashboard_charts", partial: "dashboard/charts", locals: { metrics: @metrics } %>
 <% unless params[:inline] %>
-  <%= turbo_stream.replace "transaction_form_container" do %>
-    <%= turbo_frame_tag "transaction_form_container" do %>
-      <%= render "transactions/form", transaction: Current.user.transactions.new(occurred_at: Time.current, transaction_type: "expense") %>
-    <% end %>
-  <% end %>
+  <%= turbo_stream.update "transaction_form_container", partial: "transactions/form", locals: { transaction: Current.user.transactions.new(occurred_at: Time.current, transaction_type: "expense") } %>
+  <%= turbo_stream.prepend "flash_messages", partial: "shared/ui/flash_toast", locals: { type: :notice, message: t("flash.transactions.updated") } %>
 <% end %>

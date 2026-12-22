@@ -28,8 +28,7 @@ export default class extends Controller {
   renderChart() {
     if (!this.hasCanvasTarget || !this.hasTypeValue || !this.hasDataValue) return
 
-    const isDark = document.documentElement.classList.contains("dark")
-    const config = this.buildConfig(isDark)
+    const config = this.buildConfig()
 
     if (this.chart) {
       this.chart.destroy()
@@ -57,21 +56,30 @@ export default class extends Controller {
   applyThemeColors() {
     if (!this.chart) return
 
-    const isDark = document.documentElement.classList.contains("dark")
-    const theme = this.getThemePalette(isDark)
+    const theme = this.getThemePalette()
 
     if (this.typeValue === "doughnut") {
       this.chart.data.datasets.forEach((dataset) => {
         dataset.borderColor = theme.doughnutBorder
       })
-    } else if (this.chart.options.scales) {
-      if (this.chart.options.scales.x) {
-        this.chart.options.scales.x.grid.color = theme.gridColor
-        this.chart.options.scales.x.ticks.color = theme.textColor
+    } else {
+      if (this.chart.data.datasets[0]) {
+        this.chart.data.datasets[0].backgroundColor = theme.positiveColor
+        this.chart.data.datasets[0].hoverBackgroundColor = theme.positiveHover
       }
-      if (this.chart.options.scales.y) {
-        this.chart.options.scales.y.grid.color = theme.gridColor
-        this.chart.options.scales.y.ticks.color = theme.textColor
+      if (this.chart.data.datasets[1]) {
+        this.chart.data.datasets[1].backgroundColor = theme.negativeColor
+        this.chart.data.datasets[1].hoverBackgroundColor = theme.negativeHover
+      }
+      if (this.chart.options.scales) {
+        if (this.chart.options.scales.x) {
+          this.chart.options.scales.x.grid.color = theme.gridColor
+          this.chart.options.scales.x.ticks.color = theme.textColor
+        }
+        if (this.chart.options.scales.y) {
+          this.chart.options.scales.y.grid.color = theme.gridColor
+          this.chart.options.scales.y.ticks.color = theme.textColor
+        }
       }
     }
 
@@ -85,20 +93,31 @@ export default class extends Controller {
     this.chart.update()
   }
 
-  getThemePalette(isDark) {
+  readToken(name, fallback) {
+    const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+    return val || fallback
+  }
+
+  getThemePalette() {
+    const isDark = document.documentElement.classList.contains("dark")
     return {
-      textColor: isDark ? "#94a3b8" : "#64748b",
-      gridColor: isDark ? "rgba(51, 65, 85, 0.4)" : "rgba(226, 232, 240, 0.8)",
-      doughnutBorder: isDark ? "#0f172a" : "#ffffff",
-      tooltipBg: isDark ? "rgba(15, 23, 42, 0.95)" : "rgba(30, 41, 59, 0.95)",
-      tooltipTitle: "#ffffff",
-      tooltipBody: isDark ? "#cbd5e1" : "#f1f5f9",
-      tooltipBorder: isDark ? "rgba(51, 65, 85, 0.6)" : "rgba(203, 213, 225, 0.4)"
+      textColor: this.readToken("--fg-muted", isDark ? "#94A3B8" : "#64748B"),
+      gridColor: this.readToken("--border-subtle", isDark ? "#1B273D" : "#E8EEF6"),
+      doughnutBorder: this.readToken("--surface-card", isDark ? "#101725" : "#FFFFFF"),
+      tooltipBg: this.readToken("--dock-bg", isDark ? "#16284A" : "#0F1E3A"),
+      tooltipTitle: this.readToken("--dock-ink", "#F8FAFC"),
+      tooltipBody: isDark ? "#CBD5E1" : "#E2E8F0",
+      tooltipBorder: this.readToken("--border-strong", isDark ? "#314363" : "#C1CEE0"),
+      positiveColor: this.readToken("--positive-fg", isDark ? "#34D399" : "#0B5E3A"),
+      positiveHover: isDark ? "#10B981" : "#094C2E",
+      negativeColor: this.readToken("--negative-fg", isDark ? "#F87171" : "#9F2222"),
+      negativeHover: isDark ? "#EF4444" : "#801B1B",
+      fontFamily: this.readToken("--font-ui", "'Manrope', sans-serif")
     }
   }
 
-  buildConfig(isDark) {
-    const theme = this.getThemePalette(isDark)
+  buildConfig() {
+    const theme = this.getThemePalette()
     const chartData = JSON.parse(JSON.stringify(this.dataValue))
 
     if (this.typeValue === "doughnut") {
@@ -123,7 +142,9 @@ export default class extends Controller {
               borderColor: theme.tooltipBorder,
               borderWidth: 1,
               padding: 10,
-              cornerRadius: 8,
+              cornerRadius: 10,
+              titleFont: { family: theme.fontFamily, weight: "700" },
+              bodyFont: { family: theme.fontFamily },
               callbacks: {
                 label: (context) => {
                   const label = context.label || ""
@@ -138,6 +159,15 @@ export default class extends Controller {
           ...this.optionsValue
         }
       }
+    }
+
+    if (chartData.datasets[0]) {
+      chartData.datasets[0].backgroundColor = theme.positiveColor
+      chartData.datasets[0].hoverBackgroundColor = theme.positiveHover
+    }
+    if (chartData.datasets[1]) {
+      chartData.datasets[1].backgroundColor = theme.negativeColor
+      chartData.datasets[1].hoverBackgroundColor = theme.negativeHover
     }
 
     return {
@@ -160,7 +190,9 @@ export default class extends Controller {
             borderColor: theme.tooltipBorder,
             borderWidth: 1,
             padding: 10,
-            cornerRadius: 8,
+            cornerRadius: 10,
+            titleFont: { family: theme.fontFamily, weight: "700" },
+            bodyFont: { family: theme.fontFamily },
             callbacks: {
               label: (context) => {
                 const label = context.dataset.label || ""
@@ -178,10 +210,10 @@ export default class extends Controller {
             },
             ticks: {
               color: theme.textColor,
-              font: { size: 10, weight: "500" },
+              font: { family: theme.fontFamily, size: 12, weight: "500" },
               maxRotation: 0,
               autoSkip: true,
-              maxTicksLimit: 15
+              maxTicksLimit: 12
             }
           },
           y: {
@@ -191,7 +223,7 @@ export default class extends Controller {
             },
             ticks: {
               color: theme.textColor,
-              font: { size: 10, weight: "500" },
+              font: { family: theme.fontFamily, size: 12, weight: "500" },
               callback: (value) => this.formatCompactCurrency(value)
             },
             beginAtZero: true

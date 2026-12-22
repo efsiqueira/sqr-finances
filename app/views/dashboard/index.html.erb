@@ -1,142 +1,184 @@
-<div class="w-full space-y-3.5">
-  <!-- Flash Alerts & Notifications (Temporárias com Auto-Dismiss) -->
-  <% if flash[:notice] %>
-    <div class="p-3 text-xs font-semibold text-emerald-800 dark:text-emerald-300 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-900/60 shadow-2xs flex items-center justify-between gap-2.5 transition-all duration-300" role="alert" data-controller="auto-dismiss">
-      <div class="flex items-center gap-2.5">
-        <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-        </svg>
-        <span><%= flash[:notice] %></span>
-      </div>
-      <button type="button" data-action="click->auto-dismiss#dismiss" class="text-emerald-600 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-200 p-0.5 rounded cursor-pointer" title="<%= t('common.close') %>">
-        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-        </svg>
-      </button>
-    </div>
-  <% end %>
-
-  <% if flash[:alert] %>
-    <div class="p-3 text-xs font-semibold text-rose-800 dark:text-rose-300 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 shadow-2xs flex items-center justify-between gap-2.5 transition-all duration-300" role="alert" data-controller="auto-dismiss">
-      <div class="flex items-center gap-2.5">
-        <svg class="w-4 h-4 text-rose-600 dark:text-rose-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
-        </svg>
-        <span><%= flash[:alert] %></span>
-      </div>
-      <button type="button" data-action="click->auto-dismiss#dismiss" class="text-rose-600 dark:text-rose-400 hover:text-rose-900 dark:hover:text-rose-200 p-0.5 rounded cursor-pointer" title="<%= t('common.close') %>">
-        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-        </svg>
-      </button>
-    </div>
-  <% end %>
-
+<div class="w-full space-y-4 sm:space-y-5">
   <% if @filter_error.present? %>
-    <div class="p-3 text-xs font-semibold text-amber-800 dark:text-amber-300 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/60 shadow-2xs flex items-center gap-2.5" role="alert">
-      <svg class="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+    <div class="p-3.5 text-sm font-medium text-warning-fg rounded-2xl bg-warning-bg border border-warning-fg/20 flex items-center gap-2.5" role="alert">
+      <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
       </svg>
       <span><%= @filter_error %></span>
     </div>
   <% end %>
 
-  <!-- Top Filter Bar & Period Navigator (Simétrico no Mobile e Fluido no Desktop) -->
-  <section class="bg-white dark:bg-slate-900 p-3 sm:px-4 sm:py-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+  <!-- Toolbar Temporal Inteligente (US-03) -->
+  <section class="ui-card p-3 sm:px-4 sm:py-3" aria-label="<%= t('dashboard.periods.navigator_aria') %>">
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-      <!-- Quick Period Selectors (Segmented Control Proporcional no Mobile e Fluido no Desktop) -->
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto">
-        <div class="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-lg w-full sm:w-auto text-center shrink-0">
-          <%= link_to t("dashboard.periods.day"), dashboard_path(period: "day"),
-                      class: "flex-1 sm:w-16 py-1.5 px-2 sm:px-3 text-[11px] sm:text-xs font-semibold rounded-md transition-all text-center flex items-center justify-center cursor-pointer whitespace-nowrap #{ @period == 'day' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200' }",
-                      data: { turbo_action: "advance" } %>
-          <%= link_to t("dashboard.periods.month"), dashboard_path(period: "month"),
-                      class: "flex-1 sm:w-16 py-1.5 px-2 sm:px-3 text-[11px] sm:text-xs font-semibold rounded-md transition-all text-center flex items-center justify-center cursor-pointer whitespace-nowrap #{ @period == 'month' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200' }",
-                      data: { turbo_action: "advance" } %>
-          <%= link_to t("dashboard.periods.year"), dashboard_path(period: "year"),
-                      class: "flex-1 sm:w-16 py-1.5 px-2 sm:px-3 text-[11px] sm:text-xs font-semibold rounded-md transition-all text-center flex items-center justify-center cursor-pointer whitespace-nowrap #{ @period == 'year' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200' }",
-                      data: { turbo_action: "advance" } %>
-          <%= link_to t("dashboard.periods.custom"), dashboard_path(period: "custom"),
-                      class: "flex-[1.5] sm:w-28 py-1.5 px-2.5 sm:px-3 text-[11px] sm:text-xs font-semibold rounded-md transition-all text-center flex items-center justify-center cursor-pointer whitespace-nowrap #{ @period == 'custom' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200' }",
-                      data: { turbo_action: "advance" } %>
+      <!-- Segmented Control + Period Navigator -->
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 min-w-0">
+        <!-- Segmented Control: Dia | Mês | Ano | Personalizado (Popover sob demanda) -->
+        <div class="inline-flex items-center p-1 bg-surface-subtle rounded-full w-full sm:w-auto shrink-0" role="tablist">
+          <%= link_to t("dashboard.periods.day"),
+                      dashboard_path(period: "day", date: @ref_date.iso8601),
+                      role: "tab",
+                      aria: { selected: (@period == "day").to_s },
+                      data: { turbo_action: "advance" },
+                      class: "flex-1 sm:flex-none h-8 px-3 sm:px-3.5 text-xs font-semibold rounded-full inline-flex items-center justify-center whitespace-nowrap transition-colors #{ @period == 'day' ? 'bg-brand-primary text-white dark:text-[#090E17]' : 'text-fg-secondary hover:text-fg-primary' }" %>
+
+          <%= link_to t("dashboard.periods.month"),
+                      dashboard_path(period: "month", date: @ref_date.iso8601),
+                      role: "tab",
+                      aria: { selected: (@period == "month").to_s },
+                      data: { turbo_action: "advance" },
+                      class: "flex-1 sm:flex-none h-8 px-3 sm:px-3.5 text-xs font-semibold rounded-full inline-flex items-center justify-center whitespace-nowrap transition-colors #{ @period == 'month' ? 'bg-brand-primary text-white dark:text-[#090E17]' : 'text-fg-secondary hover:text-fg-primary' }" %>
+
+          <%= link_to t("dashboard.periods.year"),
+                      dashboard_path(period: "year", date: @ref_date.iso8601),
+                      role: "tab",
+                      aria: { selected: (@period == "year").to_s },
+                      data: { turbo_action: "advance" },
+                      class: "flex-1 sm:flex-none h-8 px-3 sm:px-3.5 text-xs font-semibold rounded-full inline-flex items-center justify-center whitespace-nowrap transition-colors #{ @period == 'year' ? 'bg-brand-primary text-white dark:text-[#090E17]' : 'text-fg-secondary hover:text-fg-primary' }" %>
+
+          <!-- Personalizado Popover Trigger -->
+          <div class="relative flex-[1.3] sm:flex-none" data-controller="dropdown">
+            <button type="button"
+                    data-dropdown-target="button"
+                    data-action="click->dropdown#toggle"
+                    aria-haspopup="dialog"
+                    aria-expanded="false"
+                    class="w-full h-8 px-3 sm:px-3.5 text-xs font-semibold rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors cursor-pointer #{ @period == 'custom' ? 'bg-brand-primary text-white dark:text-[#090E17]' : 'text-fg-secondary hover:text-fg-primary' }">
+              <span><%= t("dashboard.periods.custom") %></span>
+              <svg class="w-3.5 h-3.5 opacity-80 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+              </svg>
+            </button>
+
+            <div data-dropdown-target="menu"
+                 role="dialog"
+                 aria-label="<%= t('dashboard.periods.custom') %>"
+                 class="hidden ui-popover fixed sm:absolute inset-x-4 sm:inset-x-auto sm:left-0 lg:left-auto lg:right-0 top-auto sm:top-full mt-2 w-auto sm:w-80 p-4 z-40">
+              <%= form_with url: dashboard_path, method: :get, class: "space-y-3", data: { turbo_action: "advance" } do |f| %>
+                <%= f.hidden_field :period, value: "custom" %>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <%= f.label :start_date, t("dashboard.date_interval.from_label"), class: "block text-xs font-semibold text-fg-secondary mb-1" %>
+                    <%= f.text_field :start_date,
+                                     value: @start_date.to_date.strftime("%Y-%m-%d"),
+                                     data: { controller: "datepicker" },
+                                     class: ui_input_classes("cursor-pointer tabular-nums") %>
+                  </div>
+
+                  <div>
+                    <%= f.label :end_date, t("dashboard.date_interval.to_label"), class: "block text-xs font-semibold text-fg-secondary mb-1" %>
+                    <%= f.text_field :end_date,
+                                     value: @end_date.to_date.strftime("%Y-%m-%d"),
+                                     data: { controller: "datepicker" },
+                                     class: ui_input_classes("cursor-pointer tabular-nums") %>
+                  </div>
+                </div>
+
+                <p class="text-xs text-fg-muted leading-snug">
+                  <%= t("dashboard.periods.custom_hint_max_days") %>
+                </p>
+
+                <div class="flex items-center justify-end gap-2 pt-1">
+                  <button type="button"
+                          data-action="click->dropdown#close"
+                          class="<%= ui_button_classes(variant: :ghost, size: :sm) %>">
+                    <%= t("common.cancel") %>
+                  </button>
+                  <%= f.submit t("dashboard.periods.custom_apply"),
+                               class: ui_button_classes(variant: :primary, size: :sm) %>
+                </div>
+              <% end %>
+            </div>
+          </div>
         </div>
 
-        <!-- Current Interval Pill -->
-        <div class="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 font-medium w-full sm:w-auto text-center shrink-0">
-          <svg class="w-3.5 h-3.5 text-slate-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 1 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
-          </svg>
-          <span class="font-bold text-slate-900 dark:text-white tabular-nums"><%= l(@start_date.to_date) %></span>
-          <span class="text-slate-400"><%= t("dashboard.date_interval.to") %></span>
-          <span class="font-bold text-slate-900 dark:text-white tabular-nums"><%= l(@end_date.to_date) %></span>
+        <!-- Period Navigator: < | Rótulo | > + Atalho Hoje -->
+        <div class="flex items-center justify-between sm:justify-start gap-2 min-w-0">
+          <% if @period == "custom" %>
+            <div class="inline-flex items-center gap-2 h-9 px-3 rounded-full bg-surface-subtle border border-border-default text-xs font-semibold text-fg-primary tabular-nums whitespace-nowrap">
+              <svg class="w-3.5 h-3.5 text-fg-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 1 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+              </svg>
+              <span><%= period_display_label(@period, @ref_date, start_date: @start_date, end_date: @end_date) %></span>
+            </div>
+          <% else %>
+            <div class="inline-flex items-center h-9 rounded-full bg-surface-subtle border border-border-default px-1 gap-0.5 shrink-0">
+              <%= link_to dashboard_path(period: @period, date: prev_period_date(@period, @ref_date).iso8601),
+                          title: t("dashboard.periods.prev"),
+                          aria: { label: t("dashboard.periods.prev") },
+                          data: { turbo_action: "advance" },
+                          class: "w-7 h-7 rounded-full inline-flex items-center justify-center text-fg-secondary hover:text-fg-primary hover:bg-surface-card transition-colors" do %>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+                </svg>
+              <% end %>
+
+              <span class="px-2.5 text-xs font-semibold text-fg-primary tabular-nums whitespace-nowrap min-w-[116px] text-center">
+                <%= period_display_label(@period, @ref_date, start_date: @start_date, end_date: @end_date) %>
+              </span>
+
+              <%= link_to dashboard_path(period: @period, date: next_period_date(@period, @ref_date).iso8601),
+                          title: t("dashboard.periods.next"),
+                          aria: { label: t("dashboard.periods.next") },
+                          data: { turbo_action: "advance" },
+                          class: "w-7 h-7 rounded-full inline-flex items-center justify-center text-fg-secondary hover:text-fg-primary hover:bg-surface-card transition-colors" do %>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                </svg>
+              <% end %>
+            </div>
+          <% end %>
+
+          <% unless current_period?(@period, @ref_date) %>
+            <%= link_to t("dashboard.periods.today"),
+                        dashboard_path(period: (@period == "custom" ? "month" : @period), date: Date.current.iso8601),
+                        data: { turbo_action: "advance" },
+                        class: "h-9 px-3 rounded-full text-xs font-semibold text-brand-soft-fg bg-brand-soft-bg hover:opacity-90 inline-flex items-center justify-center whitespace-nowrap transition-opacity shrink-0" %>
+          <% end %>
         </div>
       </div>
 
-      <!-- Custom Date Filter Form (Grid Simétrico de 2 colunas no Mobile) -->
-      <%= form_with url: dashboard_path, method: :get, class: "w-full lg:w-auto flex flex-col sm:flex-row sm:items-center gap-2", data: { turbo_action: "advance" } do |f| %>
-        <%= f.hidden_field :period, value: "custom" %>
-
-        <div class="grid grid-cols-2 gap-2 w-full sm:w-auto">
-          <div class="flex items-center gap-1.5">
-            <%= f.label :start_date, t("dashboard.date_interval.from_label"), class: "text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex-shrink-0 w-8 sm:w-9 text-right" %>
-            <%= f.text_field :start_date,
-                             value: @start_date.to_date.strftime("%Y-%m-%d"),
-                             data: { controller: "datepicker" },
-                             class: "w-full pl-2.5 pr-2 py-1 text-xs font-medium bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg shadow-2xs focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 cursor-pointer" %>
-          </div>
-
-          <div class="flex items-center gap-1.5">
-            <%= f.label :end_date, t("dashboard.date_interval.to_label"), class: "text-[11px] font-semibold text-slate-500 dark:text-slate-400 flex-shrink-0 w-8 sm:w-9 text-right" %>
-            <%= f.text_field :end_date,
-                             value: @end_date.to_date.strftime("%Y-%m-%d"),
-                             data: { controller: "datepicker" },
-                             class: "w-full pl-2.5 pr-2 py-1 text-xs font-medium bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg shadow-2xs focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 cursor-pointer" %>
-          </div>
-        </div>
-
-        <%= f.submit t("common.filter"), class: "w-full sm:w-20 px-3.5 py-1 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-all cursor-pointer shadow-xs text-center shrink-0" %>
-      <% end %>
+      <!-- Primary Desktop CTA (+ Nova Transação) -->
+      <div class="hidden sm:flex items-center justify-end shrink-0">
+        <%= link_to new_transaction_path,
+                    data: {
+                      turbo_frame: "transaction_form_container",
+                      controller: "drawer-trigger",
+                      drawer_trigger_target_id_value: "transaction_drawer_container",
+                      action: "click->drawer-trigger#open"
+                    },
+                    class: ui_button_classes(variant: :primary, size: :sm, extra: "whitespace-nowrap px-4") do %>
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span><%= t("dashboard.actions.new_transaction") %></span>
+        <% end %>
+      </div>
     </div>
   </section>
 
-  <!-- Split Dashboard Grid (Utilizando 100% da Largura da Tela) -->
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-    <!-- Coluna Esquerda: Formulário Compacto + Automação de Recorrências -->
-    <div class="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-20">
-      <!-- Turbo Frame 2: transaction_form_container -->
-      <%= turbo_frame_tag "transaction_form_container" do %>
-        <%= render "transactions/form", transaction: Current.user.transactions.new(occurred_at: Time.current, transaction_type: "expense") %>
-      <% end %>
+  <!-- Turbo Frame 1: dashboard_metrics (KPIs com Hierarquia Visual) -->
+  <%= render "dashboard/metrics", metrics: @metrics %>
 
-      <!-- Atalho de Recorrências -->
-      <div class="bg-gradient-to-br from-blue-50/70 to-indigo-50/50 dark:from-blue-950/30 dark:to-indigo-950/20 rounded-xl border border-blue-100 dark:border-blue-900/40 p-3.5 flex items-start gap-3 shadow-2xs">
-        <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex-shrink-0 flex items-center justify-center">
-          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
-          </svg>
-        </div>
-        <div class="flex-1">
-          <h4 class="text-xs font-bold text-blue-950 dark:text-blue-200"><%= t("dashboard.automation.title") %></h4>
-          <p class="text-[11px] text-blue-800/80 dark:text-blue-300/80 mt-0.5 leading-snug">
-            <%= t("dashboard.automation.description") %>
-          </p>
-          <%= link_to t("dashboard.automation.link_html").html_safe, recurrences_path, class: "inline-block text-xs font-bold text-blue-700 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 mt-1.5" %>
-        </div>
-      </div>
-    </div>
+  <!-- Turbo Frame 2: dashboard_charts (Gráficos Responsivos) -->
+  <%= render "dashboard/charts", metrics: @metrics %>
 
-    <!-- Coluna Direita: Métricas e Extrato -->
-    <div class="lg:col-span-8 xl:col-span-9 min-w-0">
-      <!-- Turbo Frame 1: dashboard_metrics -->
-      <%= render "dashboard/metrics", metrics: @metrics %>
-
-      <!-- Gráficos de Fluxo de Caixa e Formas de Pagamento -->
-      <%= render "dashboard/charts", metrics: @metrics %>
-
-      <!-- Turbo Frame 3: transactions_list -->
-      <%= turbo_frame_tag "transactions_list" do %>
-        <%= render "transactions/list", pagination: @pagination %>
-      <% end %>
-    </div>
-  </div>
+  <!-- Turbo Frame 3: transactions_list (Extrato em Largura Total) -->
+  <%= turbo_frame_tag "transactions_list" do %>
+    <%= render "transactions/list", pagination: @pagination %>
+  <% end %>
 </div>
+
+<!-- Mobile FAB (+ Nova Transação) -->
+<%= render "shared/ui/fab",
+           path: new_transaction_path,
+           frame_id: "transaction_form_container",
+           drawer_id: "transaction_drawer_container",
+           label: t("dashboard.actions.fab_label") %>
+
+<!-- Transaction Floating Sheet Drawer / Bottom Sheet -->
+<%= render "shared/ui/drawer",
+           id: "transaction_drawer_container",
+           frame_id: "transaction_form_container",
+           labelled_by: "transaction_drawer_title" %>

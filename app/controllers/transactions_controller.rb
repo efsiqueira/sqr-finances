@@ -29,10 +29,10 @@ class TransactionsController < ApplicationController
     else
       respond_to do |format|
         format.turbo_stream do
-          render turbo_stream: turbo_stream.update("transaction_form_container", partial: "transactions/form", locals: { transaction: @transaction }), status: :unprocessable_entity
+          render turbo_stream: turbo_stream.update("transaction_form_container", partial: "transactions/form", locals: { transaction: @transaction }), status: :unprocessable_content
         end
         format.html do
-          render partial: "transactions/form", locals: { transaction: @transaction }, status: :unprocessable_entity
+          render partial: "transactions/form", locals: { transaction: @transaction }, status: :unprocessable_content
         end
       end
     end
@@ -58,12 +58,12 @@ class TransactionsController < ApplicationController
       respond_to do |format|
         format.turbo_stream do
           if params[:inline]
-            render turbo_stream: turbo_stream.replace(dom_id(@transaction), partial: "transactions/row", locals: { transaction: @transaction.reload }), status: :unprocessable_entity
+            render turbo_stream: turbo_stream.replace(dom_id(@transaction), partial: "transactions/row", locals: { transaction: @transaction.reload }), status: :unprocessable_content
           else
-            render turbo_stream: turbo_stream.update("transaction_form_container", partial: "transactions/form", locals: { transaction: @transaction }), status: :unprocessable_entity
+            render turbo_stream: turbo_stream.update("transaction_form_container", partial: "transactions/form", locals: { transaction: @transaction }), status: :unprocessable_content
           end
         end
-        format.html { render :edit, status: :unprocessable_entity }
+        format.html { render :edit, status: :unprocessable_content }
       end
     end
   end
@@ -87,11 +87,11 @@ class TransactionsController < ApplicationController
   end
 
   def load_dashboard_metrics
-    start_date, end_date, = resolve_period_range
+    @start_date, @end_date, @period = resolve_period_range
     @metrics = FinancialAggregationService.call(
       user: Current.user,
-      start_date: start_date,
-      end_date: end_date
+      start_date: @start_date,
+      end_date: @end_date
     )
     filtered_transactions = resolve_transaction_filters(@metrics.transactions)
     @pagination = Pagination.new(filtered_transactions, page: params[:page], per_page: 25)

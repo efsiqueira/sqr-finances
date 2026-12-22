@@ -53,12 +53,24 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include('<turbo-frame id="transaction_form_container">')
+        expect(response.body).to include('id="transaction_drawer_title"')
+        expect(response.body).to include("turbo:submit-end-&gt;drawer#handleSubmitEnd")
         expect(response.body).to include("Nova Movimentação")
         expect(response.body).to include('name="transaction[title]"')
         expect(response.body).to include('name="transaction[amount]"')
         expect(response.body).to include('name="transaction[transaction_type]"')
         expect(response.body).to include('name="transaction[payment_method]"')
         expect(response.body).to include('name="transaction[occurred_at]"')
+      end
+
+      it "renders localized labels in English without hardcoded Portuguese text" do
+        post change_locale_path(locale: "en")
+        get new_transaction_path
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("New Transaction")
+        expect(response.body).to include("Back to Dashboard")
+        expect(response.body).not_to include("Voltar ao Dashboard")
       end
     end
 
@@ -85,7 +97,6 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
               payment_method: "pix"
             }
           )
-
           expect do
             post transactions_path, params: valid_params
           end.to change(user.transactions, :count).by(1)
@@ -142,6 +153,8 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           expect(response.body).to include('<turbo-frame id="dashboard_charts">')
           expect(response.body).to include('<turbo-stream action="update" target="transaction_form_container">')
           expect(response.body).to include('<turbo-stream action="update" target="transactions_count">')
+          expect(response.body).to include('<turbo-stream action="prepend" target="flash_messages">')
+          expect(response.body).to include("Movimentação registrada.")
 
           # Form reset in transaction_form_container
           expect(response.body).to include("Adicionar Movimentação")
@@ -173,7 +186,6 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
       context "with invalid parameters" do
         it "returns 422 Unprocessable Content when amount is zero or negative without capturing telemetry" do
           expect(TelemetryService).not_to receive(:capture)
-
           expect do
             post transactions_path, params: {
               transaction: {
@@ -190,6 +202,7 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           expect(response.body).to include('<turbo-stream action="update" target="transaction_form_container">')
           expect(response.body).to include('data-controller="scroll-to"')
           expect(response.body).to include("Valor deve ser maior que 0")
+          expect(response.body).to include('value="Invalido"')
         end
 
         it "returns 422 Unprocessable Content when expense has no payment_method" do
@@ -257,7 +270,6 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
               payment_method: "pix"
             }
           )
-
           patch transaction_path(transaction), params: {
             transaction: { title: "Original Atualizado", amount: 150 }
           }
@@ -284,6 +296,8 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           expect(response.body).to include('<turbo-stream action="replace" target="dashboard_charts">')
           expect(response.body).to include('<turbo-frame id="dashboard_metrics">')
           expect(response.body).to include('<turbo-frame id="dashboard_charts">')
+          expect(response.body).to include('<turbo-stream action="prepend" target="flash_messages">')
+          expect(response.body).to include("Movimentação atualizada.")
 
           expect(transaction.reload.title).to eq("Compra Atualizada")
           expect(transaction.amount).to eq(BigDecimal("350.00"))
@@ -307,7 +321,8 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           expect(transaction.reload.amount).to eq(BigDecimal("99.00"))
 
           # Table row contains updated value
-          expect(response.body).to include("<tr id=\"transaction_#{transaction.id}\"")
+          expect(response.body).to include("<div id=\"transaction_#{transaction.id}\"")
+          expect(response.body).to include('role="row"')
           expect(response.body).to include("R$ 99,00")
 
           # Metric cards reflect the reduced amount (Total Saídas = R$ 99,00)
@@ -347,9 +362,10 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
             }, as: :turbo_stream
 
             expect(response).to have_http_status(:ok)
-            expect(response.body).to include("<tr id=\"transaction_#{transaction.id}\"")
+            expect(response.body).to include("<div id=\"transaction_#{transaction.id}\"")
             expect(response.body).to include("Supermercado Semanal")
             expect(response.body).not_to include('<turbo-stream action="replace" target="transaction_form_container">')
+            expect(response.body).not_to include('<turbo-stream action="prepend" target="flash_messages">')
             expect(transaction.reload.title).to eq("Supermercado Semanal")
           end
 
@@ -360,38 +376,38 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
             }, as: :turbo_stream
 
             expect(response).to have_http_status(:ok)
-            expect(response.body).to include("BOLETO")
+            expect(response.body).to include("Boleto")
             expect(transaction.reload.payment_method).to eq("boleto")
           end
 
-          it "renders translated payment badges in Portuguese (DÉBITO and DINHEIRO)" do
+          it "renders translated payment badges in Portuguese (Débito and Dinheiro)" do
             patch transaction_path(transaction), params: {
               inline: true,
               transaction: { payment_method: "debit" }
             }, as: :turbo_stream
-            expect(response.body).to include("DÉBITO")
+            expect(response.body).to include("Débito")
 
             patch transaction_path(transaction), params: {
               inline: true,
               transaction: { payment_method: "cash" }
             }, as: :turbo_stream
-            expect(response.body).to include("DINHEIRO")
+            expect(response.body).to include("Dinheiro")
           end
 
-          it "renders translated payment badges in English (DEBIT and CASH)" do
+          it "renders translated payment badges in English (Debit and Cash)" do
             post change_locale_path(locale: "en")
 
             patch transaction_path(transaction), params: {
               inline: true,
               transaction: { payment_method: "debit" }
             }, as: :turbo_stream
-            expect(response.body).to include("DEBIT")
+            expect(response.body).to include("Debit")
 
             patch transaction_path(transaction), params: {
               inline: true,
               transaction: { payment_method: "cash" }
             }, as: :turbo_stream
-            expect(response.body).to include("CASH")
+            expect(response.body).to include("Cash")
           end
 
           it "switches transaction type inline between expense and income" do
@@ -428,6 +444,7 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           expect(response.body).to include('<turbo-stream action="update" target="transaction_form_container">')
           expect(response.body).to include('data-controller="scroll-to"')
           expect(response.body).to include("Valor deve ser maior que 0")
+          expect(response.body).to include('value="Original"')
           expect(transaction.reload.amount).to eq(BigDecimal("100.0"))
         end
       end
@@ -445,7 +462,6 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
               transaction_type: "expense"
             }
           )
-
           expect do
             delete transaction_path(transaction)
           end.to change(user.transactions, :count).by(-1)
@@ -472,6 +488,10 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           expect(response.body).to include('<turbo-frame id="dashboard_metrics">')
           expect(response.body).to include('<turbo-frame id="dashboard_charts">')
           expect(response.body).to include('<turbo-stream action="update" target="transactions_count">')
+          expect(response.body).to include('<turbo-stream action="update" target="transactions_table_body">')
+          expect(response.body).to include('id="empty_transactions_row"')
+          expect(response.body).to include('<turbo-stream action="prepend" target="flash_messages">')
+          expect(response.body).to include("Movimentação excluída.")
         end
       end
     end

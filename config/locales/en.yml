@@ -187,11 +187,20 @@ en:
       login_link: "Sign in"
 
   dashboard:
+    actions:
+      new_transaction: "New Transaction"
+      fab_label: "Add new transaction"
     periods:
       day: "Day"
       month: "Month"
       year: "Year"
       custom: "Custom"
+      prev: "Previous period"
+      next: "Next period"
+      today: "Today"
+      custom_apply: "Apply range"
+      custom_hint_max_days: "Maximum allowed range: 365 days."
+      navigator_aria: "Period navigation"
     date_interval:
       to: "to"
       from_label: "From:"
@@ -226,6 +235,8 @@ en:
       monthly_evolution: "Monthly View"
 
   transactions:
+    new:
+      back_to_dashboard: "← Back to Dashboard"
     form:
       new_title: "New Transaction"
       new_subtitle: "Manual financial entry"
@@ -244,6 +255,10 @@ en:
       search_placeholder: "Search by title..."
       search_button: "Search"
       filter_button: "Filter"
+      toggle_button: "Filters"
+      active_count:
+        one: "1 active filter"
+        other: "%{count} active filters"
       clear_button: "Clear filters"
       active_filters: "Active filters"
       types:
@@ -292,6 +307,7 @@ en:
       empty_title: "No transactions found"
       empty_desc: "No transactions found for the selected period."
       empty_filtered_desc: "No transactions match the selected filters."
+      empty_cta: "New Transaction"
     row:
       edit_title_tooltip: "Click to edit title"
       change_type_tooltip: "Change type"
