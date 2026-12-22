@@ -236,7 +236,7 @@ en:
 
   transactions:
     new:
-      back_to_dashboard: "&larr; Back to Dashboard"
+      back_to_dashboard: "← Back to Dashboard"
     form:
       new_title: "New Transaction"
       new_subtitle: "Manual financial entry"

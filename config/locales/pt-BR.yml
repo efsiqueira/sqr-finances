@@ -286,7 +286,7 @@ pt-BR:
 
   transactions:
     new:
-      back_to_dashboard: "&larr; Voltar ao Dashboard"
+      back_to_dashboard: "← Voltar ao Dashboard"
     form:
       new_title: "Nova Movimentação"
       new_subtitle: "Lançamento financeiro manual"

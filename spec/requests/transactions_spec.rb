@@ -88,7 +88,15 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           }
         end
 
-        it "creates transaction and redirects to root_path with notice" do
+        it "creates transaction and redirects to root_path with notice and captures telemetry" do
+          allow(TelemetryService).to receive(:capture).and_call_original
+          expect(TelemetryService).to receive(:capture).with(
+            "transaction_created",
+            {
+              transaction_type: "expense",
+              payment_method: "pix"
+            }
+          )
           expect do
             post transactions_path, params: valid_params
           end.to change(user.transactions, :count).by(1)
@@ -176,7 +184,8 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
       end
 
       context "with invalid parameters" do
-        it "returns 422 Unprocessable Content when amount is zero or negative" do
+        it "returns 422 Unprocessable Content when amount is zero or negative without capturing telemetry" do
+          expect(TelemetryService).not_to receive(:capture)
           expect do
             post transactions_path, params: {
               transaction: {
@@ -252,7 +261,15 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
       let!(:transaction) { create(:transaction, :expense, user: user, title: "Original", amount: 100, payment_method: "pix") }
 
       context "with HTML format" do
-        it "updates the transaction and redirects to root_path with notice" do
+        it "updates the transaction and redirects to root_path with notice capturing telemetry" do
+          allow(TelemetryService).to receive(:capture).and_call_original
+          expect(TelemetryService).to receive(:capture).with(
+            "transaction_updated",
+            {
+              transaction_type: "expense",
+              payment_method: "pix"
+            }
+          )
           patch transaction_path(transaction), params: {
             transaction: { title: "Original Atualizado", amount: 150 }
           }
@@ -437,7 +454,14 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
       let!(:transaction) { create(:transaction, :expense, user: user, title: "Para Excluir", amount: 80, payment_method: "cash") }
 
       context "with HTML format" do
-        it "destroys the transaction and redirects with 303 see_other" do
+        it "destroys the transaction and redirects with 303 see_other capturing telemetry" do
+          allow(TelemetryService).to receive(:capture).and_call_original
+          expect(TelemetryService).to receive(:capture).with(
+            "transaction_deleted",
+            {
+              transaction_type: "expense"
+            }
+          )
           expect do
             delete transaction_path(transaction)
           end.to change(user.transactions, :count).by(-1)

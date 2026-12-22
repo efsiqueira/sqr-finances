@@ -14,6 +14,13 @@ class TransactionsController < ApplicationController
     @transaction = Current.user.transactions.new(transaction_params)
 
     if @transaction.save
+      TelemetryService.capture(
+        "transaction_created",
+        {
+          transaction_type: @transaction.transaction_type,
+          payment_method: @transaction.payment_method
+        }
+      )
       load_dashboard_metrics
       respond_to do |format|
         format.turbo_stream
@@ -35,6 +42,13 @@ class TransactionsController < ApplicationController
 
   def update
     if @transaction.update(transaction_params)
+      TelemetryService.capture(
+        "transaction_updated",
+        {
+          transaction_type: @transaction.transaction_type,
+          payment_method: @transaction.payment_method
+        }
+      )
       load_dashboard_metrics
       respond_to do |format|
         format.turbo_stream
@@ -55,7 +69,9 @@ class TransactionsController < ApplicationController
   end
 
   def destroy
+    transaction_type = @transaction.transaction_type
     @transaction.destroy!
+    TelemetryService.capture("transaction_deleted", { transaction_type: transaction_type })
     load_dashboard_metrics
 
     respond_to do |format|
