@@ -4,6 +4,12 @@
   <%= @user.initials %>
 <% end %>
 
-<%= turbo_stream.update "header_user_info", partial: "shared/header_user_info", locals: { user: @user } %>
+<%= turbo_stream.update_all "[data-profile-avatar]" do %>
+  <%= @user.initials %>
+<% end %>
+
+<%= turbo_stream.update "header_user_info", partial: "shared/header_user_info", locals: { user: @user, stacked: true } %>
+
+<%= turbo_stream.update_all "[data-profile-info]", partial: "shared/header_user_info", locals: { user: @user, stacked: false } %>
 
 <%= turbo_stream.prepend "flash_messages", partial: "shared/ui/flash_toast", locals: { type: :notice, message: t("flash.profiles.updated") } %>
