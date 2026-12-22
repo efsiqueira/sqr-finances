@@ -16,34 +16,6 @@ pt-BR:
         significant: false
         strip_insignificant_zeros: false
   date:
-    abbr_month_names:
-      -
-      - Jan
-      - Fev
-      - Mar
-      - Abr
-      - Mai
-      - Jun
-      - Jul
-      - Ago
-      - Set
-      - Out
-      - Nov
-      - Dez
-    month_names:
-      -
-      - Janeiro
-      - Fevereiro
-      - Março
-      - Abril
-      - Maio
-      - Junho
-      - Julho
-      - Agosto
-      - Setembro
-      - Outubro
-      - Novembro
-      - Dezembro
     formats:
       default: "%d/%m/%Y"
       short: "%d/%m"
