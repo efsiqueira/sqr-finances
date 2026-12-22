@@ -8,11 +8,16 @@
     </div>
   <% end %>
 
-  <!-- Toolbar Temporal Inteligente (US-03) -->
-  <section class="ui-card p-3 sm:px-4 sm:py-3" aria-label="<%= t('dashboard.periods.navigator_aria') %>">
-    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-      <!-- Segmented Control + Period Navigator -->
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 min-w-0">
+  <!-- Toolbar Temporal Integrada (sem card retangular ao redor) -->
+  <section class="space-y-3" aria-label="<%= t('dashboard.periods.navigator_aria') %>">
+    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3 min-w-0">
+        <h1 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-fg-primary leading-none whitespace-nowrap shrink-0">
+          <%= t("layout.nav.dashboard", default: "Dashboard") %>
+        </h1>
+
+        <!-- Segmented Control + Period Navigator -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 min-w-0">
         <!-- Segmented Control: Dia | Mês | Ano | Personalizado (Popover sob demanda) -->
         <div class="inline-flex items-center p-1 bg-surface-subtle rounded-full w-full sm:w-auto shrink-0" role="tablist">
           <%= link_to t("dashboard.periods.day"),
@@ -43,7 +48,7 @@
                     data-action="click->dropdown#toggle"
                     aria-haspopup="dialog"
                     aria-expanded="false"
-                    class="w-full h-8 px-3 sm:px-3.5 text-xs font-semibold rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors cursor-pointer #{ @period == 'custom' ? 'bg-brand-primary text-white dark:text-[#090E17]' : 'text-fg-secondary hover:text-fg-primary' }">
+                    class="w-full h-8 px-3 sm:px-3.5 text-xs font-semibold rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors cursor-pointer <%= @period == 'custom' ? 'bg-brand-primary text-white dark:text-[#090E17]' : 'text-fg-secondary hover:text-fg-primary' %>">
               <span><%= t("dashboard.periods.custom") %></span>
               <svg class="w-3.5 h-3.5 opacity-80 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
@@ -138,8 +143,9 @@
           <% end %>
         </div>
       </div>
+      </div>
 
-      <!-- Primary Desktop CTA (+ Nova Transação) -->
+      <!-- Primary Desktop CTA (+ Nova Movimentação) -->
       <div class="hidden sm:flex items-center justify-end shrink-0">
         <%= link_to new_transaction_path,
                     data: {

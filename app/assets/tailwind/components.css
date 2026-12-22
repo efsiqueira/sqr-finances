@@ -2,8 +2,21 @@
   .ui-card {
     background-color: var(--surface-card);
     border: 1px solid var(--border-default);
-    border-radius: 1.25rem;
+    border-radius: 20px;
     box-shadow: var(--shadow-card);
+  }
+
+  .ui-hero-card {
+    background-color: var(--brand-primary);
+    color: #FFFFFF;
+    border: 1px solid color-mix(in srgb, var(--brand-primary) 88%, #000000);
+    border-radius: 20px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .dark .ui-hero-card {
+    color: #090E17;
+    border-color: color-mix(in srgb, var(--brand-primary) 85%, #FFFFFF);
   }
 
   .ui-popover {

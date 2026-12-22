@@ -33,6 +33,14 @@
   --admin-accent-fg: #334155;
   --admin-accent-bg: #F1F5F9;
 
+  /* Charts (Balanced Brand Palette) */
+  --chart-income: #16A34A;
+  --chart-expense: #DC4C4C;
+  --chart-donut-1: #164EC4;
+  --chart-donut-2: #3B82F6;
+  --chart-donut-3: #0EA5E9;
+  --chart-donut-4: #64748B;
+
   /* Bulk Dock */
   --dock-bg: #0F1E3A;
   --dock-ink: #FFFFFF;
@@ -85,6 +93,14 @@
   --admin-accent-fg: #CBD5E1;
   --admin-accent-bg: #1E293B;
 
+  /* Charts (Balanced Brand Palette — Dark) */
+  --chart-income: #34D399;
+  --chart-expense: #F27979;
+  --chart-donut-1: #5390FF;
+  --chart-donut-2: #7BB0FF;
+  --chart-donut-3: #38BDF8;
+  --chart-donut-4: #94A3B8;
+
   /* Bulk Dock */
   --dock-bg: #16284A;
   --dock-ink: #F8FAFC;
@@ -126,6 +142,13 @@
 
   --color-admin-accent-fg: var(--admin-accent-fg);
   --color-admin-accent-bg: var(--admin-accent-bg);
+
+  --color-chart-income: var(--chart-income);
+  --color-chart-expense: var(--chart-expense);
+  --color-chart-donut-1: var(--chart-donut-1);
+  --color-chart-donut-2: var(--chart-donut-2);
+  --color-chart-donut-3: var(--chart-donut-3);
+  --color-chart-donut-4: var(--chart-donut-4);
 
   --color-dock-bg: var(--dock-bg);
   --color-dock-ink: var(--dock-ink);

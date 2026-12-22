@@ -11,11 +11,17 @@ RSpec.describe FinancialAggregationService do
     subject(:result) { described_class.call(user: user, start_date: start_date, end_date: end_date) }
 
     context "quando não há transações no período nem no histórico" do
-      it "retorna 0.0 BigDecimal para todos os campos monetários" do
+      it "retorna 0.0 BigDecimal para todos os campos monetários e indicadores zerados" do
         expect(result.total_income).to eq(BigDecimal("0.0"))
         expect(result.total_expense).to eq(BigDecimal("0.0"))
         expect(result.period_result).to eq(BigDecimal("0.0"))
+        expect(result.opening_balance).to eq(BigDecimal("0.0"))
         expect(result.accumulated_balance).to eq(BigDecimal("0.0"))
+        expect(result.balance_variation_pct).to eq(0.0)
+        expect(result.commitment_percentage).to eq(0.0)
+        expect(result.balance_sparkline.size).to eq(31)
+        expect(result.balance_sparkline).to all(eq(0.0))
+        expect(result.balance_sparkline).to be_frozen
       end
 
       it "retorna uma relação vazia de transações" do
@@ -38,11 +44,24 @@ RSpec.describe FinancialAggregationService do
         create(:transaction, :expense, user: user, amount: BigDecimal("99.50"), payment_method: "debit", occurred_at: Time.zone.local(2026, 10, 25, 9, 15, 0))
       end
 
-      it "calcula receitas, despesas e resultado com precisão BigDecimal" do
+      it "calcula receitas, despesas, resultado, comprometimento e variação com precisão" do
         expect(result.total_income).to eq(BigDecimal("5250.75"))
         expect(result.total_expense).to eq(BigDecimal("1300.00"))
         expect(result.period_result).to eq(BigDecimal("3950.75"))
+        expect(result.opening_balance).to eq(BigDecimal("0.0"))
         expect(result.accumulated_balance).to eq(BigDecimal("3950.75"))
+        expect(result.balance_variation_pct).to eq(100.0)
+        expect(result.commitment_percentage).to eq(24.8)
+      end
+
+      it "deriva balance_sparkline acumulada por dia terminando no saldo acumulado" do
+        expect(result.balance_sparkline.size).to eq(31)
+        expect(result.balance_sparkline[0]).to eq(0.0)
+        expect(result.balance_sparkline[4]).to eq(5000.0)
+        expect(result.balance_sparkline[9]).to eq(3799.5)
+        expect(result.balance_sparkline[19]).to eq(4050.25)
+        expect(result.balance_sparkline[24]).to eq(3950.75)
+        expect(result.balance_sparkline.last).to eq(3950.75)
       end
 
       it "retorna transações ordenadas cronologicamente em ordem decrescente (occurred_at DESC)" do
@@ -75,12 +94,17 @@ RSpec.describe FinancialAggregationService do
         create(:transaction, :expense, user: user, amount: BigDecimal("400.00"), payment_method: "pix", occurred_at: Time.zone.local(2026, 11, 10, 8, 0, 0))
       end
 
-      it "inclui transações anteriores no saldo acumulado, mas exclui dos totais do período" do
+      it "inclui transações anteriores no opening_balance e saldo acumulado, mas exclui dos totais do período" do
         expect(result.total_income).to eq(BigDecimal("300.00"))
         expect(result.total_expense).to eq(BigDecimal("50.00"))
         expect(result.period_result).to eq(BigDecimal("250.00"))
+        expect(result.opening_balance).to eq(BigDecimal("800.00"))
         # Saldo anterior (1000 - 200 = 800) + resultado do período (300 - 50 = 250) = 1050.00
         expect(result.accumulated_balance).to eq(BigDecimal("1050.00"))
+        expect(result.balance_variation_pct).to eq(31.3)
+        expect(result.commitment_percentage).to eq(16.7)
+        expect(result.balance_sparkline.first).to eq(1100.0)
+        expect(result.balance_sparkline.last).to eq(1050.0)
       end
 
       it "ignora transações posteriores a end_date no cálculo do saldo acumulado e do período" do
@@ -91,6 +115,101 @@ RSpec.describe FinancialAggregationService do
 
       it "filtra a lista de transações estritamente dentro da janela temporal [start_date, end_date]" do
         expect(result.transactions).to contain_exactly(period_start_income, period_end_expense)
+      end
+    end
+
+    context "com casos de borda para variação do saldo e comprometimento" do
+      it "retorna -100.0 na variação e 100.0 no comprometimento quando há apenas despesas sem histórico anterior" do
+        create(:transaction, :expense, user: user, amount: BigDecimal("400.00"), payment_method: "pix", occurred_at: Time.zone.local(2026, 10, 10, 12, 0, 0))
+
+        expect(result.opening_balance).to eq(BigDecimal("0.0"))
+        expect(result.accumulated_balance).to eq(BigDecimal("-400.00"))
+        expect(result.balance_variation_pct).to eq(-100.0)
+        expect(result.commitment_percentage).to eq(100.0)
+      end
+
+      it "mantém sinal positivo na variação quando o saldo inicial é negativo e há recuperação no período" do
+        create(:transaction, :expense, user: user, amount: BigDecimal("1000.00"), payment_method: "boleto", occurred_at: Time.zone.local(2026, 9, 10, 12, 0, 0))
+        create(:transaction, :income, user: user, amount: BigDecimal("500.00"), occurred_at: Time.zone.local(2026, 10, 10, 12, 0, 0))
+
+        expect(result.opening_balance).to eq(BigDecimal("-1000.00"))
+        expect(result.accumulated_balance).to eq(BigDecimal("-500.00"))
+        expect(result.balance_variation_pct).to eq(50.0)
+      end
+
+      it "mantém sinal negativo na variação quando o saldo inicial é negativo e piora no período" do
+        create(:transaction, :expense, user: user, amount: BigDecimal("1000.00"), payment_method: "boleto", occurred_at: Time.zone.local(2026, 9, 10, 12, 0, 0))
+        create(:transaction, :expense, user: user, amount: BigDecimal("250.00"), payment_method: "pix", occurred_at: Time.zone.local(2026, 10, 10, 12, 0, 0))
+
+        expect(result.opening_balance).to eq(BigDecimal("-1000.00"))
+        expect(result.accumulated_balance).to eq(BigDecimal("-1250.00"))
+        expect(result.balance_variation_pct).to eq(-25.0)
+      end
+
+      it "calcula comprometimento acima de 100% quando despesas superam receitas" do
+        create(:transaction, :income, user: user, amount: BigDecimal("1000.00"), occurred_at: Time.zone.local(2026, 10, 5, 10, 0, 0))
+        create(:transaction, :expense, user: user, amount: BigDecimal("1250.00"), payment_method: "debit", occurred_at: Time.zone.local(2026, 10, 8, 10, 0, 0))
+
+        expect(result.commitment_percentage).to eq(125.0)
+      end
+    end
+
+    context "com período de um único dia (period=day)" do
+      let(:start_date) { Date.new(2026, 10, 15) }
+      let(:end_date) { Date.new(2026, 10, 15) }
+
+      before do
+        create(:transaction, :income, user: user, amount: BigDecimal("1000.00"), occurred_at: Time.zone.local(2026, 10, 10, 10, 0, 0))
+        create(:transaction, :income, user: user, amount: BigDecimal("250.00"), occurred_at: Time.zone.local(2026, 10, 15, 14, 0, 0))
+      end
+
+      it "retorna sparkline com dois pontos [opening_balance, accumulated_balance]" do
+        expect(result.balance_sparkline).to eq([ 1000.0, 1250.0 ])
+        expect(result.balance_variation_pct).to eq(25.0)
+      end
+    end
+
+    context "com período longo (> 62 dias, granularidade mensal)" do
+      let(:start_date) { Date.new(2026, 1, 1) }
+      let(:end_date) { Date.new(2026, 4, 30) }
+
+      before do
+        create(:transaction, :income, user: user, amount: BigDecimal("500.00"), occurred_at: Time.zone.local(2025, 12, 20, 10, 0, 0))
+        create(:transaction, :income, user: user, amount: BigDecimal("1000.00"), occurred_at: Time.zone.local(2026, 1, 15, 10, 0, 0))
+        create(:transaction, :expense, user: user, amount: BigDecimal("400.00"), payment_method: "pix", occurred_at: Time.zone.local(2026, 1, 20, 10, 0, 0))
+        create(:transaction, :expense, user: user, amount: BigDecimal("600.00"), payment_method: "debit", occurred_at: Time.zone.local(2026, 3, 10, 10, 0, 0))
+      end
+
+      it "reutiliza os buckets mensais do cash_flow_chart para montar balance_sparkline sem N+1" do
+        expect(result.cash_flow_chart.granularity).to eq(:month)
+        expect(result.opening_balance).to eq(BigDecimal("500.00"))
+        expect(result.balance_sparkline).to eq([ 1100.0, 1100.0, 500.0, 500.0 ])
+        expect(result.accumulated_balance).to eq(BigDecimal("500.00"))
+        expect(result.balance_variation_pct).to eq(0.0)
+      end
+    end
+
+    context "sem queries N+1 na agregação SQL" do
+      before do
+        5.times do |i|
+          create(:transaction, :income, user: user, amount: BigDecimal("100.00"), occurred_at: Time.zone.local(2026, 10, i + 1, 10, 0, 0))
+          create(:transaction, :expense, user: user, amount: BigDecimal("40.00"), payment_method: "pix", occurred_at: Time.zone.local(2026, 10, i + 1, 12, 0, 0))
+        end
+      end
+
+      it "executa número constante de queries SQL (sem N+1 por bucket ou registro)" do
+        sql_queries = []
+        callback = ->(_name, _start, _finish, _id, payload) do
+          next if payload[:name] == "SCHEMA" || payload[:cached]
+
+          sql_queries << payload[:sql] if payload[:sql].start_with?("SELECT")
+        end
+
+        ActiveSupport::Notifications.subscribed(callback, "sql.active_record") do
+          described_class.call(user: user, start_date: start_date, end_date: end_date)
+        end
+
+        expect(sql_queries.size).to eq(4)
       end
     end
 
@@ -107,11 +226,13 @@ RSpec.describe FinancialAggregationService do
         create(:transaction, :income, user: other_user, amount: BigDecimal("77777.00"), occurred_at: Time.zone.local(2026, 9, 10, 10, 0, 0))
       end
 
-      it "não vaza dados do outro usuário nos totais do período nem no saldo acumulado" do
+      it "não vaza dados do outro usuário nos totais, saldo inicial, sparkline nem no saldo acumulado" do
         expect(result.total_income).to eq(BigDecimal("1500.00"))
         expect(result.total_expense).to eq(BigDecimal("300.00"))
         expect(result.period_result).to eq(BigDecimal("1200.00"))
+        expect(result.opening_balance).to eq(BigDecimal("0.0"))
         expect(result.accumulated_balance).to eq(BigDecimal("1200.00"))
+        expect(result.balance_sparkline.last).to eq(1200.0)
       end
 
       it "retorna apenas as transações do usuário proprietário" do
@@ -131,6 +252,7 @@ RSpec.describe FinancialAggregationService do
         expect(result.total_income).to be_a(BigDecimal)
         expect(result.total_expense).to be_a(BigDecimal)
         expect(result.period_result).to be_a(BigDecimal)
+        expect(result.opening_balance).to be_a(BigDecimal)
         expect(result.accumulated_balance).to be_a(BigDecimal)
       end
 
