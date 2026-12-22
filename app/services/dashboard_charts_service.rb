@@ -20,16 +20,27 @@ class DashboardChartsService
     :amounts,
     :percentages,
     :colors,
+    :color_tokens,
     :total,
     :has_data
   )
 
   METHOD_COLORS = {
-    "pix" => "#0d9488",
-    "debit" => "#2563eb",
-    "boleto" => "#f59e0b",
-    "cash" => "#8b5cf6"
+    "pix" => "#164EC4",
+    "debit" => "#3B82F6",
+    "boleto" => "#0EA5E9",
+    "cash" => "#64748B"
   }.freeze
+
+  METHOD_COLOR_TOKENS = {
+    "pix" => "--chart-donut-1",
+    "debit" => "--chart-donut-2",
+    "boleto" => "--chart-donut-3",
+    "cash" => "--chart-donut-4"
+  }.freeze
+
+  DEFAULT_COLOR = "#94A3B8"
+  DEFAULT_COLOR_TOKEN = "--chart-donut-4"
 
   MONTHLY_THRESHOLD_DAYS = 62
 
@@ -120,6 +131,7 @@ class DashboardChartsService
     amounts = []
     percentages = []
     colors = []
+    color_tokens = []
 
     Transaction::PAYMENT_METHODS.each do |method|
       amount = (expense_rows[method] || 0).to_f
@@ -129,7 +141,8 @@ class DashboardChartsService
       labels << I18n.t("transactions.payment_methods.#{method}", default: method.titleize)
       amounts << amount.round(2)
       percentages << (total_expense.positive? ? ((amount / total_expense) * 100).round(1) : 0.0)
-      colors << METHOD_COLORS.fetch(method, "#64748b")
+      colors << METHOD_COLORS.fetch(method, DEFAULT_COLOR)
+      color_tokens << METHOD_COLOR_TOKENS.fetch(method, DEFAULT_COLOR_TOKEN)
     end
 
     PaymentMethodsData.new(
@@ -138,6 +151,7 @@ class DashboardChartsService
       amounts: amounts,
       percentages: percentages,
       colors: colors,
+      color_tokens: color_tokens,
       total: total_expense.round(2),
       has_data: total_expense.positive?
     )

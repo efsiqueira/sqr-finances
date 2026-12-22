@@ -37,8 +37,16 @@ Este documento especifica as rotas, parâmetros, Turbo Frames, Turbo Streams, c�
   - `current_period?(@period, @ref_date)` → `Boolean` (para exibir/ocultar atalho `Hoje` / `Today`).
   - `active_secondary_filters_count(transaction_type: @transaction_type, payment_method: @payment_method, sort: @sort, group_by: @group_by)` → inteiro `0..4` para o badge do botão `Filtros (N)` no mobile.
 
+### Contrato de `@metrics` (`FinancialAggregationService::Result` & `DashboardChartsService`)
+- `opening_balance` (`BigDecimal`) — saldo acumulado anterior ao início do período (`occurred_at < @start_date`, 1 query SQL agregada — ADR-001).
+- `total_income`, `total_expense`, `period_result`, `accumulated_balance` (`BigDecimal`) — métricas consolidadas (`accumulated_balance == opening_balance + period_result`; `period_result` preservado por compatibilidade).
+- `balance_sparkline` (`Array<Float>`, frozen) — série acumulada por bucket (`:day` ou `:month`) derivada dos buckets de `cash_flow_chart` sem queries extras (em períodos de 1 dia retorna `[opening_balance, accumulated_balance]`).
+- `balance_variation_pct` (`Float`, 1 casa decimal) — variação percentual do saldo no período (`(period_result / opening_balance.abs) * 100`, com fallback seguro sem divisão por zero quando `opening_balance == 0`: `0.0`, `100.0` ou `-100.0`).
+- `commitment_percentage` (`Float`, 1 casa decimal) — `%` de comprometimento (`(total_expense / total_income) * 100`; retorna `100.0` quando `total_income == 0 && total_expense > 0`, `0.0` quando ambos são zero; pode superar `100.0` quando despesas excedem receitas — limitar largura visual da barra em `100%` na view).
+- `payment_methods_chart` (`DashboardChartsService::PaymentMethodsData`) — expõe `labels`, `keys`, `amounts`, `percentages`, `colors` (paleta harmônica da marca: `pix` `#164EC4`, `debit` `#3B82F6`, `boleto` `#0EA5E9`, `cash` `#64748B`), `color_tokens` (`--chart-donut-1`..`--chart-donut-4`, alinhado 1:1 com `keys` para override por tema Light/Dark no Stimulus), `total` e `has_data`.
+
 ### Turbo Frames no Dashboard
-- `turbo-frame#dashboard_metrics` — cards de KPI (`data-testid`: `card-accumulated-balance`, `card-income`, `card-expense`, `card-period-result`).
+- `turbo-frame#dashboard_metrics` — cards de KPI (`data-testid`: `card-accumulated-balance`, `card-income`, `card-expense`).
 - `turbo-frame#dashboard_charts` — gráficos (`data-testid`: `card-cash-flow-chart`, `card-payment-methods-chart`).
 - `turbo-frame#transactions_list` — filtros, listagem (`#transactions_table_body`, `#transactions_count`, `#empty_transactions_row`) e paginação.
 

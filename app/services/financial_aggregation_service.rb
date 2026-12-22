@@ -5,7 +5,11 @@ class FinancialAggregationService
     :total_income,
     :total_expense,
     :period_result,
+    :opening_balance,
     :accumulated_balance,
+    :balance_sparkline,
+    :balance_variation_pct,
+    :commitment_percentage,
     :transactions,
     :cash_flow_chart,
     :payment_methods_chart
@@ -33,11 +37,13 @@ class FinancialAggregationService
     expense = period_aggregates.expense.to_d
     result = income - expense
 
-    accumulated_balance = @user.transactions
-      .where("occurred_at <= ?", @end_date)
+    opening_balance = @user.transactions
+      .where("occurred_at < ?", @start_date)
       .select(
         "COALESCE(SUM(CASE WHEN transaction_type = 'income' THEN amount ELSE -amount END), 0) AS balance"
       ).take.balance.to_d
+
+    accumulated_balance = opening_balance + result
 
     transactions = @user.transactions
       .where(occurred_at: @start_date..@end_date)
@@ -53,10 +59,48 @@ class FinancialAggregationService
       total_income: income,
       total_expense: expense,
       period_result: result,
+      opening_balance: opening_balance,
       accumulated_balance: accumulated_balance,
+      balance_sparkline: build_balance_sparkline(opening_balance, accumulated_balance, chart_results.cash_flow),
+      balance_variation_pct: calculate_balance_variation_pct(opening_balance, result),
+      commitment_percentage: calculate_commitment_percentage(income, expense),
       transactions: transactions,
       cash_flow_chart: chart_results.cash_flow,
       payment_methods_chart: chart_results.payment_methods
     )
+  end
+
+  private
+
+  def build_balance_sparkline(opening_balance, accumulated_balance, cash_flow)
+    bucket_count = cash_flow.labels.size
+    return [ opening_balance.round(2).to_f, accumulated_balance.round(2).to_f ].freeze if bucket_count <= 1
+
+    running_balance = opening_balance
+    points = Array.new(bucket_count) do |index|
+      net_delta = cash_flow.income_data[index].to_d - cash_flow.expense_data[index].to_d
+      running_balance += net_delta
+      running_balance.round(2).to_f
+    end
+
+    points.freeze
+  end
+
+  def calculate_balance_variation_pct(opening_balance, period_result)
+    if opening_balance.zero?
+      return 0.0 if period_result.zero?
+
+      return period_result.positive? ? 100.0 : -100.0
+    end
+
+    ((period_result / opening_balance.abs) * 100).round(1).to_f
+  end
+
+  def calculate_commitment_percentage(income, expense)
+    if income.zero?
+      return expense.positive? ? 100.0 : 0.0
+    end
+
+    ((expense / income) * 100).round(1).to_f
   end
 end

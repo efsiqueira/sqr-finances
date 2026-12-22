@@ -31,6 +31,8 @@ RSpec.describe DashboardChartsService do
         expect(payment_methods.labels).to be_empty
         expect(payment_methods.amounts).to be_empty
         expect(payment_methods.percentages).to be_empty
+        expect(payment_methods.colors).to be_empty
+        expect(payment_methods.color_tokens).to be_empty
       end
     end
 
@@ -56,7 +58,7 @@ RSpec.describe DashboardChartsService do
         expect(cash_flow.expense_data).to eq([ 200.0, 0.0, 300.0, 0.0, 0.0 ])
       end
 
-      it "calcula despesas por forma de pagamento com percentuais exatos" do
+      it "calcula despesas por forma de pagamento com paleta harmônica e tokens estáveis" do
         payment_methods = result.payment_methods
 
         expect(payment_methods.has_data).to be(true)
@@ -64,7 +66,26 @@ RSpec.describe DashboardChartsService do
         expect(payment_methods.keys).to eq(%w[pix boleto])
         expect(payment_methods.amounts).to eq([ 200.0, 300.0 ])
         expect(payment_methods.percentages).to eq([ 40.0, 60.0 ])
-        expect(payment_methods.colors).to eq([ "#0d9488", "#f59e0b" ])
+        expect(payment_methods.colors).to eq([ "#164EC4", "#0EA5E9" ])
+        expect(payment_methods.color_tokens).to eq([ "--chart-donut-1", "--chart-donut-3" ])
+      end
+    end
+
+    context "com todas as formas de pagamento presentes" do
+      before do
+        create(:transaction, :expense, user: user, amount: BigDecimal("100.00"), payment_method: "pix", occurred_at: Time.zone.local(2026, 10, 1, 10, 0, 0))
+        create(:transaction, :expense, user: user, amount: BigDecimal("200.00"), payment_method: "debit", occurred_at: Time.zone.local(2026, 10, 2, 10, 0, 0))
+        create(:transaction, :expense, user: user, amount: BigDecimal("300.00"), payment_method: "boleto", occurred_at: Time.zone.local(2026, 10, 3, 10, 0, 0))
+        create(:transaction, :expense, user: user, amount: BigDecimal("400.00"), payment_method: "cash", occurred_at: Time.zone.local(2026, 10, 4, 10, 0, 0))
+      end
+
+      it "expõe chaves, cores harmônicas da marca e color_tokens em ordem canônica" do
+        payment_methods = result.payment_methods
+
+        expect(payment_methods.keys).to eq(%w[pix debit boleto cash])
+        expect(payment_methods.colors).to eq([ "#164EC4", "#3B82F6", "#0EA5E9", "#64748B" ])
+        expect(payment_methods.color_tokens).to eq(%w[--chart-donut-1 --chart-donut-2 --chart-donut-3 --chart-donut-4])
+        expect(payment_methods.percentages).to eq([ 10.0, 20.0, 30.0, 40.0 ])
       end
     end
 
