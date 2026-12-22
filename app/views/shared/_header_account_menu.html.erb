@@ -1,0 +1,58 @@
+<%# locals: (user:) %>
+<div class="relative" data-controller="dropdown">
+  <button type="button"
+          data-dropdown-target="button"
+          data-action="click->dropdown#toggle"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-label="<%= t('layout.account_menu.open_aria') %>"
+          class="h-9 inline-flex items-center gap-2 pl-1.5 pr-2 sm:pr-2.5 rounded-lg bg-surface-card hover:bg-surface-subtle border border-border-default hover:border-border-strong transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary shrink-0">
+    <span id="header_user_avatar" class="w-6 h-6 rounded-md bg-brand-primary text-white dark:text-[#090E17] font-display font-bold text-xs flex items-center justify-center shrink-0">
+      <%= user.initials %>
+    </span>
+    <span id="header_user_info" class="hidden sm:inline-flex items-center gap-1.5 min-w-0">
+      <%= render "shared/header_user_info", user: user %>
+    </span>
+    <svg class="hidden sm:block w-3.5 h-3.5 text-fg-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+    </svg>
+  </button>
+
+  <div data-dropdown-target="menu"
+       role="menu"
+       class="hidden ui-popover absolute right-0 mt-2 w-64 p-2 z-50 space-y-1">
+    <div class="px-2.5 py-2 border-b border-border-subtle">
+      <p class="text-xs font-medium text-fg-muted"><%= t("layout.account_menu.signed_in_as") %></p>
+      <p class="text-sm font-semibold text-fg-primary truncate mt-0.5"><%= user.name %></p>
+      <p class="text-xs text-fg-secondary truncate">@<%= user.username %></p>
+    </div>
+
+    <%= link_to edit_profile_path,
+                role: "menuitem",
+                data: { turbo_frame: "modal", action: "click->dropdown#close" },
+                class: "w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-fg-primary hover:bg-surface-subtle rounded-lg transition-colors cursor-pointer" do %>
+      <svg class="w-4 h-4 text-fg-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+      </svg>
+      <span><%= t("layout.account_menu.profile") %></span>
+    <% end %>
+
+    <div class="px-2.5 py-2 flex items-center justify-between gap-2">
+      <span class="text-xs font-medium text-fg-secondary"><%= t("layout.account_menu.language") %></span>
+      <%= render "shared/language_switcher", compact: true %>
+    </div>
+
+    <div class="pt-1 border-t border-border-subtle">
+      <%= button_to logout_path,
+                    method: :delete,
+                    role: "menuitem",
+                    form_class: "w-full",
+                    class: "w-full flex items-center gap-2.5 px-2.5 py-2 text-sm font-medium text-negative-fg hover:bg-negative-bg rounded-lg transition-colors cursor-pointer text-left" do %>
+        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
+        </svg>
+        <span><%= t("layout.account_menu.logout") %></span>
+      <% end %>
+    </div>
+  </div>
+</div>

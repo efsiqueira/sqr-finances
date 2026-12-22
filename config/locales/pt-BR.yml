@@ -192,6 +192,13 @@ pt-BR:
     theme_toggle_dark: "Alternar para modo escuro"
     edit_profile: "Editar perfil"
     logout: "Sair"
+    account_menu:
+      open_aria: "Abrir menu da conta"
+      signed_in_as: "Conectado como"
+      profile: "Editar perfil"
+      language: "Idioma"
+      theme: "Tema"
+      logout: "Sair"
 
   sessions:
     new:
