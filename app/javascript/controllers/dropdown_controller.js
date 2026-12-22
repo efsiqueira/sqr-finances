@@ -39,6 +39,9 @@ export default class extends Controller {
   }
 
   close() {
+    document.querySelectorAll(".flatpickr-calendar.open").forEach((cal) => {
+      cal._flatpickr?.close()
+    })
     if (this.hasMenuTarget) {
       this.menuTarget.classList.add("hidden")
     }
@@ -53,6 +56,7 @@ export default class extends Controller {
 
   handleOutsideClick(event) {
     if (!this.isOpen()) return
+    if (event.target.closest(".flatpickr-calendar")) return
     if (!this.element.contains(event.target)) {
       this.close()
     }
@@ -61,6 +65,7 @@ export default class extends Controller {
   handleKeydown(event) {
     if (!this.isOpen()) return
     if (event.key === "Escape") {
+      if (document.querySelector(".flatpickr-calendar.open")) return
       event.preventDefault()
       this.close()
       if (this.hasButtonTarget) {

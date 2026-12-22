@@ -519,7 +519,7 @@ pt-BR:
         recurrences_title: "Regras de Recorrência (%{shown} de %{total})"
         start_date: "Início %{date}"
         no_recurrences: "Nenhuma regra de recorrência cadastrada por este usuário."
-      back_to_users: "&larr; Voltar para Usuários"
+      back_to_users: "← Voltar para Usuários"
       your_account: "Sua Conta"
       registered_at: "Cadastrado em %{date}"
       promote_admin: "Promover a Administrador"

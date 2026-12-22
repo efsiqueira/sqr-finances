@@ -469,7 +469,7 @@ en:
         recurrences_title: "Recurrence Rules (%{shown} of %{total})"
         start_date: "Starts %{date}"
         no_recurrences: "No recurrence rules registered by this user."
-      back_to_users: "&larr; Back to Users"
+      back_to_users: "← Back to Users"
       your_account: "Your Account"
       registered_at: "Registered at %{date}"
       promote_admin: "Promote to Admin"
