@@ -3,7 +3,7 @@
 Aplicação web para controle financeiro pessoal e gestão de fluxo de caixa (MVP).
 
 ## Stack Tecnológica
-- **Ruby:** 3.3.7 (ou 3.3+)
+- **Ruby:** 3.3.14 (ou 3.3+)
 - **Rails:** 8.0
 - **Frontend / Reatividade:** Hotwire (Turbo & Stimulus) + Tailwind CSS
 - **Banco de Dados:** PostgreSQL 16 (Authoritative ACID Datastore)
