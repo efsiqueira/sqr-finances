@@ -1,0 +1,142 @@
+# API & Hotwire Contract — SQR Finances (`PRD-002` / `TS-002`)
+
+Este documento especifica as rotas, parâmetros, Turbo Frames, Turbo Streams, códigos de status HTTP, helpers e partials compartilhados expostos pelo Backend para consumo direto pelo **Frontend Engineer** (Rails 8 + Hotwire / Server-Driven UI).
+
+- **Branch base:** `feat/ui-ux-modernization-prd-002` (criada a partir de `master`, sem mesclar PR #57 — `ADR-015`).
+- **Task Artia:** `34307236` — *[Backend] Suporte Hotwire/Turbo Stream para Drawer de Recorrências, Navegação de Períodos e i18n*.
+- **Isolamento Multi-Tenant (`ADR-008`):** todas as rotas autenticadas operam exclusivamente sobre `Current.user`. Tentativas de acessar recursos de outro usuário ou recorrências com soft-delete retornam **HTTP `404 Not Found`** sem vazar existência.
+- **Variáveis de ambiente:** nenhuma nova variável de ambiente é exigida (`.env.example` inalterado).
+
+---
+
+## 1. Dashboard & Navegação Temporal (`US-03`)
+
+### Rota
+- `GET /` (`root_path`) e `GET /dashboard` (`dashboard_path`)
+
+### Query Parameters Aceitos
+| Parâmetro | Valores / Formato | Default | Comportamento |
+|---|---|---|---|
+| `period` | `day` \| `month` \| `year` \| `custom` | `session[:dashboard_period]` ou `"month"` | Seleciona granularidade e persiste na sessão. Valores inválidos caem em `"month"`. |
+| `date` | `YYYY-MM-DD` (ISO-8601) | `session[:dashboard_ref_date]` ou `Date.current` | Data âncora usada para calcular o intervalo (`day`/`month`/`year`) e exposta na view como `@ref_date`. |
+| `start_date` | `YYYY-MM-DD` (ISO-8601) | `session[:dashboard_start_date]` ou início do mês de `@ref_date` | Usado quando `period=custom`. |
+| `end_date` | `YYYY-MM-DD` (ISO-8601) | `session[:dashboard_end_date]` ou fim do mês de `@ref_date` | Usado quando `period=custom`. Se `end_date < start_date`, faz fallback para o mês atual com `@filter_error`. Se `(end_date - start_date) > 365`, clampa em `start_date + 365.days` com `@filter_error` (`RF-007`). |
+| `query` | string livre | `nil` | Busca case-insensitive por título da transação. |
+| `transaction_type` | `all` \| `income` \| `expense` | `"all"` | Filtro por tipo. |
+| `payment_method` | `all` \| `pix` \| `debit` \| `boleto` \| `cash` | `"all"` | Filtro por forma de pagamento. |
+| `sort` | `date_desc` \| `date_asc` \| `amount_desc` \| `amount_asc` \| `title_asc` \| `title_desc` | `"date_desc"` | Ordenação do extrato. |
+| `group_by` | `none` \| `day` \| `month` | `"none"` | Agrupamento do extrato com subtotais. |
+| `page` | inteiro `>= 1` | `1` | Paginação (25 registros/página). |
+
+### Variáveis de Instância e Helpers Disponíveis na View
+- `@start_date`, `@end_date`, `@period`, `@ref_date`, `@filter_error`, `@metrics`, `@pagination`.
+- `DashboardHelper` (`app/helpers/dashboard_helper.rb`):
+  - `prev_period_date(@period, @ref_date)` → retorna `Date` determinístico (`day`: `-1.day`; `month`: `prev_month.beginning_of_month`; `year`: `prev_year.beginning_of_year`).
+  - `next_period_date(@period, @ref_date)` → retorna `Date` determinístico (`day`: `+1.day`; `month`: `next_month.beginning_of_month`; `year`: `next_year.beginning_of_year`).
+  - `period_display_label(@period, @ref_date, start_date: @start_date, end_date: @end_date)` → rótulo localizado em `pt-BR`/`en`.
+  - `current_period?(@period, @ref_date)` → `Boolean` (para exibir/ocultar atalho `Hoje` / `Today`).
+  - `active_secondary_filters_count(transaction_type: @transaction_type, payment_method: @payment_method, sort: @sort, group_by: @group_by)` → inteiro `0..4` para o badge do botão `Filtros (N)` no mobile.
+
+### Turbo Frames no Dashboard
+- `turbo-frame#dashboard_metrics` — cards de KPI (`data-testid`: `card-accumulated-balance`, `card-income`, `card-expense`, `card-period-result`).
+- `turbo-frame#dashboard_charts` — gráficos (`data-testid`: `card-cash-flow-chart`, `card-payment-methods-chart`).
+- `turbo-frame#transactions_list` — filtros, listagem (`#transactions_table_body`, `#transactions_count`, `#empty_transactions_row`) e paginação.
+
+---
+
+## 2. Transações — Drawer, Edição Inline & Turbo Streams (`US-05`)
+
+### Rotas
+| Método | Rota | Helper | Descrição |
+|---|---|---|---|
+| `GET` | `/transactions/new` | `new_transaction_path` | Renderiza formulário de criação dentro de `turbo-frame#transaction_form_container` (título `#transaction_drawer_title`). |
+| `POST` | `/transactions` | `transactions_path` | Cria transação (`transaction[title, amount, transaction_type, payment_method, occurred_at]`). |
+| `GET` | `/transactions/:id/edit` | `edit_transaction_path(tx)` | Carrega formulário de edição dentro de `turbo-frame#transaction_form_container` (`404` se outro tenant). |
+| `PATCH` | `/transactions/:id` | `transaction_path(tx)` | Atualiza transação. Aceita query/body `inline=true` para edição inline na listagem. |
+| `DELETE` | `/transactions/:id` | `transaction_path(tx)` | Exclui transação (`404` se outro tenant). |
+
+### Respostas Turbo Stream (`Accept: text/vnd.turbo-stream.html`)
+
+| Ação | Status | Ações Turbo Stream Emitidas |
+|---|---|---|
+| `POST /transactions` (sucesso) | `200 OK` | `remove #empty_transactions_row`, `prepend #transactions_table_body`, `replace #dashboard_metrics`, `replace #dashboard_charts`, `update #transaction_form_container` (form limpo), `update #transactions_count`, `prepend #flash_messages` (`shared/ui/flash_toast`). |
+| `POST /transactions` (inválido) | `422 Unprocessable Content` | `update #transaction_form_container` com `transactions/_form`, erros e dados preenchidos preservados (`data-controller="scroll-to"` no alerta de erro). Drawer permanece aberto via `turbo:submit-end->drawer#handleSubmitEnd`. |
+| `PATCH /transactions/:id` (Drawer, sucesso) | `200 OK` | `replace dom_id(@transaction)`, `replace #dashboard_metrics`, `replace #dashboard_charts`, `replace #transaction_form_container` (form limpo), `prepend #flash_messages` (`shared/ui/flash_toast`). |
+| `PATCH /transactions/:id?inline=true` (sucesso) | `200 OK` | `replace dom_id(@transaction)`, `replace #dashboard_metrics`, `replace #dashboard_charts`. **Não** reseta `#transaction_form_container` e não dispara toast invasivo. |
+| `PATCH /transactions/:id` (Drawer, inválido) | `422 Unprocessable Content` | `update #transaction_form_container` com erros e valores preservados. |
+| `PATCH /transactions/:id?inline=true` (inválido) | `422 Unprocessable Content` | `replace dom_id(@transaction)` restaurando o estado persistido do registro. |
+| `DELETE /transactions/:id` (sucesso) | `200 OK` | `remove dom_id(@transaction)`, se total restante `== 0` executa `update #transactions_table_body` com `transactions/_empty_state` (`#empty_transactions_row`), `replace #dashboard_metrics`, `replace #dashboard_charts`, `update #transactions_count`, `prepend #flash_messages` (`shared/ui/flash_toast`). |
+
+> **Atenção para o Frontend Engineer (`transactions/_empty_state.html.erb`):** ao migrar `_list.html.erb` para Single-DOM Responsive Grid (`ADR-014` — Onda 3), atualize apenas `app/views/transactions/_empty_state.html.erb` de `<tr id="empty_transactions_row"><td colspan="6">...` para `<div id="empty_transactions_row">...`; tanto `_list.html.erb` quanto `destroy.turbo_stream.erb` já consomem esse único partial.
+
+---
+
+## 3. Recorrências — Drawer, Toggle, Edição Inline & Turbo Streams (`US-06`)
+
+### Rotas
+| Método | Rota | Helper | Descrição |
+|---|---|---|---|
+| `GET` | `/recurrences` | `recurrences_path` | Listagem paginada (`@recurrences`, `@pagination`) de recorrências ativas/pausadas (`not_deleted`). |
+| `GET` | `/recurrences/new` | `new_recurrence_path` | Renderiza formulário dentro de `turbo-frame#recurrence_form_container` (título `#recurrence_drawer_title`). |
+| `POST` | `/recurrences` | `recurrences_path` | Cria regra (`recurrence[title, amount, transaction_type, payment_method, frequency, start_date, end_date, active]`). |
+| `GET` | `/recurrences/:id/edit` | `edit_recurrence_path(rec)` | Carrega formulário de edição dentro de `turbo-frame#recurrence_form_container` (`404` se outro tenant ou soft-deleted). |
+| `PATCH` | `/recurrences/:id` | `recurrence_path(rec)` | Atualiza regra. Aceita `inline=true` para edição inline. |
+| `PATCH` | `/recurrences/:id/toggle_active` | `toggle_active_recurrence_path(rec)` | Alterna `active` sem resetar `#recurrence_form_container`. |
+| `DELETE` | `/recurrences/:id` | `recurrence_path(rec)` | Executa `soft_delete!` preservando transações passadas (`RF-006`). |
+
+### Respostas Turbo Stream (`Accept: text/vnd.turbo-stream.html`)
+
+| Ação | Status | Ações Turbo Stream Emitidas |
+|---|---|---|
+| `POST /recurrences` (sucesso) | `200 OK` | `prepend #recurrences_list`, `replace #recurrence_form_container` (form limpo), `remove #empty_state`, `update #recurrences_count` (i18n `recurrences.index.rules_count`), `prepend #flash_messages` (`shared/ui/flash_toast`). |
+| `POST /recurrences` (inválido) | `422 Unprocessable Content` | `update #recurrence_form_container` com `recurrences/_form`, erros e dados preenchidos preservados (`data-controller="scroll-to"`). |
+| `PATCH /recurrences/:id` (Drawer, sucesso) | `200 OK` | `replace dom_id(@recurrence)`, `replace #recurrence_form_container` (form limpo), `prepend #flash_messages` (`shared/ui/flash_toast`). |
+| `PATCH /recurrences/:id?inline=true` (sucesso) | `200 OK` | `replace dom_id(@recurrence)`. **Não** reseta `#recurrence_form_container`. |
+| `PATCH /recurrences/:id` (Drawer, inválido) | `422 Unprocessable Content` | `update #recurrence_form_container` com erros e dados preservados. |
+| `PATCH /recurrences/:id?inline=true` (inválido) | `422 Unprocessable Content` | `replace dom_id(@recurrence)` restaurando dados persistidos. |
+| `PATCH /recurrences/:id/toggle_active` | `200 OK` | `replace dom_id(@recurrence)`, `prepend #flash_messages` (`shared/ui/flash_toast`). **Preserva** `#recurrence_form_container`. |
+| `DELETE /recurrences/:id` (sucesso) | `200 OK` | `remove dom_id(@recurrence)`, se contagem restante `== 0` executa `update #recurrences_list` com `recurrences/_empty_state` (`#empty_state`), `update #recurrences_count` (i18n), `prepend #flash_messages` (`shared/ui/flash_toast`). |
+
+---
+
+## 4. Perfil (`turbo-frame#modal`) & Header Parity
+
+### Rotas
+- `GET /profile/edit` (`edit_profile_path`) → renderiza modal em `turbo-frame#modal`.
+- `PATCH /profile` (`profile_path`) → parâmetros `user[name, username, email, password, password_confirmation]`.
+
+### Respostas Turbo Stream
+- **Sucesso (`200 OK`):**
+  - `update #modal` (`""`)
+  - `update #header_user_avatar` (`@user.initials`)
+  - `update #header_user_info` usando `shared/_header_user_info` (mantém nome + `plan_badge(@user.plan, size: :xs)` + `@username` em paridade com o layout)
+  - `prepend #flash_messages` (`shared/ui/flash_toast`)
+- **Inválido (`422 Unprocessable Content`):**
+  - `replace #profile_form` com `profiles/_form` preservando campos e exibindo erros.
+
+---
+
+## 5. Painel Admin (`/admin`)
+
+- Protegido por `AdminConstraint` (`404 Not Found` para não-admins/deslogados).
+- `GET /admin/users` (`admin_users_path`):
+  - Query params: `q` (busca por nome/username/email), `role` (`admin` \| `regular`), `page`.
+  - Otimizado contra N+1 com `User.includes(:plan)` + contagens agrupadas `@transactions_counts` e `@recurrences_counts`.
+  - Tabela vazia corrigida para `colspan="7"` e 100% internacionalizada (`pt-BR`/`en`).
+- `GET /admin/users/:id` (`admin_user_path(user)`):
+  - 100% internacionalizado (`admin.users.show.*`), exibindo KPIs históricos, plano/overrides, últimas movimentações e recorrências.
+- `PATCH /admin/users/:id` / `PATCH /admin/users/:id/toggle_admin`:
+  - Retorna `422 Unprocessable Content` em caso de falha de validação; `toggle_admin` usa mensagens flash localizadas em PT-BR/EN.
+
+---
+
+## 6. Partials Compartilhados, Helpers & Contrato de Toast / Drawer
+
+| Artefato | Caminho | Contrato |
+|---|---|---|
+| **Flash Toast** | `app/views/shared/ui/_flash_toast.html.erb` | Strict locals: `(type: :notice, message:)`. Suporta `:notice`, `:alert`, `:warning`, `role="alert"`, `data-controller="auto-dismiss"` e `pointer-events-auto`. Injetado via `turbo_stream.prepend "flash_messages"` no container `<div id="flash_messages" aria-live="polite">`. |
+| **Empty State** | `app/views/shared/ui/_empty_state.html.erb` | Strict locals: `(title:, description: nil, icon: :document, action_label: nil, action_path: nil, action_data: {})`. Ícones: `:document`, `:recurrence`, `:search`. |
+| **Header User Info** | `app/views/shared/_header_user_info.html.erb` | Strict locals: `(user:)`. Fonte única de verdade para `#header_user_info` no layout e em `profiles/update.turbo_stream.erb`. |
+| **Drawer Submit Hook** | `transactions/_form.html.erb` e `recurrences/_form.html.erb` | Ambos os `form_with` declaram `action: "turbo:submit-end->drawer#handleSubmitEnd"`, com títulos `#transaction_drawer_title` e `#recurrence_drawer_title` para `aria-labelledby`. |
+| **Helpers** | `app/helpers/dashboard_helper.rb`, `app/helpers/ui_helper.rb`, `app/helpers/application_helper.rb` | `DashboardHelper` (navegação temporal e contagem de filtros secundários), `UiHelper` (`ui_card_classes`, `ui_button_classes`, `ui_input_classes`), `ApplicationHelper#plan_badge` (piso mínimo `text-xs` / `12px`). |
+| **Locales** | `config/locales/pt-BR.yml`, `config/locales/en.yml` | 100% de paridade PT-BR/EN para períodos (`dashboard.periods.*`), ações (`dashboard.actions.*`), menu de conta (`layout.account_menu.*`), filtros mobile (`transactions.filter.toggle_button`, `active_count`), recorrências (`recurrences.index.*`), estados vazios (`empty_cta`) e admin (`admin.users.*`). |
