@@ -1,0 +1,51 @@
+<%# locals: (id:, frame_id:, labelled_by:, open: false, initial_partial: nil, initial_locals: {}) %>
+<div id="<%= id %>"
+     class="fixed inset-0 z-50 <%= 'hidden' unless open %>"
+     role="dialog"
+     aria-modal="true"
+     aria-hidden="<%= open ? 'false' : 'true' %>"
+     aria-labelledby="<%= labelled_by %>"
+     data-controller="drawer"
+     data-drawer-id-value="<%= id %>">
+  <!-- Full-viewport translucent backdrop scrim -->
+  <div data-drawer-target="backdrop"
+       data-action="click->drawer#close"
+       class="fixed inset-0 bg-[var(--scrim-bg)] backdrop-blur-[2px] <%= open ? 'opacity-100' : 'opacity-0' %> transition-opacity duration-300 ease-out"
+       aria-hidden="true"></div>
+
+  <!-- Responsive Sheet Container: Bottom Sheet (mobile < 640px) | Floating Sheet (desktop >= 640px) -->
+  <div data-drawer-target="panel"
+       class="ui-floating-sheet fixed inset-x-0 bottom-0 max-h-[92dvh] rounded-t-[28px] overflow-hidden flex flex-col border-t border-border-default transform <%= open ? 'translate-y-0 sm:translate-x-0' : 'translate-y-full sm:translate-y-0 sm:translate-x-full' %> transition-transform duration-300 ease-out sm:inset-x-auto sm:top-4 sm:right-4 sm:bottom-4 sm:w-[456px] sm:max-h-none sm:rounded-[24px] sm:border">
+    <!-- Mobile Drag Handle Indicator -->
+    <div class="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0 bg-surface-card" aria-hidden="true">
+      <div class="w-10 h-1 rounded-full bg-border-strong"></div>
+    </div>
+
+    <%= turbo_frame_tag frame_id, class: "flex flex-col flex-1 min-h-0" do %>
+      <% if initial_partial.present? %>
+        <%= render initial_partial, **initial_locals %>
+      <% else %>
+        <!-- Loading placeholder while Turbo Frame fetches -->
+        <div class="p-6 flex-1 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <div class="h-5 w-40 rounded-lg bg-surface-subtle"></div>
+            <button type="button"
+                    data-action="click->drawer#close"
+                    class="w-9 h-9 rounded-full inline-flex items-center justify-center text-fg-muted hover:text-fg-primary hover:bg-surface-subtle transition-colors cursor-pointer"
+                    aria-label="<%= t('common.close') %>">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div class="h-10 rounded-xl bg-surface-subtle"></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="h-11 rounded-xl bg-surface-subtle"></div>
+            <div class="h-11 rounded-xl bg-surface-subtle"></div>
+          </div>
+          <div class="h-11 rounded-xl bg-surface-subtle"></div>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</div>

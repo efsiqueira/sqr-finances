@@ -161,7 +161,12 @@
       <%= link_to edit_transaction_path(transaction),
                   class: "inline-flex items-center justify-center gap-1 px-2 py-1 min-w-[58px] rounded-md text-xs font-medium text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200 dark:border-slate-700 hover:border-blue-200 dark:hover:border-blue-800 shadow-2xs transition-all cursor-pointer",
                   title: t("transactions.row.edit_tooltip"),
-                  data: { turbo_frame: "transaction_form_container" } do %>
+                  data: {
+                    turbo_frame: "transaction_form_container",
+                    controller: "drawer-trigger",
+                    drawer_trigger_target_id_value: "transaction_drawer_container",
+                    action: "click->drawer-trigger#open"
+                  } do %>
         <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" />
         </svg>

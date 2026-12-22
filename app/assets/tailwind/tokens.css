@@ -1,0 +1,135 @@
+:root {
+  /* Surfaces (Ice Slate — Light Mode) */
+  --surface-canvas: #F4F7FB;
+  --surface-card: #FFFFFF;
+  --surface-subtle: #EAF0F8;
+  --surface-elevated: #F9FBFF;
+
+  /* Borders */
+  --border-subtle: #E8EEF6;
+  --border-default: #DCE4F0;
+  --border-strong: #C1CEE0;
+
+  /* Typography */
+  --fg-primary: #0F172A;
+  --fg-secondary: #475569;
+  --fg-muted: #64748B;
+
+  /* Brand (Solid Instrumental Blue — No Gradients) */
+  --brand-primary: #164EC4;
+  --brand-primary-hover: #1240A4;
+  --brand-soft-bg: #E9F0FC;
+  --brand-soft-fg: #164EC4;
+
+  /* Financial Semantics */
+  --positive-fg: #0B5E3A;
+  --positive-bg: #E6F4ED;
+  --negative-fg: #9F2222;
+  --negative-bg: #FCECEC;
+  --warning-fg: #92400E;
+  --warning-bg: #FEF3C7;
+
+  /* Admin Neutral Accent (No Purple) */
+  --admin-accent-fg: #334155;
+  --admin-accent-bg: #F1F5F9;
+
+  /* Bulk Dock */
+  --dock-bg: #0F1E3A;
+  --dock-ink: #FFFFFF;
+
+  /* Backdrop Scrim */
+  --scrim-bg: rgba(15, 23, 42, 0.16);
+
+  /* Fonts */
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-ui: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Shadows */
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --shadow-floating: 0 24px 48px -12px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  --shadow-popover: 0 12px 28px -6px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+
+.dark {
+  /* Surfaces (Obsidian Azure — Dark Mode) */
+  --surface-canvas: #090E17;
+  --surface-card: #101725;
+  --surface-subtle: #172133;
+  --surface-elevated: #141D2F;
+
+  /* Borders */
+  --border-subtle: #1B273D;
+  --border-default: #223049;
+  --border-strong: #314363;
+
+  /* Typography (WCAG AA >= 4.5:1) */
+  --fg-primary: #F1F5F9;
+  --fg-secondary: #B4C0D3;
+  --fg-muted: #94A3B8;
+
+  /* Brand (Solid) */
+  --brand-primary: #5390FF;
+  --brand-primary-hover: #3D7DF5;
+  --brand-soft-bg: #112445;
+  --brand-soft-fg: #93C5FD;
+
+  /* Financial Semantics */
+  --positive-fg: #34D399;
+  --positive-bg: #0E2B20;
+  --negative-fg: #F87171;
+  --negative-bg: #2C1417;
+  --warning-fg: #FBBF24;
+  --warning-bg: #2A210D;
+
+  /* Admin Neutral Accent */
+  --admin-accent-fg: #CBD5E1;
+  --admin-accent-bg: #1E293B;
+
+  /* Bulk Dock */
+  --dock-bg: #16284A;
+  --dock-ink: #F8FAFC;
+
+  /* Backdrop Scrim */
+  --scrim-bg: rgba(4, 7, 13, 0.60);
+
+  /* Shadows */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-floating: 0 28px 60px -12px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-popover: 0 16px 36px -6px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+@theme inline {
+  --color-surface-canvas: var(--surface-canvas);
+  --color-surface-card: var(--surface-card);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-elevated: var(--surface-elevated);
+
+  --color-border-subtle: var(--border-subtle);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+
+  --color-fg-primary: var(--fg-primary);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-muted: var(--fg-muted);
+
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-hover: var(--brand-primary-hover);
+  --color-brand-soft-bg: var(--brand-soft-bg);
+  --color-brand-soft-fg: var(--brand-soft-fg);
+
+  --color-positive-fg: var(--positive-fg);
+  --color-positive-bg: var(--positive-bg);
+  --color-negative-fg: var(--negative-fg);
+  --color-negative-bg: var(--negative-bg);
+  --color-warning-fg: var(--warning-fg);
+  --color-warning-bg: var(--warning-bg);
+
+  --color-admin-accent-fg: var(--admin-accent-fg);
+  --color-admin-accent-bg: var(--admin-accent-bg);
+
+  --color-dock-bg: var(--dock-bg);
+  --color-dock-ink: var(--dock-ink);
+
+  --font-display: var(--font-display);
+  --font-sans: var(--font-ui);
+}
