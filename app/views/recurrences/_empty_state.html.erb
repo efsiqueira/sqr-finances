@@ -1,6 +1,14 @@
-<div id="empty_state" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-2xs">
+<div id="empty_state" class="ui-card">
   <%= render "shared/ui/empty_state",
              icon: :recurrence,
              title: t("recurrences.index.empty_title"),
-             description: t("recurrences.index.empty_desc") %>
+             description: t("recurrences.index.empty_desc"),
+             action_label: t("recurrences.index.empty_cta"),
+             action_path: new_recurrence_path,
+             action_data: {
+               turbo_frame: "recurrence_form_container",
+               controller: "drawer-trigger",
+               drawer_trigger_target_id_value: "recurrence_drawer_container",
+               action: "click->drawer-trigger#open"
+             } %>
 </div>

@@ -1,33 +1,39 @@
 <%= turbo_frame_tag "modal" do %>
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-150"
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--scrim-bg)] backdrop-blur-[2px] overflow-y-auto"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="profile_modal_title"
        data-controller="modal"
        data-action="click->modal#closeBackground keydown.esc@window->modal#closeWithKeyboard">
-    <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-2xl p-5 sm:p-6 w-full max-w-lg my-auto relative animate-in zoom-in-95 duration-150"
+    <div class="ui-floating-sheet rounded-[24px] border border-border-default p-5 sm:p-6 w-full max-w-lg my-auto relative"
          data-modal-target="dialog">
-
-      <!-- Header do Modal -->
-      <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-100 dark:border-slate-800">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-xs">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between gap-3 pb-4 mb-4 border-b border-border-subtle">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-brand-primary text-white dark:text-[#090E17] font-display font-bold text-sm flex items-center justify-center shrink-0">
             <%= @user.initials %>
           </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-tight"><%= t("profiles.edit.title") %></h2>
+          <div class="min-w-0">
+            <div class="flex items-center flex-wrap gap-2">
+              <h2 id="profile_modal_title" class="font-display text-base font-bold text-fg-primary leading-tight">
+                <%= t("profiles.edit.title") %>
+              </h2>
               <%= plan_badge(@user.plan) %>
             </div>
-            <p class="text-xs text-slate-400"><%= t("profiles.edit.subtitle") %></p>
+            <p class="text-xs text-fg-muted mt-0.5 truncate"><%= t("profiles.edit.subtitle") %></p>
           </div>
         </div>
 
-        <button type="button" data-action="modal#close" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer" aria-label="<%= t('common.close') %>">
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+        <button type="button"
+                data-action="modal#close"
+                class="w-9 h-9 rounded-full inline-flex items-center justify-center text-fg-muted hover:text-fg-primary hover:bg-surface-subtle transition-colors cursor-pointer shrink-0"
+                aria-label="<%= t('common.close') %>">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <!-- Formulário -->
       <%= render "form", user: @user %>
     </div>
   </div>

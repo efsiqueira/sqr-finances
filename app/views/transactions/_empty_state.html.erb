@@ -1,9 +1,15 @@
 <%# locals: (filtered: false) %>
-<tr id="empty_transactions_row">
-  <td colspan="6" class="px-4 py-4">
-    <%= render "shared/ui/empty_state",
-               icon: filtered ? :search : :document,
-               title: t("transactions.list.empty_title"),
-               description: filtered ? t("transactions.list.empty_filtered_desc") : t("transactions.list.empty_desc") %>
-  </td>
-</tr>
+<div id="empty_transactions_row" class="px-4 py-6">
+  <%= render "shared/ui/empty_state",
+             icon: filtered ? :search : :document,
+             title: t("transactions.list.empty_title"),
+             description: filtered ? t("transactions.list.empty_filtered_desc") : t("transactions.list.empty_desc"),
+             action_label: (filtered ? nil : t("transactions.list.empty_cta")),
+             action_path: (filtered ? nil : new_transaction_path),
+             action_data: (filtered ? {} : {
+               turbo_frame: "transaction_form_container",
+               controller: "drawer-trigger",
+               drawer_trigger_target_id_value: "transaction_drawer_container",
+               action: "click->drawer-trigger#open"
+             }) %>
+</div>

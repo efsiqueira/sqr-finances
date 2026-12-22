@@ -1,19 +1,21 @@
-<div class="w-full max-w-md mx-auto">
+<div class="w-full max-w-[420px] mx-auto">
   <div class="text-center mb-6">
-    <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white mx-auto shadow-md shadow-blue-600/30 mb-2.5">
-      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+    <div class="w-11 h-11 rounded-xl bg-brand-primary flex items-center justify-center text-white dark:text-[#090E17] mx-auto mb-3">
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6" />
       </svg>
     </div>
-    <h1 class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight"><%= t("registrations.new.title_html", brand: '<span class="text-blue-600 dark:text-blue-400">Finance</span>'.html_safe) %></h1>
-    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"><%= t("registrations.new.subtitle") %></p>
+    <h1 class="font-display text-xl font-bold text-fg-primary tracking-tight">
+      <%= t("registrations.new.title_html", brand: '<span class="text-brand-primary">Finance</span>'.html_safe) %>
+    </h1>
+    <p class="text-sm text-fg-muted mt-1"><%= t("registrations.new.subtitle") %></p>
   </div>
 
-  <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-6">
+  <div class="ui-card p-6">
     <% if @user.errors.any? %>
-      <div class="mb-4 p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-700 dark:text-rose-300 text-xs rounded-lg" role="alert">
+      <div class="mb-4 p-3.5 bg-negative-bg border border-negative-fg/20 text-negative-fg text-xs rounded-xl" role="alert">
         <h2 class="font-semibold mb-1"><%= t("registrations.new.errors_prohibited", count: @user.errors.count) %></h2>
-        <ul class="list-disc list-inside space-y-0.5 text-[11px]">
+        <ul class="list-disc list-inside space-y-0.5">
           <% @user.errors.full_messages.each do |message| %>
             <li><%= message %></li>
           <% end %>
@@ -21,51 +23,51 @@
       </div>
     <% end %>
 
-    <%= form_with model: @user, url: signup_path, method: :post, class: "space-y-3" do |f| %>
+    <%= form_with model: @user, url: signup_path, method: :post, class: "space-y-3.5" do |f| %>
       <div>
-        <%= f.label :name, t("registrations.new.name_label"), class: "block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-0.5" %>
+        <%= f.label :name, t("registrations.new.name_label"), class: "block text-xs font-semibold text-fg-secondary mb-1" %>
         <%= f.text_field :name, required: true, autofocus: true, autocomplete: "name", placeholder: t("registrations.new.name_placeholder"),
-                         class: "w-full px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg shadow-2xs placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all" %>
+                         class: ui_input_classes %>
       </div>
 
       <div>
-        <%= f.label :username, t("registrations.new.username_label"), class: "block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-0.5" %>
+        <%= f.label :username, t("registrations.new.username_label"), class: "block text-xs font-semibold text-fg-secondary mb-1" %>
         <%= f.text_field :username, required: true, autocomplete: "username", placeholder: t("registrations.new.username_placeholder"),
-                         class: "w-full px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg shadow-2xs placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all" %>
+                         class: ui_input_classes %>
       </div>
 
       <div>
-        <%= f.label :email, t("registrations.new.email_label"), class: "block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-0.5" %>
+        <%= f.label :email, t("registrations.new.email_label"), class: "block text-xs font-semibold text-fg-secondary mb-1" %>
         <%= f.email_field :email, required: true, autocomplete: "email", placeholder: t("registrations.new.email_placeholder"),
-                         class: "w-full px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg shadow-2xs placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all" %>
+                          class: ui_input_classes %>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <%= f.label :password, t("registrations.new.password_label"), class: "block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-0.5" %>
+          <%= f.label :password, t("registrations.new.password_label"), class: "block text-xs font-semibold text-fg-secondary mb-1" %>
           <%= f.password_field :password, required: true, autocomplete: "new-password", placeholder: (User.strong_password_required? ? t("registrations.new.password_placeholder_strong") : t("registrations.new.password_placeholder")),
-                               class: "w-full px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg shadow-2xs placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all" %>
+                               class: ui_input_classes %>
         </div>
 
         <div>
-          <%= f.label :password_confirmation, t("registrations.new.password_confirmation_label"), class: "block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-0.5" %>
+          <%= f.label :password_confirmation, t("registrations.new.password_confirmation_label"), class: "block text-xs font-semibold text-fg-secondary mb-1" %>
           <%= f.password_field :password_confirmation, required: true, autocomplete: "new-password", placeholder: t("registrations.new.password_confirmation_placeholder"),
-                               class: "w-full px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 rounded-lg shadow-2xs placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all" %>
+                               class: ui_input_classes %>
         </div>
       </div>
 
-      <p class="text-[11px] text-slate-500 dark:text-slate-400">
+      <p class="text-xs text-fg-muted leading-snug">
         <%= User.strong_password_required? ? t("registrations.new.password_hint_strong") : t("registrations.new.password_hint_dev") %>
       </p>
 
-      <div class="pt-1.5">
-        <%= f.submit t("registrations.new.submit"), class: "w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold rounded-lg text-xs shadow-xs hover:shadow-sm transition-all cursor-pointer" %>
+      <div class="pt-1">
+        <%= f.submit t("registrations.new.submit"), class: ui_button_classes(variant: :primary, size: :lg, extra: "w-full") %>
       </div>
     <% end %>
 
-    <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-500 dark:text-slate-400">
+    <div class="mt-5 pt-4 border-t border-border-subtle text-center text-xs text-fg-muted">
       <%= t("registrations.new.has_account") %>
-      <%= link_to t("registrations.new.login_link"), login_path, class: "font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 ml-1" %>
+      <%= link_to t("registrations.new.login_link"), login_path, class: "font-semibold text-brand-primary hover:underline ml-1" %>
     </div>
   </div>
 </div>

@@ -304,7 +304,8 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           expect(transaction.reload.amount).to eq(BigDecimal("99.00"))
 
           # Table row contains updated value
-          expect(response.body).to include("<tr id=\"transaction_#{transaction.id}\"")
+          expect(response.body).to include("<div id=\"transaction_#{transaction.id}\"")
+          expect(response.body).to include('role="row"')
           expect(response.body).to include("R$ 99,00")
 
           # Metric cards reflect the reduced amount (Total Saídas = R$ 99,00)
@@ -344,7 +345,7 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
             }, as: :turbo_stream
 
             expect(response).to have_http_status(:ok)
-            expect(response.body).to include("<tr id=\"transaction_#{transaction.id}\"")
+            expect(response.body).to include("<div id=\"transaction_#{transaction.id}\"")
             expect(response.body).to include("Supermercado Semanal")
             expect(response.body).not_to include('<turbo-stream action="replace" target="transaction_form_container">')
             expect(response.body).not_to include('<turbo-stream action="prepend" target="flash_messages">')
@@ -358,38 +359,38 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
             }, as: :turbo_stream
 
             expect(response).to have_http_status(:ok)
-            expect(response.body).to include("BOLETO")
+            expect(response.body).to include("Boleto")
             expect(transaction.reload.payment_method).to eq("boleto")
           end
 
-          it "renders translated payment badges in Portuguese (DÉBITO and DINHEIRO)" do
+          it "renders translated payment badges in Portuguese (Débito and Dinheiro)" do
             patch transaction_path(transaction), params: {
               inline: true,
               transaction: { payment_method: "debit" }
             }, as: :turbo_stream
-            expect(response.body).to include("DÉBITO")
+            expect(response.body).to include("Débito")
 
             patch transaction_path(transaction), params: {
               inline: true,
               transaction: { payment_method: "cash" }
             }, as: :turbo_stream
-            expect(response.body).to include("DINHEIRO")
+            expect(response.body).to include("Dinheiro")
           end
 
-          it "renders translated payment badges in English (DEBIT and CASH)" do
+          it "renders translated payment badges in English (Debit and Cash)" do
             post change_locale_path(locale: "en")
 
             patch transaction_path(transaction), params: {
               inline: true,
               transaction: { payment_method: "debit" }
             }, as: :turbo_stream
-            expect(response.body).to include("DEBIT")
+            expect(response.body).to include("Debit")
 
             patch transaction_path(transaction), params: {
               inline: true,
               transaction: { payment_method: "cash" }
             }, as: :turbo_stream
-            expect(response.body).to include("CASH")
+            expect(response.body).to include("Cash")
           end
 
           it "switches transaction type inline between expense and income" do
