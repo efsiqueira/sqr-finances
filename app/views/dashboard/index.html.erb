@@ -48,7 +48,7 @@
                     data-action="click->dropdown#toggle"
                     aria-haspopup="dialog"
                     aria-expanded="false"
-                    class="w-full h-8 px-3 sm:px-3.5 text-xs font-semibold rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors cursor-pointer #{ @period == 'custom' ? 'bg-brand-primary text-white dark:text-[#090E17]' : 'text-fg-secondary hover:text-fg-primary' }">
+                    class="w-full h-8 px-3 sm:px-3.5 text-xs font-semibold rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors cursor-pointer <%= @period == 'custom' ? 'bg-brand-primary text-white dark:text-[#090E17]' : 'text-fg-secondary hover:text-fg-primary' %>">
               <span><%= t("dashboard.periods.custom") %></span>
               <svg class="w-3.5 h-3.5 opacity-80 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
