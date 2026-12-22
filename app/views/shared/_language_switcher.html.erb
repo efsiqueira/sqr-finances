@@ -1,24 +1,41 @@
-<%# locals: (compact: false) %>
+<%# locals: (compact: false, variant: :segmented) %>
 <%
   pt_path = respond_to?(:change_locale_path) ? change_locale_path(locale: "pt-BR") : "/locale/pt-BR"
   en_path = respond_to?(:change_locale_path) ? change_locale_path(locale: "en") : "/locale/en"
+  is_pt = I18n.locale.to_s == "pt-BR"
 %>
-<div class="inline-flex items-center p-0.5 bg-surface-subtle border border-border-default rounded-lg shrink-0 <%= compact ? 'h-8' : 'h-9' %>" role="group" aria-label="<%= t('common.language') %>">
-  <%= button_to pt_path,
+<% if variant == :pill %>
+  <% target_path = is_pt ? en_path : pt_path %>
+  <% target_title = is_pt ? "English (US) 🇺🇸" : "Português (Brasil) 🇧🇷" %>
+  <%= button_to target_path,
                 method: :post,
-                form_class: "inline-flex h-full",
-                class: "inline-flex items-center justify-center gap-1.5 h-full px-2 text-xs font-semibold rounded-md transition-colors cursor-pointer #{ I18n.locale.to_s == 'pt-BR' ? 'bg-surface-card text-fg-primary shadow-2xs font-bold' : 'text-fg-muted hover:text-fg-primary' }",
-                title: "Português (Brasil) 🇧🇷",
-                aria: { label: "Português (Brasil) 🇧🇷", current: (I18n.locale.to_s == "pt-BR" ? "true" : nil) } do %>
-    <span>PT</span>
+                form_class: "w-full",
+                class: "h-9 w-full inline-flex items-center justify-center gap-1.5 px-3 rounded-full text-xs font-semibold text-fg-secondary hover:text-fg-primary bg-surface-subtle hover:bg-surface-subtle/80 border border-border-default hover:border-border-strong transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary",
+                title: target_title,
+                aria: { label: "#{t('common.language')}: #{is_pt ? 'PT-BR' : 'EN'}" } do %>
+    <svg class="w-3.5 h-3.5 text-fg-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418" />
+    </svg>
+    <span class="truncate"><%= is_pt ? "PT-BR" : "EN" %></span>
   <% end %>
+<% else %>
+  <div class="inline-flex items-center p-0.5 bg-surface-subtle border border-border-default rounded-lg shrink-0 <%= compact ? 'h-8' : 'h-9' %>" role="group" aria-label="<%= t('common.language') %>">
+    <%= button_to pt_path,
+                  method: :post,
+                  form_class: "inline-flex h-full",
+                  class: "inline-flex items-center justify-center gap-1.5 h-full px-2 text-xs font-semibold rounded-md transition-colors cursor-pointer #{ is_pt ? 'bg-surface-card text-fg-primary shadow-2xs font-bold' : 'text-fg-muted hover:text-fg-primary' }",
+                  title: "Português (Brasil) 🇧🇷",
+                  aria: { label: "Português (Brasil) 🇧🇷", current: (is_pt ? "true" : nil) } do %>
+      <span>PT</span>
+    <% end %>
 
-  <%= button_to en_path,
-                method: :post,
-                form_class: "inline-flex h-full",
-                class: "inline-flex items-center justify-center gap-1.5 h-full px-2 text-xs font-semibold rounded-md transition-colors cursor-pointer #{ I18n.locale.to_s == 'en' ? 'bg-surface-card text-fg-primary shadow-2xs font-bold' : 'text-fg-muted hover:text-fg-primary' }",
-                title: "English (US) 🇺🇸",
-                aria: { label: "English (US) 🇺🇸", current: (I18n.locale.to_s == "en" ? "true" : nil) } do %>
-    <span>EN</span>
-  <% end %>
-</div>
+    <%= button_to en_path,
+                  method: :post,
+                  form_class: "inline-flex h-full",
+                  class: "inline-flex items-center justify-center gap-1.5 h-full px-2 text-xs font-semibold rounded-md transition-colors cursor-pointer #{ !is_pt ? 'bg-surface-card text-fg-primary shadow-2xs font-bold' : 'text-fg-muted hover:text-fg-primary' }",
+                  title: "English (US) 🇺🇸",
+                  aria: { label: "English (US) 🇺🇸", current: (!is_pt ? "true" : nil) } do %>
+      <span>EN</span>
+    <% end %>
+  </div>
+<% end %>

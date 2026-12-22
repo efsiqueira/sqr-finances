@@ -5,7 +5,7 @@ class ApplicationController < ActionController::Base
   include Authentication
   include FeatureFlagsHelper
 
-  helper_method :feature_enabled?
+  helper_method :feature_enabled?, :active_recurrences_count
 
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
@@ -24,6 +24,14 @@ class ApplicationController < ActionController::Base
   end
 
   private
+
+  def active_recurrences_count
+    return 0 unless defined?(Current) && Current.user
+
+    return @active_recurrences_count if defined?(@active_recurrences_count)
+
+    @active_recurrences_count = Current.user.recurrences.not_deleted.where(active: true).count
+  end
 
   def render_not_found
     head :not_found
