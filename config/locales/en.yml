@@ -316,6 +316,16 @@ en:
       edit_tooltip: "Edit transaction"
       delete_tooltip: "Delete transaction"
       delete_confirm: "Are you sure you want to delete this transaction?"
+    bulk:
+      dock_aria: "Bulk actions for selected transactions"
+      select_all: "Select all transactions"
+      select_row: "Select %{title}"
+      payment_label: "Change payment method"
+      change_payment_prompt: "Payment..."
+      apply: "Apply"
+      delete: "Delete"
+      clear: "Clear selection"
+      delete_confirm: "Are you sure you want to delete the selected transactions?"
     types:
       income: "Income (Entry)"
       expense: "Expense (Exit)"

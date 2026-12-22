@@ -1,9 +1,21 @@
 <div id="<%= dom_id(transaction) %>"
      role="row"
-     class="flex flex-col gap-2 px-4 py-3.5 md:grid md:grid-cols-[104px_minmax(180px,1fr)_116px_124px_136px_96px] md:items-center md:gap-3 md:px-5 md:py-3 hover:bg-surface-subtle/50 transition-colors group">
-  <!-- Mobile Line 1 (Title + Amount) / Desktop Grid Cells -->
-  <div class="flex items-center justify-between gap-3 md:contents">
-    <!-- Data (Desktop col 1, hidden in mobile line 1) -->
+     class="flex flex-col gap-2 px-4 py-3 md:grid md:grid-cols-[32px_104px_minmax(180px,1fr)_116px_124px_136px_96px] md:items-center md:gap-3 md:px-5 md:py-2.5 hover:bg-surface-subtle/50 transition-colors group">
+  <!-- Mobile Line 1 (Checkbox + Title + Amount) / Desktop Grid Cells -->
+  <div class="flex items-center justify-between gap-2.5 md:contents">
+    <!-- Checkbox de seleção (Mobile inline esquerda / Desktop col 1) -->
+    <div role="cell" class="flex items-center justify-center shrink-0">
+      <input type="checkbox"
+             value="<%= transaction.id %>"
+             data-bulk-selection-target="checkbox"
+             data-action="change->bulk-selection#toggleOne"
+             data-amount="<%= transaction.amount.to_f %>"
+             data-transaction-type="<%= transaction.transaction_type %>"
+             aria-label="<%= t('transactions.bulk.select_row', title: transaction.title) %>"
+             class="w-4 h-4 rounded border-border-strong text-brand-primary accent-brand-primary cursor-pointer focus:ring-2 focus:ring-brand-primary/30">
+    </div>
+
+    <!-- Data (Desktop col 2, hidden in mobile line 1) -->
     <div role="cell" class="hidden md:block text-xs font-medium text-fg-secondary tabular-nums whitespace-nowrap">
       <%= l(transaction.occurred_at.to_date) %>
     </div>
@@ -40,8 +52,8 @@
       <% end %>
     </div>
 
-    <!-- Valor Mobile (Linha 1 direita) -->
-    <div class="md:hidden text-sm font-bold tabular-nums whitespace-nowrap shrink-0 <%= transaction.income? ? 'text-positive-fg' : 'text-fg-primary' %>">
+    <!-- Valor Mobile (Linha 1 direita — cor semântica verde/vermelho) -->
+    <div class="md:hidden text-sm font-bold tabular-nums whitespace-nowrap shrink-0 <%= transaction.income? ? 'text-positive-fg' : 'text-negative-fg' %>">
       <%= transaction.income? ? "+" : "-" %> <%= format_currency(transaction.amount) %>
     </div>
   </div>
@@ -153,15 +165,15 @@
       </div>
     </div>
 
-    <!-- Valor Desktop (Col 5) -->
-    <div role="cell" class="hidden md:block text-right text-sm font-bold tabular-nums whitespace-nowrap <%= transaction.income? ? 'text-positive-fg' : 'text-fg-primary' %>">
+    <!-- Valor Desktop (Col 6 — cor semântica verde/vermelho) -->
+    <div role="cell" class="hidden md:block text-right text-sm font-bold tabular-nums whitespace-nowrap <%= transaction.income? ? 'text-positive-fg' : 'text-negative-fg' %>">
       <%= transaction.income? ? "+" : "-" %> <%= format_currency(transaction.amount) %>
     </div>
 
-    <!-- Ações Icon-First (Confortáveis ao toque) -->
-    <div role="cell" class="flex items-center justify-end gap-1 shrink-0">
+    <!-- Ações Icon-First em Cápsulas Circulares -->
+    <div role="cell" class="flex items-center justify-end gap-1.5 shrink-0">
       <%= link_to edit_transaction_path(transaction),
-                  class: "w-9 h-9 md:w-8 md:h-8 rounded-full inline-flex items-center justify-center text-fg-secondary hover:text-brand-soft-fg hover:bg-brand-soft-bg transition-colors cursor-pointer",
+                  class: "w-9 h-9 md:w-8 md:h-8 rounded-full inline-flex items-center justify-center bg-surface-subtle/70 border border-border-default text-fg-secondary hover:text-brand-soft-fg hover:bg-brand-soft-bg hover:border-brand-primary/30 transition-colors cursor-pointer",
                   title: t("transactions.row.edit_tooltip"),
                   aria: { label: t("common.edit") },
                   data: {
@@ -179,7 +191,7 @@
                     method: :delete,
                     form_class: "inline-flex",
                     data: { turbo_confirm: t("transactions.row.delete_confirm") },
-                    class: "w-9 h-9 md:w-8 md:h-8 rounded-full inline-flex items-center justify-center text-fg-secondary hover:text-negative-fg hover:bg-negative-bg transition-colors cursor-pointer",
+                    class: "w-9 h-9 md:w-8 md:h-8 rounded-full inline-flex items-center justify-center bg-surface-subtle/70 border border-border-default text-fg-secondary hover:text-negative-fg hover:bg-negative-bg hover:border-negative-fg/30 transition-colors cursor-pointer",
                     title: t("transactions.row.delete_tooltip"),
                     aria: { label: t("common.delete") } do %>
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true">

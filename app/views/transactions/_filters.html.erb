@@ -14,125 +14,120 @@
                 turbo_frame: "transactions_list",
                 turbo_action: "advance"
               },
-              class: "space-y-2.5 px-4 py-3 bg-surface-elevated border-b border-border-subtle" do |f| %>
+              class: "px-4 sm:px-5 py-2.5 bg-surface-elevated border-b border-border-subtle" do |f| %>
   <%= f.hidden_field :period, value: @period %>
   <%= f.hidden_field :date, value: params[:date] if params[:date].present? %>
   <%= f.hidden_field :start_date, value: @start_date.to_date.strftime("%Y-%m-%d") if @period == "custom" && @start_date.present? %>
   <%= f.hidden_field :end_date, value: @end_date.to_date.strftime("%Y-%m-%d") if @period == "custom" && @end_date.present? %>
 
-  <!-- Linha Principal: Busca sempre visível + Botão Filtros (Mobile) + Limpar -->
-  <div class="flex items-center gap-2">
-    <div class="relative flex-1 min-w-0">
-      <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-fg-muted">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+  <div class="flex flex-col lg:flex-row lg:items-center gap-2">
+    <!-- Linha Principal: Busca sempre visível + Botão Filtros (Mobile) -->
+    <div class="flex items-center gap-2 lg:flex-1 min-w-0">
+      <div class="relative flex-1 min-w-0">
+        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-fg-muted">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+          </svg>
+        </div>
+        <%= f.text_field :query,
+                         value: @query,
+                         placeholder: t("transactions.filter.search_placeholder"),
+                         data: { action: "input->filter-form#debounceSubmit" },
+                         class: ui_input_classes("pl-9 h-10 md:h-9 rounded-full") %>
+      </div>
+
+      <!-- Mobile Collapsible Secondary Filters Trigger -->
+      <button type="button"
+              data-disclosure-target="trigger"
+              data-action="click->disclosure#toggle"
+              aria-expanded="false"
+              aria-controls="secondary_transaction_filters"
+              class="sm:hidden h-10 px-3 rounded-full border border-border-default bg-surface-card text-xs font-semibold text-fg-primary inline-flex items-center gap-1.5 shrink-0 cursor-pointer hover:bg-surface-subtle transition-colors">
+        <svg class="w-4 h-4 text-fg-muted" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
         </svg>
-      </div>
-      <%= f.text_field :query,
-                       value: @query,
-                       placeholder: t("transactions.filter.search_placeholder"),
-                       data: { action: "input->filter-form#debounceSubmit" },
-                       class: ui_input_classes("pl-9 h-10 md:h-9") %>
+        <span><%= t("transactions.filter.toggle_button", default: "Filtros") %></span>
+        <% if secondary_active_count.positive? %>
+          <span class="w-5 h-5 rounded-full bg-brand-primary text-white dark:text-[#090E17] text-xs font-bold inline-flex items-center justify-center tabular-nums">
+            <%= secondary_active_count %>
+          </span>
+        <% end %>
+      </button>
     </div>
 
-    <!-- Mobile Collapsible Secondary Filters Trigger -->
-    <button type="button"
-            data-disclosure-target="trigger"
-            data-action="click->disclosure#toggle"
-            aria-expanded="false"
-            aria-controls="secondary_transaction_filters"
-            class="sm:hidden h-10 px-3 rounded-xl border border-border-default bg-surface-card text-xs font-semibold text-fg-primary inline-flex items-center gap-1.5 shrink-0 cursor-pointer hover:bg-surface-subtle transition-colors">
-      <svg class="w-4 h-4 text-fg-muted" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
-      </svg>
-      <span><%= t("transactions.filter.toggle_button", default: "Filtros") %></span>
-      <% if secondary_active_count.positive? %>
-        <span class="w-5 h-5 rounded-full bg-brand-primary text-white dark:text-[#090E17] text-xs font-bold inline-flex items-center justify-center tabular-nums">
-          <%= secondary_active_count %>
-        </span>
+    <!-- Secondary Filters Panel: single dense row on desktop >= lg, grid on sm, collapsible on mobile -->
+    <div id="secondary_transaction_filters"
+         data-disclosure-target="panel"
+         class="hidden sm:grid grid-cols-1 sm:grid-cols-4 lg:flex lg:items-center gap-2 shrink-0">
+      <div class="lg:w-36">
+        <label for="filter_transaction_type" class="sr-only"><%= t("transactions.filter.types.label") %></label>
+        <%= f.select :transaction_type,
+                     options_for_select([
+                       [t("transactions.filter.types.all"), "all"],
+                       [t("transactions.filter.types.income"), "income"],
+                       [t("transactions.filter.types.expense"), "expense"]
+                     ], @transaction_type),
+                     {},
+                     id: "filter_transaction_type",
+                     data: { action: "change->filter-form#submit" },
+                     class: ui_input_classes("h-10 md:h-9 py-0 rounded-full text-xs md:text-xs") %>
+      </div>
+
+      <div class="lg:w-36">
+        <label for="filter_payment_method" class="sr-only"><%= t("transactions.filter.payment_methods.label") %></label>
+        <%= f.select :payment_method,
+                     options_for_select([
+                       [t("transactions.filter.payment_methods.all"), "all"],
+                       ["Pix", "pix"],
+                       [t("transactions.payment_methods.debit_short"), "debit"],
+                       ["Boleto", "boleto"],
+                       [t("transactions.payment_methods.cash"), "cash"]
+                     ], @payment_method),
+                     {},
+                     id: "filter_payment_method",
+                     data: { action: "change->filter-form#submit" },
+                     class: ui_input_classes("h-10 md:h-9 py-0 rounded-full text-xs md:text-xs") %>
+      </div>
+
+      <div class="lg:w-44">
+        <label for="filter_sort" class="sr-only"><%= t("transactions.filter.sort.label") %></label>
+        <%= f.select :sort,
+                     options_for_select([
+                       [t("transactions.filter.sort.date_desc"), "date_desc"],
+                       [t("transactions.filter.sort.date_asc"), "date_asc"],
+                       [t("transactions.filter.sort.amount_desc"), "amount_desc"],
+                       [t("transactions.filter.sort.amount_asc"), "amount_asc"],
+                       [t("transactions.filter.sort.title_asc"), "title_asc"],
+                       [t("transactions.filter.sort.title_desc"), "title_desc"]
+                     ], @sort),
+                     {},
+                     id: "filter_sort",
+                     data: { action: "change->filter-form#submit" },
+                     class: ui_input_classes("h-10 md:h-9 py-0 rounded-full text-xs md:text-xs") %>
+      </div>
+
+      <div class="lg:w-40">
+        <label for="filter_group_by" class="sr-only"><%= t("transactions.filter.group.label") %></label>
+        <%= f.select :group_by,
+                     options_for_select([
+                       [t("transactions.filter.group.none"), "none"],
+                       [t("transactions.filter.group.day"), "day"],
+                       [t("transactions.filter.group.month"), "month"]
+                     ], @group_by),
+                     {},
+                     id: "filter_group_by",
+                     data: { action: "change->filter-form#submit" },
+                     class: ui_input_classes("h-10 md:h-9 py-0 rounded-full text-xs md:text-xs") %>
+      </div>
+
+      <% if active_filters_count.positive? %>
+        <div class="flex justify-end sm:col-span-4 lg:col-span-1">
+          <%= link_to t("transactions.filter.clear_button"),
+                      dashboard_path(period: @period, date: params[:date], start_date: params[:start_date], end_date: params[:end_date]),
+                      class: "inline-flex items-center h-9 px-3 rounded-full text-xs font-semibold text-fg-secondary hover:text-negative-fg hover:bg-negative-bg transition-colors whitespace-nowrap shrink-0",
+                      data: { turbo_frame: "transactions_list", turbo_action: "advance" } %>
+        </div>
       <% end %>
-    </button>
-
-    <% if active_filters_count.positive? %>
-      <%= link_to t("transactions.filter.clear_button"),
-                  dashboard_path(period: @period, date: params[:date], start_date: params[:start_date], end_date: params[:end_date]),
-                  class: "hidden sm:inline-flex items-center h-9 px-3 rounded-full text-xs font-semibold text-fg-secondary hover:text-negative-fg hover:bg-negative-bg transition-colors whitespace-nowrap shrink-0",
-                  data: { turbo_frame: "transactions_list", turbo_action: "advance" } %>
-    <% end %>
-  </div>
-
-  <!-- Secondary Filters Panel: always visible on desktop >= sm, collapsible on mobile -->
-  <div id="secondary_transaction_filters"
-       data-disclosure-target="panel"
-       class="hidden sm:grid grid-cols-1 sm:grid-cols-4 gap-2">
-    <div>
-      <label for="filter_transaction_type" class="sr-only"><%= t("transactions.filter.types.label") %></label>
-      <%= f.select :transaction_type,
-                   options_for_select([
-                     [t("transactions.filter.types.all"), "all"],
-                     [t("transactions.filter.types.income"), "income"],
-                     [t("transactions.filter.types.expense"), "expense"]
-                   ], @transaction_type),
-                   {},
-                   id: "filter_transaction_type",
-                   data: { action: "change->filter-form#submit" },
-                   class: ui_input_classes("h-10 md:h-9 py-0") %>
     </div>
-
-    <div>
-      <label for="filter_payment_method" class="sr-only"><%= t("transactions.filter.payment_methods.label") %></label>
-      <%= f.select :payment_method,
-                   options_for_select([
-                     [t("transactions.filter.payment_methods.all"), "all"],
-                     ["Pix", "pix"],
-                     [t("transactions.payment_methods.debit_short"), "debit"],
-                     ["Boleto", "boleto"],
-                     [t("transactions.payment_methods.cash"), "cash"]
-                   ], @payment_method),
-                   {},
-                   id: "filter_payment_method",
-                   data: { action: "change->filter-form#submit" },
-                   class: ui_input_classes("h-10 md:h-9 py-0") %>
-    </div>
-
-    <div>
-      <label for="filter_sort" class="sr-only"><%= t("transactions.filter.sort.label") %></label>
-      <%= f.select :sort,
-                   options_for_select([
-                     [t("transactions.filter.sort.date_desc"), "date_desc"],
-                     [t("transactions.filter.sort.date_asc"), "date_asc"],
-                     [t("transactions.filter.sort.amount_desc"), "amount_desc"],
-                     [t("transactions.filter.sort.amount_asc"), "amount_asc"],
-                     [t("transactions.filter.sort.title_asc"), "title_asc"],
-                     [t("transactions.filter.sort.title_desc"), "title_desc"]
-                   ], @sort),
-                   {},
-                   id: "filter_sort",
-                   data: { action: "change->filter-form#submit" },
-                   class: ui_input_classes("h-10 md:h-9 py-0") %>
-    </div>
-
-    <div>
-      <label for="filter_group_by" class="sr-only"><%= t("transactions.filter.group.label") %></label>
-      <%= f.select :group_by,
-                   options_for_select([
-                     [t("transactions.filter.group.none"), "none"],
-                     [t("transactions.filter.group.day"), "day"],
-                     [t("transactions.filter.group.month"), "month"]
-                   ], @group_by),
-                   {},
-                   id: "filter_group_by",
-                   data: { action: "change->filter-form#submit" },
-                   class: ui_input_classes("h-10 md:h-9 py-0") %>
-    </div>
-
-    <% if active_filters_count.positive? %>
-      <div class="sm:hidden pt-1 flex justify-end">
-        <%= link_to t("transactions.filter.clear_button"),
-                    dashboard_path(period: @period, date: params[:date], start_date: params[:start_date], end_date: params[:end_date]),
-                    class: "text-xs font-semibold text-negative-fg hover:underline",
-                    data: { turbo_frame: "transactions_list", turbo_action: "advance" } %>
-      </div>
-    <% end %>
   </div>
 <% end %>

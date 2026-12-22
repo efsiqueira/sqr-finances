@@ -366,6 +366,16 @@ pt-BR:
       edit_tooltip: "Editar movimentação"
       delete_tooltip: "Excluir movimentação"
       delete_confirm: "Tem certeza que deseja excluir esta movimentação?"
+    bulk:
+      dock_aria: "Ações em lote para movimentações selecionadas"
+      select_all: "Selecionar todas as movimentações"
+      select_row: "Selecionar %{title}"
+      payment_label: "Alterar forma de pagamento"
+      change_payment_prompt: "Pagamento..."
+      apply: "Aplicar"
+      delete: "Excluir"
+      clear: "Limpar seleção"
+      delete_confirm: "Tem certeza que deseja excluir as movimentações selecionadas?"
     types:
       income: "Receita (Entrada)"
       expense: "Despesa (Saída)"

@@ -609,7 +609,7 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
 
           expect(response).to have_http_status(:ok)
           expect(response.body).to include("/dashboard?")
-          expect(response.body).not_to include("/transactions/bulk_destroy")
+          expect(response.body).not_to match(%r{href="/transactions/bulk_destroy})
 
           # Delete all records on page 2 so total drops to <= 25 and page clamps to 1
           delete bulk_destroy_transactions_path,
