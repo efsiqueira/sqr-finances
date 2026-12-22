@@ -434,7 +434,23 @@ en:
         actions: "Actions"
       role_admin: "Admin"
       role_regular: "Regular User"
-      back_to_users: "&larr; Back to Users"
+      you: "You"
+      empty_state: "No users found for the specified search criteria."
+      actions:
+        view: "View"
+        make_admin_short: "Make Admin"
+        revoke_admin_short: "Revoke Admin"
+      show:
+        total_income: "Total Income"
+        total_expense: "Total Expenses"
+        historical_balance: "Historical Balance"
+        transactions_recurrences: "Transactions / Recurrences"
+        recent_transactions_title: "Latest Transactions (%{shown} of %{total})"
+        no_transactions: "No transactions registered by this user."
+        recurrences_title: "Recurrence Rules (%{shown} of %{total})"
+        start_date: "Starts %{date}"
+        no_recurrences: "No recurrence rules registered by this user."
+      back_to_users: "← Back to Users"
       your_account: "Your Account"
       registered_at: "Registered at %{date}"
       promote_admin: "Promote to Admin"
@@ -524,6 +540,9 @@ en:
       users:
         cannot_revoke_own_admin: "You cannot revoke your own administrator privilege."
         status_updated: "User %{name} was successfully %{action}."
+        actions:
+          promoted: "promoted to Administrator"
+          demoted: "changed to Regular User"
         plan_updated: "Plan and features updated successfully."
         features_reset: "Features reset to plan defaults successfully."
       feature_flags:

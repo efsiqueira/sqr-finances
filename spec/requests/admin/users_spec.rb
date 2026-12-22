@@ -66,6 +66,21 @@ RSpec.describe "Admin::UsersController", type: :request do
       expect(response.body).to include("Carlos Silva")
       expect(response.body).not_to include("Second Admin")
     end
+
+    it "renders empty state with colspan=7 and translates admin users index in English" do
+      post change_locale_path(locale: "en")
+      get admin_users_path, params: { q: "NoMatchingUserXYZ" }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('colspan="7"')
+      expect(response.body).to include("No users found for the specified search criteria.")
+
+      get admin_users_path
+      expect(response.body).to include("View")
+      expect(response.body).to include("You")
+      expect(response.body).to include("Make Admin")
+      expect(response.body).to include("Revoke Admin")
+    end
   end
 
   describe "GET /admin/users/:id" do
@@ -85,6 +100,19 @@ RSpec.describe "Admin::UsersController", type: :request do
       expect(response.body).to include("Streaming")
       expect(response.body).to include("Plano de Assinatura &amp; Funcionalidades")
       expect(response.body).to include("Recorrências Automáticas")
+    end
+
+    it "renders user details KPIs and sections localized in English" do
+      post change_locale_path(locale: "en")
+      get admin_user_path(regular_user)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Total Income")
+      expect(response.body).to include("Total Expenses")
+      expect(response.body).to include("Historical Balance")
+      expect(response.body).to include("Latest Transactions (1 of 1)")
+      expect(response.body).to include("Recurrence Rules (1 of 1)")
+      expect(response.body).not_to include("Total Receitas")
     end
   end
 

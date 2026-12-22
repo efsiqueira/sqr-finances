@@ -484,7 +484,23 @@ pt-BR:
         actions: "Ações"
       role_admin: "Admin"
       role_regular: "Usuário Comum"
-      back_to_users: "&larr; Voltar para Usuários"
+      you: "Você"
+      empty_state: "Nenhum usuário encontrado para os critérios de busca informados."
+      actions:
+        view: "Ver"
+        make_admin_short: "Tornar Admin"
+        revoke_admin_short: "Revogar Admin"
+      show:
+        total_income: "Total Receitas"
+        total_expense: "Total Despesas"
+        historical_balance: "Saldo Histórico"
+        transactions_recurrences: "Movimentações / Recorrências"
+        recent_transactions_title: "Últimas Movimentações (%{shown} de %{total})"
+        no_transactions: "Nenhuma movimentação cadastrada por este usuário."
+        recurrences_title: "Regras de Recorrência (%{shown} de %{total})"
+        start_date: "Início %{date}"
+        no_recurrences: "Nenhuma regra de recorrência cadastrada por este usuário."
+      back_to_users: "← Voltar para Usuários"
       your_account: "Sua Conta"
       registered_at: "Cadastrado em %{date}"
       promote_admin: "Promover a Administrador"
@@ -574,6 +590,9 @@ pt-BR:
       users:
         cannot_revoke_own_admin: "Você não pode revogar seu próprio privilégio de administrador."
         status_updated: "Usuário %{name} foi %{action} com sucesso."
+        actions:
+          promoted: "promovido a Administrador"
+          demoted: "alterado para Usuário comum"
         plan_updated: "Plano e funcionalidades atualizados com sucesso."
         features_reset: "Funcionalidades restauradas para os padrões do plano com sucesso."
       feature_flags:
