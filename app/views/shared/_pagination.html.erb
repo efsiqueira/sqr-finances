@@ -1,47 +1,50 @@
 <%# locals: (pagination:, turbo_frame: nil) %>
 <% if pagination.total_pages > 1 %>
-  <div class="px-4 py-2 sm:py-2.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-3 text-sm">
-    <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">
-      <%= t("pagination.showing_html", from: content_tag(:span, pagination.from_record, class: "font-bold text-slate-800 dark:text-slate-200"), to: content_tag(:span, pagination.to_record, class: "font-bold text-slate-800 dark:text-slate-200"), total: content_tag(:span, pagination.total_count, class: "font-bold text-slate-800 dark:text-slate-200")).html_safe %>
+  <div class="px-4 sm:px-5 py-3 border-t border-border-subtle bg-surface-elevated rounded-b-[20px] flex flex-col sm:flex-row items-center justify-between gap-2.5 text-sm">
+    <div class="text-xs text-fg-muted font-medium tabular-nums">
+      <%= t("pagination.showing_html",
+            from: content_tag(:span, pagination.from_record, class: "font-bold text-fg-primary"),
+            to: content_tag(:span, pagination.to_record, class: "font-bold text-fg-primary"),
+            total: content_tag(:span, pagination.total_count, class: "font-bold text-fg-primary")).html_safe %>
     </div>
 
     <div class="inline-flex items-center gap-1.5">
       <% if pagination.first_page? %>
-        <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed">
+        <span class="h-8 px-3 inline-flex items-center text-xs font-semibold rounded-full bg-surface-subtle text-fg-muted cursor-not-allowed">
           <%= t("pagination.previous_html").html_safe %>
         </span>
       <% else %>
         <%= link_to t("pagination.previous_html").html_safe,
                     url_for(request.query_parameters.merge(page: pagination.prev_page)),
-                    class: "px-2.5 py-1 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition-colors shadow-2xs",
+                    class: "h-8 px-3 inline-flex items-center text-xs font-semibold rounded-full bg-surface-card border border-border-default text-fg-primary hover:bg-surface-subtle transition-colors",
                     data: (turbo_frame.present? ? { turbo_frame: turbo_frame } : { turbo_action: "advance" }) %>
       <% end %>
 
       <div class="hidden sm:flex items-center gap-1">
         <% (1..pagination.total_pages).each do |p| %>
           <% if p == pagination.page %>
-            <span class="w-7 h-7 flex items-center justify-center text-xs font-bold rounded-lg bg-blue-600 text-white shadow-2xs">
+            <span class="w-8 h-8 flex items-center justify-center text-xs font-bold rounded-full bg-brand-primary text-white dark:text-[#090E17] tabular-nums">
               <%= p %>
             </span>
           <% elsif p == 1 || p == pagination.total_pages || (p >= pagination.page - 1 && p <= pagination.page + 1) %>
             <%= link_to p,
                         url_for(request.query_parameters.merge(page: p)),
-                        class: "w-7 h-7 flex items-center justify-center text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition-colors shadow-2xs",
+                        class: "w-8 h-8 flex items-center justify-center text-xs font-semibold rounded-full bg-surface-card border border-border-default text-fg-secondary hover:text-fg-primary hover:bg-surface-subtle transition-colors tabular-nums",
                         data: (turbo_frame.present? ? { turbo_frame: turbo_frame } : { turbo_action: "advance" }) %>
           <% elsif (p == 2 && pagination.page > 3) || (p == pagination.total_pages - 1 && pagination.page < pagination.total_pages - 2) %>
-            <span class="w-6 text-center text-slate-400 dark:text-slate-600 text-xs">...</span>
+            <span class="w-6 text-center text-fg-muted text-xs">&hellip;</span>
           <% end %>
         <% end %>
       </div>
 
       <% if pagination.last_page? %>
-        <span class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed">
+        <span class="h-8 px-3 inline-flex items-center text-xs font-semibold rounded-full bg-surface-subtle text-fg-muted cursor-not-allowed">
           <%= t("pagination.next_html").html_safe %>
         </span>
       <% else %>
         <%= link_to t("pagination.next_html").html_safe,
                     url_for(request.query_parameters.merge(page: pagination.next_page)),
-                    class: "px-2.5 py-1 text-xs font-semibold rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300 dark:hover:border-slate-600 transition-colors shadow-2xs",
+                    class: "h-8 px-3 inline-flex items-center text-xs font-semibold rounded-full bg-surface-card border border-border-default text-fg-primary hover:bg-surface-subtle transition-colors",
                     data: (turbo_frame.present? ? { turbo_frame: turbo_frame } : { turbo_action: "advance" }) %>
       <% end %>
     </div>
