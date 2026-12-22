@@ -69,7 +69,7 @@ group :development do
   gem "web-console"
 end
 
-gem "flipper", "~> 1.4"
+gem "flipper", "~> 1.5"
 gem "flipper-active_record", "~> 1.4"
 
 # Observability and Telemetry
