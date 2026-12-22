@@ -15,6 +15,10 @@ export default class extends Controller {
     this.updateUI()
   }
 
+  disconnect() {
+    this.toggleFabVisibility(false)
+  }
+
   toggleAll(event) {
     const checked = event.target.checked
     this.checkboxTargets.forEach((checkbox) => {
@@ -57,6 +61,7 @@ export default class extends Controller {
     if (this.hasDockTarget) {
       this.dockTarget.classList.toggle("hidden", count === 0)
     }
+    this.toggleFabVisibility(count > 0)
 
     const netTotal = selected.reduce((sum, checkbox) => {
       const amount = Number.parseFloat(checkbox.dataset.amount || "0")
@@ -80,6 +85,20 @@ export default class extends Controller {
     const ids = selected.map((checkbox) => checkbox.value)
     this.syncHiddenIds(this.hasUpdateIdsTarget ? this.updateIdsTarget : null, ids)
     this.syncHiddenIds(this.hasDestroyIdsTarget ? this.destroyIdsTarget : null, ids)
+  }
+
+  toggleFabVisibility(hidden) {
+    const fab = document.querySelector('.fab-bottom-offset[data-drawer-trigger-target-id-value="transaction_drawer_container"]')
+    if (!fab) return
+
+    fab.classList.toggle("hidden", hidden)
+    fab.classList.toggle("inline-flex", !hidden)
+    fab.setAttribute("aria-hidden", hidden ? "true" : "false")
+    if (hidden) {
+      fab.setAttribute("tabindex", "-1")
+    } else {
+      fab.removeAttribute("tabindex")
+    }
   }
 
   syncHiddenIds(container, ids) {
