@@ -19,7 +19,7 @@ module UiHelper
     when :danger
       "bg-surface-card text-negative-fg border border-negative-fg/30 hover:bg-negative-bg"
     else
-      "bg-brand-primary hover:bg-brand-primary-hover text-white dark:text-[#090E17]"
+      "bg-brand-cta-bg hover:bg-brand-cta-hover text-white"
     end
 
     size_classes = case size.to_sym

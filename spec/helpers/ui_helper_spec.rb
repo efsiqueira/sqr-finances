@@ -11,7 +11,7 @@ RSpec.describe UiHelper, type: :helper do
 
   describe "#ui_button_classes" do
     it "returns styled classes for primary, secondary, ghost and danger variants" do
-      expect(helper.ui_button_classes(variant: :primary, size: :sm)).to include("bg-brand-primary", "h-9", "rounded-full")
+      expect(helper.ui_button_classes(variant: :primary, size: :sm)).to include("bg-brand-cta-bg", "h-9", "rounded-full")
       expect(helper.ui_button_classes(variant: :secondary)).to include("border-border-default")
       expect(helper.ui_button_classes(variant: :ghost)).to include("hover:bg-surface-subtle")
       expect(helper.ui_button_classes(variant: :danger)).to include("text-negative-fg")
