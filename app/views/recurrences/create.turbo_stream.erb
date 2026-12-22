@@ -3,5 +3,4 @@
 <%= turbo_stream.remove "empty_state" %>
 <%= turbo_stream.replace "recurrences_summary", partial: "recurrences/summary", locals: { summary: @summary } %>
 <%= turbo_stream.update "sidebar_active_recurrences_count", @summary.active_count.to_s %>
-<%= turbo_stream.update "recurrences_count", t("recurrences.index.rules_count", count: (@summary&.total_count || @recurrences_count || Current.user.recurrences.not_deleted.count)) %>
 <%= turbo_stream.prepend "flash_messages", partial: "shared/ui/flash_toast", locals: { type: :notice, message: t("flash.recurrences.created") } %>

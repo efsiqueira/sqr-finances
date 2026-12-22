@@ -35,7 +35,6 @@ class RecurrencesController < ApplicationController
         }
       )
       @summary = RecurrenceSummaryService.call(user: Current.user)
-      @recurrences_count = @summary.total_count
       respond_to do |format|
         format.turbo_stream
         format.html { redirect_to recurrences_path, notice: I18n.t("flash.recurrences.created", default: "Regra de recorrência criada.") }
@@ -108,7 +107,6 @@ class RecurrencesController < ApplicationController
       }
     )
     @summary = RecurrenceSummaryService.call(user: Current.user)
-    @recurrences_count = @summary.total_count
 
     respond_to do |format|
       format.turbo_stream

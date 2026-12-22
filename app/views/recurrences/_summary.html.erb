@@ -1,7 +1,7 @@
 <%# locals: (summary:) %>
 <div id="recurrences_summary" class="grid grid-cols-1 sm:grid-cols-3 gap-4" data-has-non-monthly="<%= summary.has_non_monthly %>">
   <!-- Receita recorrente -->
-  <div class="ui-card p-5 flex flex-col justify-between" data-testid="card-recurrences-income">
+  <div class="ui-card p-5 flex flex-col" data-testid="card-recurrences-income">
     <div class="flex items-center justify-between gap-2">
       <p class="text-sm font-medium text-fg-secondary truncate"><%= t("recurrences.summary.monthly_income") %></p>
       <span class="w-9 h-9 rounded-full bg-positive-bg text-positive-fg inline-flex items-center justify-center shrink-0" aria-hidden="true">
@@ -21,7 +21,7 @@
   </div>
 
   <!-- Custo fixo mensal -->
-  <div class="ui-card p-5 flex flex-col justify-between" data-testid="card-recurrences-expense">
+  <div class="ui-card p-5 flex flex-col" data-testid="card-recurrences-expense">
     <div class="flex items-center justify-between gap-2">
       <p class="text-sm font-medium text-fg-secondary truncate"><%= t("recurrences.summary.monthly_expense") %></p>
       <span class="w-9 h-9 rounded-full bg-negative-bg text-negative-fg inline-flex items-center justify-center shrink-0" aria-hidden="true">
@@ -41,7 +41,7 @@
   </div>
 
   <!-- Regras ativas -->
-  <div class="ui-card p-5 flex flex-col justify-between" data-testid="card-recurrences-active">
+  <div class="ui-card p-5 flex flex-col" data-testid="card-recurrences-active">
     <div class="flex items-center justify-between gap-2">
       <p class="text-sm font-medium text-fg-secondary truncate"><%= t("recurrences.summary.active_rules") %></p>
       <span class="w-9 h-9 rounded-full bg-brand-soft-bg text-brand-soft-fg inline-flex items-center justify-center shrink-0" aria-hidden="true">
@@ -51,7 +51,7 @@
       </span>
     </div>
     <div class="mt-3">
-      <p class="font-display text-2xl font-bold tracking-tight text-fg-primary tabular-nums whitespace-nowrap">
+      <p class="font-display text-2xl font-bold tracking-tight text-brand-soft-fg tabular-nums whitespace-nowrap">
         <%= t("recurrences.summary.active_ratio", active: summary.active_count, total: summary.total_count) %>
       </p>
     </div>

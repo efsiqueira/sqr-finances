@@ -126,7 +126,7 @@ RSpec.describe "Internationalization (i18n) and Locale Switcher", type: :request
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Fixed bills &amp; income")
       expect(response.body).to include("New Rule")
-      expect(response.body).to include("Registered Recurrences")
+      expect(response.body).to include("Recurring income", "Active rules")
     end
 
     it "preserves user selected locale after logout and return to login" do

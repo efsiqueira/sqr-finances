@@ -62,6 +62,13 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
         create(:recurrence, user: other_user, title: "Segredo de Outro Usuário", amount: 9999)
       end
 
+      it "renders Penpot type and status badges and hides the next run of paused rules" do
+        get recurrences_path
+
+        expect(response.body).to include("Saída", "Ativa", "Pausada", "Mensal · Sem próxima")
+        expect(response.body).not_to include("Recorrências Cadastradas", 'id="recurrences_count"')
+      end
+
       it "renders the list of non-deleted recurrences scoped strictly to Current.user" do
         get recurrences_path
 
@@ -148,20 +155,20 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
           expect(response.media_type).to eq("text/vnd.turbo-stream.html")
           expect(response.body).to include('turbo-stream action="prepend" target="recurrences_list"')
           expect(response.body).to include('turbo-stream action="update" target="recurrence_form_container"')
-          expect(response.body).to include('turbo-stream action="update" target="recurrences_count"')
-          expect(response.body).to include("1 regra")
+          expect(response.body).to include('turbo-stream action="replace" target="recurrences_summary"')
+          expect(response.body).to include("1 de 1")
           expect(response.body).to include('turbo-stream action="prepend" target="flash_messages"')
           expect(response.body).to include("Regra de recorrência criada.")
           expect(response.body).to include("Condomínio")
         end
 
-        it "localizes recurrences_count in English on Turbo Stream create" do
+        it "localizes the summary ratio in English on Turbo Stream create" do
           post change_locale_path(locale: "en")
           post recurrences_path, params: valid_expense_params, as: :turbo_stream
 
           expect(response).to have_http_status(:ok)
-          expect(response.body).to include("1 rule")
-          expect(response.body).not_to include("1 regras")
+          expect(response.body).to include("1 of 1")
+          expect(response.body).not_to include("1 de 1")
           expect(response.body).to include("Recurrence rule created.")
         end
 
@@ -490,27 +497,27 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
         expect(Transaction.find(past_transaction_2.id).amount).to eq(past_transaction_2.amount)
       end
 
-      it "removes the recurrence, updates recurrences_count with i18n, renders empty_state when zero, and shows toast" do
+      it "removes the recurrence, updates the summary ratio, renders empty_state when zero, and shows toast" do
         delete recurrence_path(recurrence), as: :turbo_stream
 
         expect(response).to have_http_status(:ok)
         expect(response.media_type).to eq("text/vnd.turbo-stream.html")
         expect(response.body).to include(%(turbo-stream action="remove" target="recurrence_#{recurrence.id}"))
-        expect(response.body).to include('turbo-stream action="update" target="recurrences_count"')
-        expect(response.body).to include("0 regras")
+        expect(response.body).to include('turbo-stream action="replace" target="recurrences_summary"')
+        expect(response.body).to include("0 de 0")
         expect(response.body).to include('turbo-stream action="update" target="recurrences_list"')
         expect(response.body).to include('id="empty_state"')
         expect(response.body).to include('turbo-stream action="prepend" target="flash_messages"')
         expect(response.body).to include("Regra de recorrência removida.")
       end
 
-      it "localizes recurrences_count in English on Turbo Stream destroy" do
+      it "localizes the summary ratio in English on Turbo Stream destroy" do
         post change_locale_path(locale: "en")
         delete recurrence_path(recurrence), as: :turbo_stream
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include("0 rules")
-        expect(response.body).not_to include("0 regras")
+        expect(response.body).to include("0 of 0")
+        expect(response.body).not_to include("0 de 0")
         expect(response.body).to include("Recurrence rule removed.")
       end
 

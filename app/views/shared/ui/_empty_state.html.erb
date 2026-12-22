@@ -1,6 +1,6 @@
 <%# locals: (title:, description: nil, icon: :document, action_label: nil, action_path: nil, action_data: {}) %>
 <div class="flex flex-col items-center justify-center text-center max-w-sm mx-auto py-8 px-4">
-  <div class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 mb-3">
+  <div class="w-11 h-11 rounded-xl bg-surface-subtle flex items-center justify-center text-fg-secondary mb-3">
     <% case icon.to_sym %>
     <% when :recurrence %>
       <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
@@ -16,9 +16,9 @@
       </svg>
     <% end %>
   </div>
-  <h4 class="text-sm font-semibold text-slate-900 dark:text-slate-100"><%= title %></h4>
+  <h4 class="text-sm font-semibold text-fg-primary"><%= title %></h4>
   <% if description.present? %>
-    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><%= description %></p>
+    <p class="text-xs text-fg-muted mt-1"><%= description %></p>
   <% end %>
   <% if action_label.present? && action_path.present? %>
     <%= link_to action_label, action_path, data: action_data, class: ui_button_classes(variant: :primary, size: :sm, extra: "mt-4") %>
