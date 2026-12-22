@@ -166,7 +166,7 @@ export default class extends Controller {
                   const isEn = document.documentElement.lang === "en"
                   const percentage = value > 0 && rawPct < 0.1
                     ? (isEn ? "< 0.1%" : "< 0,1%")
-                    : `${rawPct.toFixed(1)}%`
+                    : `${isEn ? rawPct.toFixed(1) : rawPct.toFixed(1).replace(".", ",")}%`
                   return ` ${label}: ${this.formatCurrency(value)} (${percentage})`
                 }
               }
