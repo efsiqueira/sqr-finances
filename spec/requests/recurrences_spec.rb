@@ -572,5 +572,61 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
         expect(response).to have_http_status(:not_found)
       end
     end
+
+    describe "Summary & Sidebar Badge Turbo Stream synchronization (PR 3)" do
+      let!(:existing_expense) do
+        create(:recurrence, :expense, user: user, title: "Internet", amount: BigDecimal("100.00"), frequency: "monthly", active: true)
+      end
+
+      it "updates #recurrences_summary and #sidebar_active_recurrences_count on Turbo Stream create" do
+        post recurrences_path, params: {
+          recurrence: {
+            title: "Salário",
+            amount: "4000.00",
+            transaction_type: "income",
+            frequency: "monthly",
+            start_date: Date.current.iso8601,
+            active: true
+          }
+        }, as: :turbo_stream
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include('turbo-stream action="replace" target="recurrences_summary"')
+        expect(response.body).to include('id="recurrences_summary"')
+        expect(response.body).to include("R$ 4.000,00")
+        expect(response.body).to include("R$ 100,00")
+        expect(response.body).to include('<turbo-stream action="update" target="sidebar_active_recurrences_count"><template>2</template></turbo-stream>')
+      end
+
+      it "updates #recurrences_summary and #sidebar_active_recurrences_count on Turbo Stream update (drawer and inline)" do
+        patch recurrence_path(existing_expense), params: {
+          inline: "true",
+          recurrence: { amount: "250.00" }
+        }, as: :turbo_stream
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include('turbo-stream action="replace" target="recurrences_summary"')
+        expect(response.body).to include("R$ 250,00")
+        expect(response.body).to include('<turbo-stream action="update" target="sidebar_active_recurrences_count"><template>1</template></turbo-stream>')
+      end
+
+      it "updates #recurrences_summary and #sidebar_active_recurrences_count on Turbo Stream toggle_active" do
+        patch toggle_active_recurrence_path(existing_expense), as: :turbo_stream
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include('turbo-stream action="replace" target="recurrences_summary"')
+        expect(response.body).to include("0 / 1")
+        expect(response.body).to include('<turbo-stream action="update" target="sidebar_active_recurrences_count"><template>0</template></turbo-stream>')
+      end
+
+      it "updates #recurrences_summary and #sidebar_active_recurrences_count on Turbo Stream destroy" do
+        delete recurrence_path(existing_expense), as: :turbo_stream
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include('turbo-stream action="replace" target="recurrences_summary"')
+        expect(response.body).to include("0 / 0")
+        expect(response.body).to include('<turbo-stream action="update" target="sidebar_active_recurrences_count"><template>0</template></turbo-stream>')
+      end
+    end
   end
 end

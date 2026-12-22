@@ -1,0 +1,17 @@
+<%# locals: (summary:) %>
+<div id="recurrences_summary" class="grid grid-cols-1 sm:grid-cols-3 gap-4" data-has-non-monthly="<%= summary.has_non_monthly %>">
+  <div class="ui-card p-5" data-testid="card-recurrences-income">
+    <p class="text-xs font-semibold text-fg-secondary"><%= t("recurrences.summary.monthly_income", default: "Receita recorrente") %></p>
+    <p class="mt-2 text-2xl font-bold text-positive-fg tabular-nums"><%= format_currency(summary.monthly_income) %></p>
+  </div>
+
+  <div class="ui-card p-5" data-testid="card-recurrences-expense">
+    <p class="text-xs font-semibold text-fg-secondary"><%= t("recurrences.summary.monthly_expense", default: "Custo fixo mensal") %></p>
+    <p class="mt-2 text-2xl font-bold text-negative-fg tabular-nums"><%= format_currency(summary.monthly_expense) %></p>
+  </div>
+
+  <div class="ui-card p-5" data-testid="card-recurrences-active">
+    <p class="text-xs font-semibold text-fg-secondary"><%= t("recurrences.summary.active_rules", default: "Regras ativas") %></p>
+    <p class="mt-2 text-2xl font-bold text-fg-primary tabular-nums"><%= "#{summary.active_count} / #{summary.total_count}" %></p>
+  </div>
+</div>
