@@ -615,7 +615,7 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include('turbo-stream action="replace" target="recurrences_summary"')
-        expect(response.body).to include("0 / 1")
+        expect(response.body).to include("0 de 1")
         expect(response.body).to include('<turbo-stream action="update" target="sidebar_active_recurrences_count"><template>0</template></turbo-stream>')
       end
 
@@ -624,7 +624,7 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include('turbo-stream action="replace" target="recurrences_summary"')
-        expect(response.body).to include("0 / 0")
+        expect(response.body).to include("0 de 0")
         expect(response.body).to include('<turbo-stream action="update" target="sidebar_active_recurrences_count"><template>0</template></turbo-stream>')
       end
     end

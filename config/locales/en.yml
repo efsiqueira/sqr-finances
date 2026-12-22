@@ -341,10 +341,17 @@ en:
       cash: "Cash"
 
   recurrences:
+    summary:
+      monthly_income: "Recurring income"
+      monthly_expense: "Monthly fixed cost"
+      active_rules: "Active rules"
+      active_ratio: "%{active} of %{total}"
+      monthly_estimated: "estimated monthly"
     index:
-      title: "Recurrence Rules"
-      subtitle: "Automate posting of income and expenses with recurring schedules."
-      automation_notice: "Automatic daily scan via Sidekiq Cron (00:05 UTC)"
+      back_to_dashboard: "← Back to Dashboard"
+      title: "Fixed bills & income"
+      subtitle: "Schedule salaries and expenses that repeat automatically."
+      automation_notice: "Automatic daily execution"
       list_title: "Registered Recurrences"
       list_subtitle: "Deletions preserve all past transactions"
       rules_count:
@@ -352,9 +359,9 @@ en:
         other: "%{count} rules"
       empty_title: "No recurrence rules registered"
       empty_desc: "Set up salaries, subscriptions, or fixed bills to automate your entries."
-      new_button: "New Recurrence"
+      new_button: "New Rule"
       empty_cta: "Create first recurrence"
-      fab_label: "Add new recurrence"
+      fab_label: "Add new rule"
     form:
       new_title: "New Recurrence Rule"
       new_subtitle: "Automatic periodic scheduling"
@@ -377,6 +384,7 @@ en:
       payment_label: "Payment:"
       start_label: "Start:"
       end_label: "End:"
+      day_of_month: "%{freq} · Day %{day}"
       pause_action: "Pause"
       resume_action: "Resume"
       delete_confirm: "Are you sure you want to delete this recurrence rule? Past transactions will be preserved."
