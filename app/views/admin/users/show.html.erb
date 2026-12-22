@@ -1,50 +1,46 @@
 <%= render "admin/shared/subnav" %>
 
-<div class="space-y-4">
-  <!-- Back Link -->
+<div class="space-y-4 sm:space-y-5">
   <div>
-    <%= link_to admin_users_path, class: "inline-flex items-center gap-1.5 text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline" do %>
-      <span><%= t("admin.users.back_to_users") %></span>
-    <% end %>
+    <%= link_to t("admin.users.back_to_users"), admin_users_path, class: "inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary hover:underline" %>
   </div>
 
-  <!-- User Hero Header Card -->
-  <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+  <!-- User Header Card -->
+  <div class="ui-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div class="flex items-center gap-3.5 min-w-0">
-      <div class="w-12 h-12 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-extrabold text-base flex items-center justify-center shadow-xs flex-shrink-0">
+      <div class="w-12 h-12 rounded-xl bg-admin-accent-bg text-admin-accent-fg border border-border-default font-display font-bold text-base flex items-center justify-center shrink-0">
         <%= @user.initials %>
       </div>
       <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate"><%= @user.name %></h2>
+        <div class="flex items-center flex-wrap gap-2">
+          <h2 class="font-display text-lg font-bold text-fg-primary truncate"><%= @user.name %></h2>
           <% if @user.admin? %>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-purple-100 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-              <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span> <%= t("admin.users.role_admin") %>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-admin-accent-bg text-admin-accent-fg border border-border-default">
+              <%= t("admin.users.role_admin") %>
             </span>
           <% else %>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-subtle text-fg-secondary">
               <%= t("admin.users.role_regular") %>
             </span>
           <% end %>
           <%= plan_badge(@user.plan) %>
         </div>
-        <div class="text-xs text-slate-400 dark:text-slate-500 mt-0.5 truncate">
+        <div class="text-xs text-fg-muted mt-0.5 truncate">
           @<%= @user.username %> &bull; <%= @user.email %> &bull; <%= t("admin.users.registered_at", date: l(@user.created_at, format: :default)) %>
         </div>
       </div>
     </div>
 
-    <!-- Actions -->
-    <div class="flex items-center gap-2 flex-shrink-0">
+    <div class="flex items-center gap-2 shrink-0">
       <% if @user != Current.user %>
         <%= button_to toggle_admin_admin_user_path(@user),
                       method: :patch,
                       data: { turbo_confirm: @user.admin? ? t("admin.users.confirm_revoke", name: @user.name) : t("admin.users.confirm_promote", name: @user.name) },
-                      class: "px-3.5 py-2 text-xs font-semibold rounded-lg #{ @user.admin? ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-200 dark:border-amber-800' : 'bg-purple-600 hover:bg-purple-700 text-white shadow-xs' } transition-all cursor-pointer" do %>
+                      class: "h-10 px-4 text-xs font-semibold rounded-full transition-colors cursor-pointer #{ @user.admin? ? 'bg-warning-bg text-warning-fg hover:opacity-90' : 'bg-brand-primary text-white dark:text-[#090E17] hover:bg-brand-primary-hover' }" do %>
           <%= @user.admin? ? t("admin.users.revoke_admin") : t("admin.users.promote_admin") %>
         <% end %>
       <% else %>
-        <span class="px-3 py-1.5 text-xs font-semibold text-slate-400 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
+        <span class="h-9 px-3.5 inline-flex items-center text-xs font-semibold text-fg-muted bg-surface-subtle rounded-full border border-border-default">
           <%= t("admin.users.your_account") %>
         </span>
       <% end %>
@@ -52,94 +48,77 @@
   </div>
 
   <!-- User Financial KPI Metrics -->
-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-    <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
-      <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Receitas</div>
-      <div class="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">
-        <%= format_currency(@total_income) %>
-      </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+    <div class="ui-card p-4 sm:p-5">
+      <div class="text-xs font-semibold text-fg-muted uppercase tracking-wider"><%= t("admin.users.show.total_income") %></div>
+      <div class="font-display text-xl font-bold text-positive-fg mt-1.5 tabular-nums"><%= format_currency(@total_income) %></div>
     </div>
 
-    <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
-      <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Despesas</div>
-      <div class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
-        <%= format_currency(@total_expense) %>
-      </div>
+    <div class="ui-card p-4 sm:p-5">
+      <div class="text-xs font-semibold text-fg-muted uppercase tracking-wider"><%= t("admin.users.show.total_expense") %></div>
+      <div class="font-display text-xl font-bold text-fg-primary mt-1.5 tabular-nums"><%= format_currency(@total_expense) %></div>
     </div>
 
-    <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
-      <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Saldo Histórico</div>
-      <div class="text-lg sm:text-xl font-bold mt-1 tabular-nums <%= @balance.negative? ? 'text-rose-600 dark:text-rose-400' : 'text-blue-600 dark:text-blue-400' %>">
+    <div class="ui-card p-4 sm:p-5">
+      <div class="text-xs font-semibold text-fg-muted uppercase tracking-wider"><%= t("admin.users.show.historical_balance") %></div>
+      <div class="font-display text-xl font-bold mt-1.5 tabular-nums <%= @balance.negative? ? 'text-negative-fg' : 'text-brand-primary' %>">
         <%= format_currency(@balance) %>
       </div>
     </div>
 
-    <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
-      <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Movimentações / Recorrências</div>
-      <div class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
-        <%= @transactions_count %> / <%= @recurrences_count %>
-      </div>
+    <div class="ui-card p-4 sm:p-5">
+      <div class="text-xs font-semibold text-fg-muted uppercase tracking-wider"><%= t("admin.users.show.transactions_recurrences") %></div>
+      <div class="font-display text-xl font-bold text-fg-primary mt-1.5 tabular-nums"><%= @transactions_count %> / <%= @recurrences_count %></div>
     </div>
   </div>
 
-  <!-- Subscription Plan & Features Management Card -->
-  <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-2xs overflow-hidden"
+  <!-- Subscription Plan & Features Management -->
+  <div class="ui-card overflow-hidden"
        data-controller="plan-override"
        data-plan-override-plans-value="<%= @available_plans.to_h { |p| [p.id.to_s, p.features] }.to_json %>">
-    <div class="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
-          </svg>
-        </div>
-        <div>
-          <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <%= t("admin.users.plan_card.title") %>
-            <%= plan_badge(@user.plan) %>
-          </h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"><%= t("admin.users.plan_card.subtitle") %></p>
-        </div>
+    <div class="p-4 sm:p-5 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h3 class="text-sm font-bold text-fg-primary flex items-center flex-wrap gap-2">
+          <%= t("admin.users.plan_card.title") %>
+          <%= plan_badge(@user.plan) %>
+        </h3>
+        <p class="text-xs text-fg-muted mt-0.5"><%= t("admin.users.plan_card.subtitle") %></p>
       </div>
 
       <div class="flex items-center gap-2">
         <% if @user.custom_features_override? %>
-          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> <%= t("admin.users.plan_card.customized_badge") %>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning-fg">
+            <%= t("admin.users.plan_card.customized_badge") %>
           </span>
-          <%= button_to admin_user_path(@user, reset_features: true),
+          <%= button_to t("admin.users.plan_card.reset_button"),
+                        admin_user_path(@user, reset_features: true),
                         method: :patch,
                         data: { turbo_confirm: t("admin.users.plan_card.confirm_reset") },
-                        class: "px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer" do %>
-            <%= t("admin.users.plan_card.reset_button") %>
-          <% end %>
+                        class: ui_button_classes(variant: :secondary, size: :sm) %>
         <% else %>
-          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> <%= t("admin.users.plan_card.plan_defaults_badge") %>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-positive-bg text-positive-fg">
+            <%= t("admin.users.plan_card.plan_defaults_badge") %>
           </span>
         <% end %>
       </div>
     </div>
 
     <%= form_with model: @user, url: admin_user_path(@user), method: :patch, class: "p-4 sm:p-5 space-y-5" do |f| %>
-      <!-- Plan Selector Radio Cards -->
       <div>
-        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
-          <%= t("admin.users.plan_card.plan_label") %>
-        </label>
+        <span class="block text-xs font-semibold uppercase tracking-wider text-fg-muted mb-2.5"><%= t("admin.users.plan_card.plan_label") %></span>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <% @available_plans.each do |plan| %>
-            <label class="relative flex flex-col p-3.5 rounded-xl border cursor-pointer transition-all has-checked:border-blue-600 has-checked:ring-2 has-checked:ring-blue-600/20 has-checked:bg-blue-50/30 dark:has-checked:bg-blue-950/20 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900/60">
-              <div class="flex items-center justify-between gap-2 mb-1.5">
-                <span class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <%= f.radio_button :plan_id, plan.id, class: "text-blue-600 focus:ring-blue-500 dark:focus:ring-blue-400 cursor-pointer", data: { action: "change->plan-override#onPlanChange", plan_override_target: "planRadio" } %>
+            <label class="relative flex flex-col p-3.5 rounded-2xl border cursor-pointer transition-colors has-checked:border-brand-primary has-checked:bg-brand-soft-bg/40 border-border-default hover:border-border-strong bg-surface-card">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-bold text-sm text-fg-primary flex items-center gap-2">
+                  <%= f.radio_button :plan_id, plan.id, class: "accent-[var(--brand-primary)] cursor-pointer", data: { action: "change->plan-override#onPlanChange", plan_override_target: "planRadio" } %>
                   <%= t("plans.names.#{plan.key}", default: plan.name) %>
                 </span>
-                <span class="text-xs font-extrabold text-blue-600 dark:text-blue-400 tabular-nums">
+                <span class="text-xs font-bold text-brand-primary tabular-nums">
                   <%= plan.price_cents.zero? ? t("plans.names.free", default: "Free") : format_currency(plan.price) %>
                 </span>
               </div>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+              <p class="text-xs text-fg-muted leading-snug">
                 <%= t("plans.descriptions.#{plan.key}", default: plan.description) %>
               </p>
             </label>
@@ -147,31 +126,28 @@
         </div>
       </div>
 
-      <!-- Features Control Section -->
-      <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+      <div class="pt-4 border-t border-border-subtle space-y-3">
         <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"><%= t("admin.users.plan_card.features_title") %></h4>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400"><%= t("admin.users.plan_card.features_subtitle") %></p>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-fg-muted"><%= t("admin.users.plan_card.features_title") %></h4>
+          <p class="text-xs text-fg-muted mt-0.5"><%= t("admin.users.plan_card.features_subtitle") %></p>
         </div>
 
-        <!-- Custom Override Toggle Checkbox -->
-        <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 flex items-start gap-2.5">
+        <label class="p-3.5 rounded-2xl bg-surface-subtle border border-border-default flex items-start gap-2.5 cursor-pointer">
           <%= f.check_box :custom_features_enabled,
                           { checked: @user.custom_features_override?,
-                            class: "mt-0.5 rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500 dark:focus:ring-blue-400 cursor-pointer",
+                            class: "mt-0.5 accent-[var(--brand-primary)] cursor-pointer",
                             data: { plan_override_target: "overrideCheckbox", action: "change->plan-override#toggleOverride" } },
                           "1", "0" %>
           <div class="text-xs">
-            <%= f.label :custom_features_enabled, t("admin.users.plan_card.override_checkbox"), class: "font-semibold text-slate-900 dark:text-white cursor-pointer select-none" %>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5"><%= t("admin.users.plan_card.override_hint") %></p>
+            <span class="font-semibold text-fg-primary"><%= t("admin.users.plan_card.override_checkbox") %></span>
+            <p class="text-fg-muted mt-0.5"><%= t("admin.users.plan_card.override_hint") %></p>
           </div>
-        </div>
+        </label>
 
-        <!-- Checkboxes for each feature -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1" data-plan-override-target="featuresContainer">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5" data-plan-override-target="featuresContainer">
           <% Plan::AVAILABLE_FEATURES.each do |feature| %>
             <% is_enabled = @user.can_use_feature?(feature) %>
-            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900/60 cursor-pointer transition-colors">
+            <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-border-default hover:border-border-strong bg-surface-card cursor-pointer transition-colors">
               <input type="checkbox"
                      name="user[features][]"
                      value="<%= feature %>"
@@ -179,97 +155,85 @@
                      <%= 'checked' if is_enabled %>
                      data-plan-override-target="featureCheckbox"
                      data-feature-key="<%= feature %>"
-                     class="mt-0.5 rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-blue-500 dark:focus:ring-blue-400 cursor-pointer">
+                     class="mt-0.5 accent-[var(--brand-primary)] cursor-pointer">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-semibold text-slate-900 dark:text-white"><%= t("plans.features.#{feature}") %></span>
-                  <span class="text-[9px] font-mono uppercase tracking-wider text-slate-400 dark:text-slate-500"><%= feature %></span>
+                  <span class="text-xs font-semibold text-fg-primary"><%= t("plans.features.#{feature}") %></span>
+                  <span class="text-xs font-mono text-fg-muted"><%= feature %></span>
                 </div>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
-                  <%= t("plans.features.#{feature}_desc") %>
-                </p>
+                <p class="text-xs text-fg-muted leading-snug mt-0.5"><%= t("plans.features.#{feature}_desc") %></p>
               </div>
             </label>
           <% end %>
         </div>
       </div>
 
-      <!-- Submit Button -->
-      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end">
-        <%= f.submit t("admin.users.plan_card.save_button"), class: "px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 rounded-lg shadow-xs hover:shadow transition-all cursor-pointer" %>
+      <div class="pt-3 border-t border-border-subtle flex items-center justify-end">
+        <%= f.submit t("admin.users.plan_card.save_button"), class: ui_button_classes(variant: :primary, size: :md, extra: "px-5") %>
       </div>
     <% end %>
   </div>
 
-  <!-- Split Grid: User's Recent Transactions & Recurrences -->
+  <!-- Split Grid: User Recent Transactions & Recurrences -->
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-    <!-- Transactions Card -->
-    <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-2xs overflow-hidden">
-      <div class="p-4 border-b border-slate-100 dark:border-slate-800">
-        <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-          <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6" />
-          </svg>
-          <span>Últimas Movimentações (<%= @recent_transactions.size %> de <%= @transactions_count %>)</span>
+    <div class="ui-card overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-border-subtle">
+        <h3 class="text-sm font-bold text-fg-primary">
+          <%= t("admin.users.show.recent_transactions_title", shown: @recent_transactions.size, total: @transactions_count) %>
         </h3>
       </div>
 
-      <div class="divide-y divide-slate-100 dark:divide-slate-800">
+      <div class="divide-y divide-border-subtle">
         <% if @recent_transactions.any? %>
-          <% @recent_transactions.each do |t| %>
-            <div class="p-3.5 flex items-center justify-between hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
+          <% @recent_transactions.each do |tx| %>
+            <div class="px-5 py-3.5 flex items-center justify-between gap-3">
               <div class="min-w-0">
-                <div class="text-xs font-semibold text-slate-900 dark:text-white truncate"><%= t.title %></div>
-                <div class="text-[11px] text-slate-400"><%= t.occurred_at.strftime("%d/%m/%Y") %> &bull; <%= t.payment_method || (t.income? ? 'Receita' : '-') %></div>
-              </div>
-
-              <div class="text-right flex-shrink-0">
-                <div class="text-xs font-bold tabular-nums <%= t.income? ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-slate-100' %>">
-                  <%= t.income? ? '+' : '-' %> <%= format_currency(t.amount) %>
+                <div class="text-sm font-semibold text-fg-primary truncate"><%= tx.title %></div>
+                <div class="text-xs text-fg-muted">
+                  <%= l(tx.occurred_at.to_date) %> &bull;
+                  <%= tx.payment_method.present? ? t("transactions.payment_methods.#{tx.payment_method}", default: tx.payment_method) : (tx.income? ? t("transactions.types.income_badge") : "-") %>
                 </div>
+              </div>
+              <div class="text-sm font-bold tabular-nums shrink-0 <%= tx.income? ? 'text-positive-fg' : 'text-fg-primary' %>">
+                <%= tx.income? ? '+' : '-' %> <%= format_currency(tx.amount) %>
               </div>
             </div>
           <% end %>
         <% else %>
-          <div class="p-6 text-center text-xs text-slate-400">Nenhuma movimentação cadastrada por este usuário.</div>
+          <%= render "shared/ui/empty_state", title: t("admin.users.show.no_transactions"), icon: :document %>
         <% end %>
       </div>
     </div>
 
-    <!-- Recurrences Card -->
-    <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 shadow-2xs overflow-hidden">
-      <div class="p-4 border-b border-slate-100 dark:border-slate-800">
-        <h3 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-          <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
-          </svg>
-          <span>Regras de Recorrência (<%= @recurrences.size %> de <%= @recurrences_count %>)</span>
+    <div class="ui-card overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-border-subtle">
+        <h3 class="text-sm font-bold text-fg-primary">
+          <%= t("admin.users.show.recurrences_title", shown: @recurrences.size, total: @recurrences_count) %>
         </h3>
       </div>
 
-      <div class="divide-y divide-slate-100 dark:divide-slate-800">
+      <div class="divide-y divide-border-subtle">
         <% if @recurrences.any? %>
           <% @recurrences.each do |r| %>
-            <div class="p-3.5 flex items-center justify-between hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
+            <div class="px-5 py-3.5 flex items-center justify-between gap-3">
               <div class="min-w-0">
-                <div class="text-xs font-semibold text-slate-900 dark:text-white truncate"><%= r.title %></div>
-                <div class="text-[11px] text-slate-400">
-                  <%= r.frequency == 'monthly' ? 'Mensal' : (r.frequency == 'weekly' ? 'Semanal' : 'Anual') %> &bull; Início <%= r.start_date.strftime("%d/%m/%Y") %>
+                <div class="text-sm font-semibold text-fg-primary truncate"><%= r.title %></div>
+                <div class="text-xs text-fg-muted">
+                  <%= t("recurrences.frequencies.#{r.frequency}", default: r.frequency) %> &bull; <%= t("admin.users.show.start_date", date: l(r.start_date)) %>
                 </div>
               </div>
-
-              <div class="text-right flex-shrink-0">
-                <div class="text-xs font-bold tabular-nums <%= r.income? ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-slate-100' %>">
+              <div class="text-right shrink-0">
+                <div class="text-sm font-bold tabular-nums <%= r.income? ? 'text-positive-fg' : 'text-fg-primary' %>">
                   <%= format_currency(r.amount) %>
                 </div>
-                <span class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-semibold <%= r.active? ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-500' %>">
-                  <%= r.active? ? 'Ativa' : 'Pausada' %>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold <%= r.active? ? 'bg-positive-bg text-positive-fg' : 'bg-surface-subtle text-fg-muted' %>">
+                  <%= r.active? ? t("recurrences.card.status_active") : t("recurrences.card.status_paused") %>
                 </span>
               </div>
             </div>
           <% end %>
         <% else %>
-          <div class="p-6 text-center text-xs text-slate-400">Nenhuma regra de recorrência cadastrada por este usuário.</div>
+          <%= render "shared/ui/empty_state", title: t("admin.users.show.no_recurrences"), icon: :recurrence %>
         <% end %>
       </div>
     </div>

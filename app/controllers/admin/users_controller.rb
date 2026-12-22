@@ -5,7 +5,7 @@ module Admin
     before_action :set_user, only: %i[show toggle_admin update]
 
     def index
-      users = User.all.order(created_at: :desc)
+      users = User.includes(:plan).order(created_at: :desc)
 
       if params[:q].present?
         users = users.search(params[:q])
@@ -19,6 +19,9 @@ module Admin
 
       @pagination = Pagination.new(users, page: params[:page], per_page: 20)
       @users = @pagination.records
+      user_ids = @users.map(&:id)
+      @transactions_counts = Transaction.where(user_id: user_ids).group(:user_id).count
+      @recurrences_counts = Recurrence.not_deleted.where(user_id: user_ids).group(:user_id).count
     end
 
     def show
@@ -52,7 +55,7 @@ module Admin
       else
         load_user_metrics
         @available_plans = Plan.order(:price_cents)
-        render :show, status: :unprocessable_entity
+        render :show, status: :unprocessable_content
       end
     end
 
@@ -65,7 +68,11 @@ module Admin
       new_admin_state = !@user.admin?
       @user.update!(admin: new_admin_state)
 
-      action_label = new_admin_state ? "promovido a Administrador" : "alterado para Usuário comum"
+      action_label = if new_admin_state
+        I18n.t("flash.admin.users.actions.promoted", default: "promovido a Administrador")
+      else
+        I18n.t("flash.admin.users.actions.demoted", default: "alterado para Usuário comum")
+      end
       redirect_back fallback_location: admin_users_path, notice: I18n.t("flash.admin.users.status_updated", name: @user.name, action: action_label, default: "Usuário #{@user.name} foi #{action_label} com sucesso.")
     end
 
