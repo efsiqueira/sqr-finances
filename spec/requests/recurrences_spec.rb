@@ -141,15 +141,28 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
           expect(created.payment_method).to be_nil
         end
 
-        it "responds with Turbo Stream prepending the recurrence and resetting the form" do
+        it "responds with Turbo Stream prepending the recurrence, resetting the form, and showing flash toast" do
           post recurrences_path, params: valid_expense_params, as: :turbo_stream
 
           expect(response).to have_http_status(:ok)
           expect(response.media_type).to eq("text/vnd.turbo-stream.html")
           expect(response.body).to include('turbo-stream action="prepend" target="recurrences_list"')
-          expect(response.body).to include('turbo-stream action="replace" target="recurrence_form_container"')
+          expect(response.body).to include('turbo-stream action="update" target="recurrence_form_container"')
           expect(response.body).to include('turbo-stream action="update" target="recurrences_count"')
+          expect(response.body).to include("1 regra")
+          expect(response.body).to include('turbo-stream action="prepend" target="flash_messages"')
+          expect(response.body).to include("Regra de recorrência criada.")
           expect(response.body).to include("Condomínio")
+        end
+
+        it "localizes recurrences_count in English on Turbo Stream create" do
+          post change_locale_path(locale: "en")
+          post recurrences_path, params: valid_expense_params, as: :turbo_stream
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include("1 rule")
+          expect(response.body).not_to include("1 regras")
+          expect(response.body).to include("Recurrence rule created.")
         end
 
         it "supports weekly and yearly frequencies" do
@@ -216,6 +229,7 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
           expect(response.body).to include('<turbo-stream action="update" target="recurrence_form_container">')
           expect(response.body).to include('data-controller="scroll-to"')
           expect(response.body).to include("Valor deve ser maior que 0")
+          expect(response.body).to include('value="Inválido"')
         end
 
         it "rejects end_date earlier than start_date with 422 Unprocessable Entity" do
@@ -256,6 +270,17 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
       end
     end
 
+    describe "GET /recurrences/new" do
+      it "renders the new recurrence form inside recurrence_form_container with drawer hooks" do
+        get new_recurrence_path
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include('<turbo-frame id="recurrence_form_container">')
+        expect(response.body).to include('id="recurrence_drawer_title"')
+        expect(response.body).to include("turbo:submit-end-&gt;drawer#handleSubmitEnd")
+      end
+    end
+
     describe "GET /recurrences/:id/edit" do
       let!(:recurrence) { create(:recurrence, user: user, title: "Internet Fibra") }
 
@@ -285,7 +310,7 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
         expect(recurrence.amount).to eq(BigDecimal("185.30"))
       end
 
-      it "responds with Turbo Stream replacing the recurrence element" do
+      it "responds with Turbo Stream replacing the recurrence element and emitting toast" do
         patch recurrence_path(recurrence), params: {
           recurrence: { title: "Energia Solar" }
         }, as: :turbo_stream
@@ -293,6 +318,8 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
         expect(response).to have_http_status(:ok)
         expect(response.media_type).to eq("text/vnd.turbo-stream.html")
         expect(response.body).to include(%(turbo-stream action="replace" target="recurrence_#{recurrence.id}"))
+        expect(response.body).to include('turbo-stream action="prepend" target="flash_messages"')
+        expect(response.body).to include("Regra de recorrência atualizada.")
         expect(response.body).to include("Energia Solar")
       end
 
@@ -403,13 +430,16 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
         }.to change { recurrence.reload.active }.from(false).to(true)
       end
 
-      it "renders update Turbo Stream template" do
+      it "renders toggle_active Turbo Stream replacing only the card with toast and preserving recurrence_form_container" do
         patch toggle_active_recurrence_path(recurrence), as: :turbo_stream
 
         expect(response).to have_http_status(:ok)
         expect(response.media_type).to eq("text/vnd.turbo-stream.html")
         expect(response.body).to include(%(turbo-stream action="replace" target="recurrence_#{recurrence.id}"))
         expect(response.body).to include("Pausada")
+        expect(response.body).to include('turbo-stream action="prepend" target="flash_messages"')
+        expect(response.body).to include("Status da recorrência atualizado.")
+        expect(response.body).not_to include('target="recurrence_form_container"')
       end
     end
 
@@ -460,13 +490,28 @@ RSpec.describe "Recurrences CRUD and Lifecycle (RecurrencesController)", type: :
         expect(Transaction.find(past_transaction_2.id).amount).to eq(past_transaction_2.amount)
       end
 
-      it "removes the recurrence and updates recurrences_count via Turbo Stream" do
+      it "removes the recurrence, updates recurrences_count with i18n, renders empty_state when zero, and shows toast" do
         delete recurrence_path(recurrence), as: :turbo_stream
 
         expect(response).to have_http_status(:ok)
         expect(response.media_type).to eq("text/vnd.turbo-stream.html")
         expect(response.body).to include(%(turbo-stream action="remove" target="recurrence_#{recurrence.id}"))
         expect(response.body).to include('turbo-stream action="update" target="recurrences_count"')
+        expect(response.body).to include("0 regras")
+        expect(response.body).to include('turbo-stream action="update" target="recurrences_list"')
+        expect(response.body).to include('id="empty_state"')
+        expect(response.body).to include('turbo-stream action="prepend" target="flash_messages"')
+        expect(response.body).to include("Regra de recorrência removida.")
+      end
+
+      it "localizes recurrences_count in English on Turbo Stream destroy" do
+        post change_locale_path(locale: "en")
+        delete recurrence_path(recurrence), as: :turbo_stream
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("0 rules")
+        expect(response.body).not_to include("0 regras")
+        expect(response.body).to include("Recurrence rule removed.")
       end
 
       it "responds with Turbo Stream removing the recurrence row" do

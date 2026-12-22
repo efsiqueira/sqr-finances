@@ -323,7 +323,10 @@ en:
         one: "1 rule"
         other: "%{count} rules"
       empty_title: "No recurrence rules registered"
-      empty_desc: "Fill out the form on the side to set up salaries, subscriptions, or fixed bills."
+      empty_desc: "Set up salaries, subscriptions, or fixed bills to automate your entries."
+      new_button: "New Recurrence"
+      empty_cta: "Create first recurrence"
+      fab_label: "Add new recurrence"
     form:
       new_title: "New Recurrence Rule"
       new_subtitle: "Automatic periodic scheduling"

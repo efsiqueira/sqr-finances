@@ -125,7 +125,7 @@ RSpec.describe "Internationalization (i18n) and Locale Switcher", type: :request
       get recurrences_path
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Recurrence Rules")
-      expect(response.body).to include("New Recurrence Rule")
+      expect(response.body).to include("New Recurrence")
       expect(response.body).to include("Registered Recurrences")
     end
 

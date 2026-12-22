@@ -373,7 +373,10 @@ pt-BR:
         one: "1 regra"
         other: "%{count} regras"
       empty_title: "Nenhuma regra de recorrência cadastrada"
-      empty_desc: "Preencha o formulário ao lado para configurar salários, assinaturas ou despesas fixas."
+      empty_desc: "Cadastre salários, assinaturas ou despesas fixas para automatizar seus lançamentos."
+      new_button: "Nova Recorrência"
+      empty_cta: "Criar primeira recorrência"
+      fab_label: "Adicionar nova recorrência"
     form:
       new_title: "Nova Regra de Recorrência"
       new_subtitle: "Agendamento periódico automático"
