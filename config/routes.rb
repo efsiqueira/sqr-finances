@@ -26,7 +26,12 @@ Rails.application.routes.draw do
     patch :toggle_active, on: :member
   end
 
-  resources :transactions, only: %i[new create edit update destroy]
+  resources :transactions, only: %i[new create edit update destroy] do
+    collection do
+      delete :bulk_destroy
+      patch :bulk_update
+    end
+  end
 
   resource :profile, only: %i[edit update]
 

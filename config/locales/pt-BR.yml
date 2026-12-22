@@ -600,6 +600,18 @@ pt-BR:
       created: "Movimentação registrada."
       updated: "Movimentação atualizada."
       destroyed: "Movimentação excluída."
+      bulk_destroyed:
+        one: "1 movimentação excluída."
+        other: "%{count} movimentações excluídas."
+      bulk_updated:
+        one: "1 movimentação atualizada."
+        other: "%{count} movimentações atualizadas."
+      bulk_errors:
+        empty_selection: "Selecione ao menos uma movimentação."
+        not_found_or_empty: "Nenhuma movimentação válida encontrada para a ação."
+        invalid_attributes: "Selecione uma alteração válida para aplicar em lote."
+        payment_method_required: "Informe uma forma de pagamento válida ao alterar para Saída."
+        no_eligible_expenses: "A forma de pagamento só pode ser alterada em movimentações do tipo Saída."
     recurrences:
       created: "Regra de recorrência criada."
       updated: "Regra de recorrência atualizada."

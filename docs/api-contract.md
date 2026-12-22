@@ -17,15 +17,15 @@ Este documento especifica as rotas, parâmetros, Turbo Frames, Turbo Streams, c�
 ### Query Parameters Aceitos
 | Parâmetro | Valores / Formato | Default | Comportamento |
 |---|---|---|---|
-| `period` | `day` \| `month` \| `year` \| `custom` | `session[:dashboard_period]` ou `"month"` | Seleciona granularidade e persiste na sessão. Valores inválidos caem em `"month"`. |
+| `period` | `day` | `month` | `year` | `custom` | `session[:dashboard_period]` ou `"month"` | Seleciona granularidade e persiste na sessão. Valores inválidos caem em `"month"`. |
 | `date` | `YYYY-MM-DD` (ISO-8601) | `session[:dashboard_ref_date]` ou `Date.current` | Data âncora usada para calcular o intervalo (`day`/`month`/`year`) e exposta na view como `@ref_date`. |
 | `start_date` | `YYYY-MM-DD` (ISO-8601) | `session[:dashboard_start_date]` ou início do mês de `@ref_date` | Usado quando `period=custom`. |
 | `end_date` | `YYYY-MM-DD` (ISO-8601) | `session[:dashboard_end_date]` ou fim do mês de `@ref_date` | Usado quando `period=custom`. Se `end_date < start_date`, faz fallback para o mês atual com `@filter_error`. Se `(end_date - start_date) > 365`, clampa em `start_date + 365.days` com `@filter_error` (`RF-007`). |
 | `query` | string livre | `nil` | Busca case-insensitive por título da transação. |
-| `transaction_type` | `all` \| `income` \| `expense` | `"all"` | Filtro por tipo. |
-| `payment_method` | `all` \| `pix` \| `debit` \| `boleto` \| `cash` | `"all"` | Filtro por forma de pagamento. |
-| `sort` | `date_desc` \| `date_asc` \| `amount_desc` \| `amount_asc` \| `title_asc` \| `title_desc` | `"date_desc"` | Ordenação do extrato. |
-| `group_by` | `none` \| `day` \| `month` | `"none"` | Agrupamento do extrato com subtotais. |
+| `transaction_type` | `all` | `income` | `expense` | `"all"` | Filtro por tipo. |
+| `payment_method` | `all` | `pix` | `debit` | `boleto` | `cash` | `"all"` | Filtro por forma de pagamento. |
+| `sort` | `date_desc` | `date_asc` | `amount_desc` | `amount_asc` | `title_asc` | `title_desc` | `"date_desc"` | Ordenação do extrato. |
+| `group_by` | `none` | `day` | `month` | `"none"` | Agrupamento do extrato com subtotais. |
 | `page` | inteiro `>= 1` | `1` | Paginação (25 registros/página). |
 
 ### Variáveis de Instância e Helpers Disponíveis na View
@@ -54,6 +54,8 @@ Este documento especifica as rotas, parâmetros, Turbo Frames, Turbo Streams, c�
 | `GET` | `/transactions/:id/edit` | `edit_transaction_path(tx)` | Carrega formulário de edição dentro de `turbo-frame#transaction_form_container` (`404` se outro tenant). |
 | `PATCH` | `/transactions/:id` | `transaction_path(tx)` | Atualiza transação. Aceita query/body `inline=true` para edição inline na listagem. |
 | `DELETE` | `/transactions/:id` | `transaction_path(tx)` | Exclui transação (`404` se outro tenant). |
+| `DELETE` | `/transactions/bulk_destroy` | `bulk_destroy_transactions_path` | Exclui movimentações selecionadas em lote (`Transactions::BulkActionService.destroy`), isolado por `Current.user`. |
+| `PATCH` | `/transactions/bulk_update` | `bulk_update_transactions_path` | Atualiza tipo e/ou forma de pagamento em lote (`Transactions::BulkActionService.update`), isolado por `Current.user`. |
 
 ### Respostas Turbo Stream (`Accept: text/vnd.turbo-stream.html`)
 
@@ -68,6 +70,44 @@ Este documento especifica as rotas, parâmetros, Turbo Frames, Turbo Streams, c�
 | `DELETE /transactions/:id` (sucesso) | `200 OK` | `remove dom_id(@transaction)`, se total restante `== 0` executa `update #transactions_table_body` com `transactions/_empty_state` (`#empty_transactions_row`), `replace #dashboard_metrics`, `replace #dashboard_charts`, `update #transactions_count`, `prepend #flash_messages` (`shared/ui/flash_toast`). |
 
 > **Atenção para o Frontend Engineer (`transactions/_empty_state.html.erb`):** ao migrar `_list.html.erb` para Single-DOM Responsive Grid (`ADR-014` — Onda 3), atualize apenas `app/views/transactions/_empty_state.html.erb` de `<tr id="empty_transactions_row"><td colspan="6">...` para `<div id="empty_transactions_row">...`; tanto `_list.html.erb` quanto `destroy.turbo_stream.erb` já consomem esse único partial.
+
+### Ações em Lote — Floating Bulk Action Dock (`PR 3` · Penpot)
+
+#### `DELETE /transactions/bulk_destroy` (`bulk_destroy_transactions_path`)
+- **Autenticação / Isolamento (`ADR-008`):** exige usuário autenticado (`302` → `/login` se deslogado). Opera estritamente sobre `Current.user.transactions.where(id: sanitized_ids)` dentro de `ActiveRecord::Base.transaction`, anulando vínculos em `recurrence_executions` antes da remoção. IDs de outros tenants são ignorados silenciosamente; se nenhum registro válido pertencer a `Current.user`, retorna `422` sem vazar existência.
+- **Entrada:**
+  - `transaction_ids[]`: array de IDs positivos (sanitizados e deduplicados no servidor).
+  - Parâmetros de contexto opcionais para preservar o estado atual do extrato: `period`, `date`, `start_date`, `end_date`, `query`, `transaction_type`, `payment_method`, `sort`, `group_by`, `page`.
+- **Sucesso (`200 OK` Turbo Stream / `303 See Other` HTML):**
+  - Turbo Stream:
+    - `update #transactions_list` com `transactions/_list` (preserva o `<turbo-frame id="transactions_list">`, recalcula paginação com clamp automático para última página válida, mantém links de paginação apontando para `GET /dashboard?...` via `pagination_query_params` (`base_route: :dashboard`) e reseta o estado visual do Bulk Dock).
+    - `replace #dashboard_metrics` com `dashboard/_metrics`.
+    - `replace #dashboard_charts` com `dashboard/_charts`.
+    - `prepend #flash_messages` com `shared/ui/flash_toast` (`type: :notice`, chave `flash.transactions.bulk_destroyed` com pluralização `one`/`other`).
+  - HTML: redireciona `303 See Other` para `dashboard_path(context_params)` com `flash[:notice]`.
+  - Telemetria: `TelemetryService.capture("transactions_bulk_deleted", { count: affected_count })`.
+- **Erros (`422 Unprocessable Content`):**
+  - `empty_selection` (`transaction_ids` vazio/inválido) ou `not_found_or_empty` (nenhum ID válido do usuário).
+  - Turbo Stream: `prepend #flash_messages` com `shared/ui/flash_toast` (`type: :alert`, chaves `flash.transactions.bulk_errors.*`).
+  - HTML: renderiza `dashboard/index` com `flash.now[:alert]` e status `422`.
+
+#### `PATCH /transactions/bulk_update` (`bulk_update_transactions_path`)
+- **Autenticação / Isolamento (`ADR-008`):** mesmas garantias de `bulk_destroy` (escopo estrito em `Current.user` + transação ACID).
+- **Entrada (sem colisão com filtros do extrato):**
+  - `transaction_ids[]`: array de IDs positivos.
+  - Payload de alteração (preferencialmente aninhado sob `bulk[...]` para não colidir com os filtros `transaction_type` e `payment_method` do extrato):
+    - `bulk[transaction_type]`: `"income"` | `"expense"` (ou alias plano `bulk_transaction_type`).
+    - `bulk[payment_method]`: `"pix"` | `"debit"` | `"boleto"` | `"cash"` (ou alias plano `bulk_payment_method`).
+  - Parâmetros de contexto opcionais do extrato: `period`, `date`, `start_date`, `end_date`, `query`, `transaction_type`, `payment_method`, `sort`, `group_by`, `page`.
+- **Regras de Domínio (`Transactions::BulkActionService`):**
+  - Alterar para `bulk[transaction_type] = "income"` limpa `payment_method = nil` em todos os registros selecionados.
+  - Alterar para `bulk[transaction_type] = "expense"` exige `bulk[payment_method]` válido (`pix` | `debit` | `boleto` | `cash`); caso contrário retorna `422` (`payment_method_required`).
+  - Enviar apenas `bulk[payment_method]` atualiza somente as movimentações selecionadas com `transaction_type == "expense"` (preservando `income` intactas); se nenhuma selecionada for `expense`, retorna `422` (`no_eligible_expenses`).
+  - Atributos fora da whitelist (`transaction_type`, `payment_method`), valores inválidos ou `bulk` malformado retornam `422` (`invalid_attributes`).
+- **Sucesso (`200 OK` Turbo Stream / `303 See Other` HTML):**
+  - Mesmas 4 ações Turbo Stream de `bulk_destroy` (`update #transactions_list`, `replace #dashboard_metrics`, `replace #dashboard_charts`, `prepend #flash_messages` com `flash.transactions.bulk_updated`).
+  - Telemetria: `TelemetryService.capture("transactions_bulk_updated", { count: affected_count, updated_fields: [...] })`.
+- **Nota para o Frontend Engineer (Bulk Dock):** envie os campos de contexto do extrato atual como `hidden_field` nos formulários do `_bulk_dock.html.erb`, envie a mutação em `bulk[transaction_type]` / `bulk[payment_method]` e mantenha o repasse `base_route: (local_assigns.key?(:pagination_query_params) ? :dashboard : nil), query_params: local_assigns[:pagination_query_params]` ao renderizar `shared/pagination` em `transactions/_list.html.erb`.
 
 ---
 
@@ -120,7 +160,7 @@ Este documento especifica as rotas, parâmetros, Turbo Frames, Turbo Streams, c�
 
 - Protegido por `AdminConstraint` (`404 Not Found` para não-admins/deslogados).
 - `GET /admin/users` (`admin_users_path`):
-  - Query params: `q` (busca por nome/username/email), `role` (`admin` \| `regular`), `page`.
+  - Query params: `q` (busca por nome/username/email), `role` (`admin` | `regular`), `page`.
   - Otimizado contra N+1 com `User.includes(:plan)` + contagens agrupadas `@transactions_counts` e `@recurrences_counts`.
   - Tabela vazia corrigida para `colspan="7"` e 100% internacionalizada (`pt-BR`/`en`).
 - `GET /admin/users/:id` (`admin_user_path(user)`):

@@ -96,5 +96,5 @@
   </div>
 
   <!-- Pagination Controls -->
-  <%= render "shared/pagination", pagination: pagination, turbo_frame: "transactions_list" %>
+  <%= render "shared/pagination", pagination: pagination, turbo_frame: "transactions_list", base_route: (local_assigns.key?(:pagination_query_params) ? :dashboard : nil), query_params: local_assigns[:pagination_query_params] %>
 </div>
