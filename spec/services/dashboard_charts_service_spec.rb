@@ -66,7 +66,7 @@ RSpec.describe DashboardChartsService do
         expect(payment_methods.keys).to eq(%w[pix boleto])
         expect(payment_methods.amounts).to eq([ 200.0, 300.0 ])
         expect(payment_methods.percentages).to eq([ 40.0, 60.0 ])
-        expect(payment_methods.colors).to eq([ "#164EC4", "#0EA5E9" ])
+        expect(payment_methods.colors).to eq([ "#164EC4", "#C93434" ])
         expect(payment_methods.color_tokens).to eq([ "--chart-donut-1", "--chart-donut-3" ])
       end
     end
@@ -83,7 +83,7 @@ RSpec.describe DashboardChartsService do
         payment_methods = result.payment_methods
 
         expect(payment_methods.keys).to eq(%w[pix debit boleto cash])
-        expect(payment_methods.colors).to eq([ "#164EC4", "#3B82F6", "#0EA5E9", "#64748B" ])
+        expect(payment_methods.colors).to eq([ "#164EC4", "#0D7A48", "#C93434", "#B45309" ])
         expect(payment_methods.color_tokens).to eq(%w[--chart-donut-1 --chart-donut-2 --chart-donut-3 --chart-donut-4])
         expect(payment_methods.percentages).to eq([ 10.0, 20.0, 30.0, 40.0 ])
       end
