@@ -713,7 +713,7 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           expect(expense2.reload).to have_attributes(transaction_type: "income", payment_method: nil)
         end
 
-        it "updates payment_method on eligible expenses without colliding with filter params" do
+        it "updates payment_method on eligible expenses without colliding with filter params and informs skipped incomes (RF-003)" do
           patch bulk_update_transactions_path,
                 params: {
                   transaction_ids: [ expense1.id, income1.id ],
@@ -724,8 +724,48 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
 
           expect(response).to have_http_status(:ok)
           expect(response.body).to include("1 movimentação atualizada.")
+          expect(response.body).to include("1 entrada ignorada (forma de pagamento aplica-se apenas às saídas).")
           expect(expense1.reload.payment_method).to eq("debit")
           expect(income1.reload.payment_method).to be_nil
+        end
+
+        it "pluralizes skipped incomes notice in mixed selection and omits it for expenses-only selection" do
+          income2 = create(:transaction, :income, user: user, title: "Dividendos", amount: 250, occurred_at: Time.current)
+
+          patch bulk_update_transactions_path,
+                params: {
+                  transaction_ids: [ expense1.id, expense2.id, income1.id, income2.id ],
+                  bulk: { payment_method: "boleto" }
+                },
+                as: :turbo_stream
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include("2 movimentações atualizadas. 2 entradas ignoradas (forma de pagamento aplica-se apenas às saídas).")
+
+          patch bulk_update_transactions_path,
+                params: {
+                  transaction_ids: [ expense1.id, expense2.id ],
+                  bulk: { payment_method: "cash" }
+                },
+                as: :turbo_stream
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include("2 movimentações atualizadas.")
+          expect(response.body).not_to include("ignorada")
+        end
+
+        it "localizes the skipped incomes notice in English when locale is en" do
+          post change_locale_path(locale: "en"), headers: { "HTTP_REFERER" => dashboard_url }
+
+          patch bulk_update_transactions_path,
+                params: {
+                  transaction_ids: [ expense1.id, income1.id ],
+                  bulk: { payment_method: "debit" }
+                },
+                as: :turbo_stream
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include("1 transaction updated. 1 income skipped (payment method applies only to expenses).")
         end
 
         it "supports flat bulk_transaction_type and bulk_payment_method parameters" do
@@ -803,7 +843,21 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
 
           expect(response).to have_http_status(:see_other)
           expect(response).to redirect_to(dashboard_path(period: "month", query: "Almoço"))
+          expect(flash[:notice]).to eq("1 movimentação atualizada.")
           expect(expense1.reload.payment_method).to eq("boleto")
+        end
+
+        it "includes skipped incomes notice in flash on mixed selection redirect" do
+          patch bulk_update_transactions_path,
+                params: {
+                  transaction_ids: [ expense1.id, income1.id ],
+                  bulk: { payment_method: "boleto" }
+                }
+
+          expect(response).to have_http_status(:see_other)
+          expect(flash[:notice]).to eq("1 movimentação atualizada. 1 entrada ignorada (forma de pagamento aplica-se apenas às saídas).")
+          expect(expense1.reload.payment_method).to eq("boleto")
+          expect(income1.reload.payment_method).to be_nil
         end
       end
     end

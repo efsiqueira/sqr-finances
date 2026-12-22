@@ -568,6 +568,9 @@ en:
       bulk_updated:
         one: "1 transaction updated."
         other: "%{count} transactions updated."
+      bulk_updated_skipped_incomes:
+        one: "1 income skipped (payment method applies only to expenses)."
+        other: "%{count} incomes skipped (payment method applies only to expenses)."
       bulk_errors:
         empty_selection: "Select at least one transaction."
         not_found_or_empty: "No valid transactions found for this action."

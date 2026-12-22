@@ -618,6 +618,9 @@ pt-BR:
       bulk_updated:
         one: "1 movimentação atualizada."
         other: "%{count} movimentações atualizadas."
+      bulk_updated_skipped_incomes:
+        one: "1 entrada ignorada (forma de pagamento aplica-se apenas às saídas)."
+        other: "%{count} entradas ignoradas (forma de pagamento aplica-se apenas às saídas)."
       bulk_errors:
         empty_selection: "Selecione ao menos uma movimentação."
         not_found_or_empty: "Nenhuma movimentação válida encontrada para a ação."

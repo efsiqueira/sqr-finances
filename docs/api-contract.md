@@ -110,10 +110,11 @@ Este documento especifica as rotas, parâmetros, Turbo Frames, Turbo Streams, c�
 - **Regras de Domínio (`Transactions::BulkActionService`):**
   - Alterar para `bulk[transaction_type] = "income"` limpa `payment_method = nil` em todos os registros selecionados.
   - Alterar para `bulk[transaction_type] = "expense"` exige `bulk[payment_method]` válido (`pix` | `debit` | `boleto` | `cash`); caso contrário retorna `422` (`payment_method_required`).
-  - Enviar apenas `bulk[payment_method]` atualiza somente as movimentações selecionadas com `transaction_type == "expense"` (preservando `income` intactas); se nenhuma selecionada for `expense`, retorna `422` (`no_eligible_expenses`).
+  - Enviar apenas `bulk[payment_method]` atualiza somente as movimentações selecionadas com `transaction_type == "expense"` (preservando `income` intactas) e retorna `metadata[:skipped_income_count]` com a quantidade de receitas ignoradas na seleção do próprio usuário (`0` quando não houver receitas ignoradas; nunca contabiliza IDs de outros tenants); se nenhuma selecionada for `expense`, retorna `422` (`no_eligible_expenses`).
   - Atributos fora da whitelist (`transaction_type`, `payment_method`), valores inválidos ou `bulk` malformado retornam `422` (`invalid_attributes`).
 - **Sucesso (`200 OK` Turbo Stream / `303 See Other` HTML):**
   - Mesmas 4 ações Turbo Stream de `bulk_destroy` (`update #transactions_list`, `replace #dashboard_metrics`, `replace #dashboard_charts`, `prepend #flash_messages` com `flash.transactions.bulk_updated`).
+  - **Feedback `RF-003` em seleção mista (`PR 4` · Fase 2):** quando `metadata[:skipped_income_count] > 0`, `@bulk_notice` (tanto no toast Turbo Stream quanto no `flash[:notice]` HTML) combina `flash.transactions.bulk_updated` com `flash.transactions.bulk_updated_skipped_incomes` (PT-BR/EN com pluralização `one`/`other`), informando explicitamente que a forma de pagamento aplica-se apenas às saídas.
   - Telemetria: `TelemetryService.capture("transactions_bulk_updated", { count: affected_count, updated_fields: [...] })`.
 - **Nota para o Frontend Engineer (Bulk Dock):** envie os campos de contexto do extrato atual como `hidden_field` nos formulários do `_bulk_dock.html.erb`, envie a mutação em `bulk[transaction_type]` / `bulk[payment_method]` e mantenha o repasse `base_route: (local_assigns.key?(:pagination_query_params) ? :dashboard : nil), query_params: local_assigns[:pagination_query_params]` ao renderizar `shared/pagination` em `transactions/_list.html.erb`.
 

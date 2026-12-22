@@ -118,7 +118,7 @@ class TransactionsController < ApplicationController
       )
       load_dashboard_metrics
       @pagination_query_params = bulk_context_params.except("page")
-      @bulk_notice = I18n.t("flash.transactions.bulk_updated", count: @bulk_result.affected_count)
+      @bulk_notice = build_bulk_update_notice(@bulk_result)
 
       respond_to do |format|
         format.turbo_stream
@@ -147,6 +147,15 @@ class TransactionsController < ApplicationController
     if @pagination.page > @pagination.total_pages
       @pagination = Pagination.new(filtered_transactions, page: @pagination.total_pages, per_page: 25)
     end
+  end
+
+  def build_bulk_update_notice(bulk_result)
+    base_notice = I18n.t("flash.transactions.bulk_updated", count: bulk_result.affected_count)
+    skipped_income_count = bulk_result.metadata[:skipped_income_count].to_i
+    return base_notice unless skipped_income_count.positive?
+
+    skipped_notice = I18n.t("flash.transactions.bulk_updated_skipped_incomes", count: skipped_income_count)
+    "#{base_notice} #{skipped_notice}"
   end
 
   def render_bulk_error(error_key)
