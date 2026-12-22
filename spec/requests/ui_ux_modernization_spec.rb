@@ -127,7 +127,6 @@ RSpec.describe "PRD-002 UI/UX Modernization Contracts", type: :request do
     before { sign_in(user) }
 
     it "preserves flex layout classes on #transaction_form_container after PATCH /transactions/:id" do
-      pending "BUG-01: app/views/transactions/update.turbo_stream.erb replaces #transaction_form_container without flex flex-col flex-1 min-h-0"
       tx = create(:transaction, :expense, user: user, title: "Almoço", amount: 40, payment_method: "pix")
 
       patch transaction_path(tx), params: { transaction: { title: "Almoço Editado" } }, as: :turbo_stream
@@ -140,7 +139,6 @@ RSpec.describe "PRD-002 UI/UX Modernization Contracts", type: :request do
     end
 
     it "preserves flex layout classes on #recurrence_form_container after POST /recurrences" do
-      pending "BUG-01: app/views/recurrences/create.turbo_stream.erb replaces #recurrence_form_container without flex flex-col flex-1 min-h-0"
       post recurrences_path, params: {
         recurrence: {
           title: "Academia",
@@ -160,7 +158,6 @@ RSpec.describe "PRD-002 UI/UX Modernization Contracts", type: :request do
     end
 
     it "preserves flex layout classes on #recurrence_form_container after PATCH /recurrences/:id" do
-      pending "BUG-01: app/views/recurrences/update.turbo_stream.erb replaces #recurrence_form_container without flex flex-col flex-1 min-h-0"
       rec = create(:recurrence, user: user, title: "Internet", amount: 100)
 
       patch recurrence_path(rec), params: { recurrence: { title: "Internet Fibra" } }, as: :turbo_stream

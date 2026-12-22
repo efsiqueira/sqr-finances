@@ -70,6 +70,18 @@ export default class extends Controller {
   close() {
     if (!this.isOpen) return
     this.isOpen = false
+
+    const focusTarget = this.returnFocusElement
+    this.returnFocusElement = null
+
+    if (focusTarget && focusTarget.isConnected && typeof focusTarget.focus === "function") {
+      focusTarget.focus({ preventScroll: true })
+    }
+
+    if (this.element.contains(document.activeElement) && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur()
+    }
+
     this.element.setAttribute("aria-hidden", "true")
 
     if (this.hasBackdropTarget) {
@@ -85,11 +97,6 @@ export default class extends Controller {
       this.element.classList.add("hidden")
       document.body.classList.remove("overflow-hidden")
       this.closeTimer = null
-
-      if (this.returnFocusElement && typeof this.returnFocusElement.focus === "function") {
-        this.returnFocusElement.focus()
-      }
-      this.returnFocusElement = null
     }, 280)
   }
 
