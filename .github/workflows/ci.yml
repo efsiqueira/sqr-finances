@@ -53,3 +53,58 @@ jobs:
       - name: Lint code for consistent style
         run: bin/rubocop -f github
 
+
+  test:
+    runs-on: ubuntu-24.04
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: sqr_finances
+          POSTGRES_PASSWORD: sqr_finances_secret
+          POSTGRES_DB: sqr_finances_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U sqr_finances"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      RAILS_ENV: test
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: sqr_finances
+      POSTGRES_PASSWORD: sqr_finances_secret
+      REDIS_URL: redis://localhost:6379/1
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: Build Tailwind CSS
+        run: bundle exec rails tailwindcss:build
+
+      - name: Prepare test database
+        run: bundle exec rails db:test:prepare
+
+      - name: Run RSpec test suite
+        run: bundle exec rspec
