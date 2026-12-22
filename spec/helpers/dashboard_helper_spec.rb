@@ -129,6 +129,23 @@ RSpec.describe DashboardHelper, type: :helper do
         expect(helper.format_variation_badge(-5.6)).to eq("-5.6%")
         expect(helper.format_variation_badge(0)).to eq("0.0%")
       end
+
+      expect(helper.format_variation_badge(nil)).to be_nil
+    end
+  end
+
+  describe "#format_donut_percentage" do
+    it "shows < 0.1% for positive amounts that round below 0.1%" do
+      I18n.with_locale(:"pt-BR") do
+        expect(helper.format_donut_percentage(0.0, 0.01)).to eq("< 0,1%")
+        expect(helper.format_donut_percentage(25.4, 100.0)).to eq("25,4%")
+        expect(helper.format_donut_percentage(0.0, 0.0)).to eq("0,0%")
+      end
+
+      I18n.with_locale(:en) do
+        expect(helper.format_donut_percentage(0.0, 0.01)).to eq("< 0.1%")
+        expect(helper.format_donut_percentage(25.4, 100.0)).to eq("25.4%")
+      end
     end
   end
 end

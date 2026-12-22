@@ -17,6 +17,11 @@ RSpec.describe FinancialAggregationService do
         expect(result.period_result).to eq(BigDecimal("0.0"))
         expect(result.opening_balance).to eq(BigDecimal("0.0"))
         expect(result.accumulated_balance).to eq(BigDecimal("0.0"))
+        expect(result.income_count).to eq(0)
+        expect(result.expense_count).to eq(0)
+        expect(result.income_variation_pct).to be_nil
+        expect(result.expense_variation_pct).to be_nil
+        expect(result.active_recurrences_count).to eq(0)
         expect(result.balance_variation_pct).to eq(0.0)
         expect(result.commitment_percentage).to eq(0.0)
         expect(result.balance_sparkline.size).to eq(31)
@@ -50,6 +55,10 @@ RSpec.describe FinancialAggregationService do
         expect(result.period_result).to eq(BigDecimal("3950.75"))
         expect(result.opening_balance).to eq(BigDecimal("0.0"))
         expect(result.accumulated_balance).to eq(BigDecimal("3950.75"))
+        expect(result.income_count).to eq(2)
+        expect(result.expense_count).to eq(2)
+        expect(result.income_variation_pct).to eq(100.0)
+        expect(result.expense_variation_pct).to eq(100.0)
         expect(result.balance_variation_pct).to eq(100.0)
         expect(result.commitment_percentage).to eq(24.8)
       end
@@ -209,7 +218,7 @@ RSpec.describe FinancialAggregationService do
           described_class.call(user: user, start_date: start_date, end_date: end_date)
         end
 
-        expect(sql_queries.size).to eq(4)
+        expect(sql_queries.size).to eq(5)
       end
     end
 
@@ -258,6 +267,69 @@ RSpec.describe FinancialAggregationService do
 
       it "impede mutação de atributos por ser imutável" do
         expect { result.total_income = BigDecimal("100.00") }.to raise_error(NoMethodError)
+      end
+    end
+
+    context "com variação percentual de entradas e saídas vs. período anterior de mesma duração" do
+      let(:other_user) { create(:user) }
+      let(:start_date) { Date.new(2026, 10, 6) }
+      let(:end_date) { Date.new(2026, 10, 10) } # 5 dias (período anterior: 01/10 a 05/10)
+
+      before do
+        # Antes do período anterior (30/09 — não entra na base comparativa)
+        create(:transaction, :income, user: user, amount: BigDecimal("9999.00"), occurred_at: Date.new(2026, 9, 30).end_of_day)
+        create(:transaction, :expense, user: user, amount: BigDecimal("9999.00"), payment_method: "pix", occurred_at: Date.new(2026, 9, 30).end_of_day)
+
+        # Período anterior exato (01/10 00:00 até 05/10 23:59:59.999999)
+        create(:transaction, :income, user: user, amount: BigDecimal("1000.00"), occurred_at: Date.new(2026, 10, 1).beginning_of_day)
+        create(:transaction, :expense, user: user, amount: BigDecimal("500.00"), payment_method: "pix", occurred_at: Date.new(2026, 10, 5).end_of_day)
+
+        # Outro usuário no período anterior (isolamento multi-tenant)
+        create(:transaction, :income, user: other_user, amount: BigDecimal("50000.00"), occurred_at: Date.new(2026, 10, 2).noon)
+        create(:transaction, :expense, user: other_user, amount: BigDecimal("50000.00"), payment_method: "debit", occurred_at: Date.new(2026, 10, 2).noon)
+
+        # Período atual (06/10 a 10/10)
+        create(:transaction, :income, user: user, amount: BigDecimal("1250.00"), occurred_at: Date.new(2026, 10, 6).beginning_of_day)
+        create(:transaction, :expense, user: user, amount: BigDecimal("400.00"), payment_method: "boleto", occurred_at: Date.new(2026, 10, 10).end_of_day)
+      end
+
+      it "calcula income_variation_pct e expense_variation_pct respeitando limites exatos e isolamento de tenant" do
+        expect(result.income_count).to eq(1)
+        expect(result.expense_count).to eq(1)
+        expect(result.income_variation_pct).to eq(25.0)
+        expect(result.expense_variation_pct).to eq(-20.0)
+      end
+
+      it "retorna -100.0 quando houve movimentação no período anterior e 0 no atual" do
+        next_result = described_class.call(user: user, start_date: Date.new(2026, 10, 11), end_date: Date.new(2026, 10, 15))
+
+        expect(next_result.income_count).to eq(0)
+        expect(next_result.expense_count).to eq(0)
+        expect(next_result.income_variation_pct).to eq(-100.0)
+        expect(next_result.expense_variation_pct).to eq(-100.0)
+      end
+
+      it "funciona para período de 1 único dia comparando com o dia imediatamente anterior" do
+        day_result = described_class.call(user: user, start_date: Date.new(2026, 10, 6), end_date: Date.new(2026, 10, 6))
+
+        expect(day_result.income_variation_pct).to eq(100.0)
+        expect(day_result.expense_variation_pct).to eq(-100.0)
+      end
+    end
+
+    context "com contagem de regras de recorrência ativas (active_recurrences_count)" do
+      let(:other_user) { create(:user) }
+
+      before do
+        create(:recurrence, :income, user: user, active: true, deleted_at: nil)
+        create(:recurrence, :expense, user: user, active: true, deleted_at: nil)
+        create(:recurrence, :expense, user: user, active: false, deleted_at: nil)
+        create(:recurrence, :expense, user: user, active: true, deleted_at: Time.current)
+        create(:recurrence, :income, user: other_user, active: true, deleted_at: nil)
+      end
+
+      it "conta apenas recorrências ativas e não deletadas do próprio usuário" do
+        expect(result.active_recurrences_count).to eq(2)
       end
     end
   end

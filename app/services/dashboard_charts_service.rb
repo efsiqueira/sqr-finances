@@ -27,9 +27,9 @@ class DashboardChartsService
 
   METHOD_COLORS = {
     "pix" => "#164EC4",
-    "debit" => "#3B82F6",
-    "boleto" => "#0EA5E9",
-    "cash" => "#64748B"
+    "debit" => "#0D7A48",
+    "boleto" => "#C93434",
+    "cash" => "#B45309"
   }.freeze
 
   METHOD_COLOR_TOKENS = {

@@ -20,6 +20,9 @@
   --brand-primary-hover: #1240A4;
   --brand-soft-bg: #E9F0FC;
   --brand-soft-fg: #164EC4;
+  --hero-bg: #164EC4;
+  --brand-cta-bg: #164EC4;
+  --brand-cta-hover: #1240A4;
 
   /* Financial Semantics */
   --positive-fg: #0B5E3A;
@@ -33,13 +36,13 @@
   --admin-accent-fg: #334155;
   --admin-accent-bg: #F1F5F9;
 
-  /* Charts (Balanced Brand Palette) */
+  /* Charts (High-Contrast Method Palette — Phase 2 Penpot) */
   --chart-income: #16A34A;
   --chart-expense: #DC4C4C;
   --chart-donut-1: #164EC4;
-  --chart-donut-2: #3B82F6;
-  --chart-donut-3: #0EA5E9;
-  --chart-donut-4: #64748B;
+  --chart-donut-2: #0D7A48;
+  --chart-donut-3: #C93434;
+  --chart-donut-4: #B45309;
 
   /* Bulk Dock */
   --dock-bg: #0F1E3A;
@@ -80,6 +83,9 @@
   --brand-primary-hover: #3D7DF5;
   --brand-soft-bg: #112445;
   --brand-soft-fg: #93C5FD;
+  --hero-bg: #1D56C8;
+  --brand-cta-bg: #1D56C8;
+  --brand-cta-hover: #164EC4;
 
   /* Financial Semantics */
   --positive-fg: #34D399;
@@ -93,13 +99,13 @@
   --admin-accent-fg: #CBD5E1;
   --admin-accent-bg: #1E293B;
 
-  /* Charts (Balanced Brand Palette — Dark) */
+  /* Charts (High-Contrast Method Palette — Dark) */
   --chart-income: #34D399;
   --chart-expense: #F27979;
   --chart-donut-1: #5390FF;
-  --chart-donut-2: #7BB0FF;
-  --chart-donut-3: #38BDF8;
-  --chart-donut-4: #94A3B8;
+  --chart-donut-2: #34D399;
+  --chart-donut-3: #F87171;
+  --chart-donut-4: #FBBF24;
 
   /* Bulk Dock */
   --dock-bg: #16284A;
@@ -132,6 +138,9 @@
   --color-brand-primary-hover: var(--brand-primary-hover);
   --color-brand-soft-bg: var(--brand-soft-bg);
   --color-brand-soft-fg: var(--brand-soft-fg);
+  --color-hero-bg: var(--hero-bg);
+  --color-brand-cta-bg: var(--brand-cta-bg);
+  --color-brand-cta-hover: var(--brand-cta-hover);
 
   --color-positive-fg: var(--positive-fg);
   --color-positive-bg: var(--positive-bg);
