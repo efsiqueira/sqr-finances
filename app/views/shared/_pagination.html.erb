@@ -1,5 +1,14 @@
-<%# locals: (pagination:, turbo_frame: nil) %>
+<%# locals: (pagination:, turbo_frame: nil, base_route: nil, query_params: nil) %>
 <% if pagination.total_pages > 1 %>
+  <%
+    page_link_for = lambda do |page_number|
+      if base_route == :dashboard
+        dashboard_path((query_params || {}).merge(page: page_number))
+      else
+        url_for(request.query_parameters.merge(page: page_number))
+      end
+    end
+  %>
   <div class="px-4 sm:px-5 py-3 border-t border-border-subtle bg-surface-elevated rounded-b-[20px] flex flex-col sm:flex-row items-center justify-between gap-2.5 text-sm">
     <div class="text-xs text-fg-muted font-medium tabular-nums">
       <%= t("pagination.showing_html",
@@ -15,7 +24,7 @@
         </span>
       <% else %>
         <%= link_to t("pagination.previous_html").html_safe,
-                    url_for(request.query_parameters.merge(page: pagination.prev_page)),
+                    page_link_for.call(pagination.prev_page),
                     class: "h-8 px-3 inline-flex items-center text-xs font-semibold rounded-full bg-surface-card border border-border-default text-fg-primary hover:bg-surface-subtle transition-colors",
                     data: (turbo_frame.present? ? { turbo_frame: turbo_frame } : { turbo_action: "advance" }) %>
       <% end %>
@@ -28,7 +37,7 @@
             </span>
           <% elsif p == 1 || p == pagination.total_pages || (p >= pagination.page - 1 && p <= pagination.page + 1) %>
             <%= link_to p,
-                        url_for(request.query_parameters.merge(page: p)),
+                        page_link_for.call(p),
                         class: "w-8 h-8 flex items-center justify-center text-xs font-semibold rounded-full bg-surface-card border border-border-default text-fg-secondary hover:text-fg-primary hover:bg-surface-subtle transition-colors tabular-nums",
                         data: (turbo_frame.present? ? { turbo_frame: turbo_frame } : { turbo_action: "advance" }) %>
           <% elsif (p == 2 && pagination.page > 3) || (p == pagination.total_pages - 1 && pagination.page < pagination.total_pages - 2) %>
@@ -43,7 +52,7 @@
         </span>
       <% else %>
         <%= link_to t("pagination.next_html").html_safe,
-                    url_for(request.query_parameters.merge(page: pagination.next_page)),
+                    page_link_for.call(pagination.next_page),
                     class: "h-8 px-3 inline-flex items-center text-xs font-semibold rounded-full bg-surface-card border border-border-default text-fg-primary hover:bg-surface-subtle transition-colors",
                     data: (turbo_frame.present? ? { turbo_frame: turbo_frame } : { turbo_action: "advance" }) %>
       <% end %>

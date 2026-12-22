@@ -39,6 +39,16 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
       delete transaction_path(transaction)
       expect(response).to redirect_to(login_path)
     end
+
+    it "redirects unauthenticated DELETE /transactions/bulk_destroy to /login" do
+      delete bulk_destroy_transactions_path, params: { transaction_ids: [ transaction.id ] }
+      expect(response).to redirect_to(login_path)
+    end
+
+    it "redirects unauthenticated PATCH /transactions/bulk_update to /login" do
+      patch bulk_update_transactions_path, params: { transaction_ids: [ transaction.id ], bulk: { payment_method: "debit" } }
+      expect(response).to redirect_to(login_path)
+    end
   end
 
   context "when authenticated" do
@@ -550,6 +560,251 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
         expect(response.body).to include("-R$ 50,00")
         # Saldo Acumulado total: 1000 - 50 = R$ 950,00
         expect(response.body).to include("R$ 950,00")
+      end
+    end
+
+    describe "DELETE /transactions/bulk_destroy" do
+      let!(:tx1) { create(:transaction, :expense, user: user, title: "Uber Lote 1", amount: 45, payment_method: "pix", occurred_at: Time.current) }
+      let!(:tx2) { create(:transaction, :expense, user: user, title: "Uber Lote 2", amount: 55, payment_method: "debit", occurred_at: Time.current) }
+      let!(:tx_keep) { create(:transaction, :income, user: user, title: "Salário Mantido", amount: 1000, occurred_at: Time.current) }
+      let!(:other_tx) { create(:transaction, :expense, user: other_user, title: "Outro Tenant", amount: 999, payment_method: "pix", occurred_at: Time.current) }
+
+      context "with Turbo Stream format" do
+        it "deletes selected user transactions, updates frames, preserves filters, and captures telemetry" do
+          allow(TelemetryService).to receive(:capture).and_call_original
+          expect(TelemetryService).to receive(:capture).with("transactions_bulk_deleted", { count: 2 })
+
+          expect do
+            delete bulk_destroy_transactions_path,
+                   params: {
+                     transaction_ids: [ tx1.id, tx2.id ],
+                     period: "month",
+                     query: "Salário"
+                   },
+                   as: :turbo_stream
+          end.to change(user.transactions, :count).by(-2)
+
+          expect(response).to have_http_status(:ok)
+          expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+          expect(response.body).to include('<turbo-stream action="update" target="transactions_list">')
+          expect(response.body).to include('<turbo-stream action="replace" target="dashboard_metrics">')
+          expect(response.body).to include('<turbo-stream action="replace" target="dashboard_charts">')
+          expect(response.body).to include('<turbo-stream action="prepend" target="flash_messages">')
+          expect(response.body).to include("2 movimentações excluídas.")
+          expect(response.body).to include("Salário Mantido")
+          expect(response.body).not_to include("Uber Lote 1")
+        end
+
+        it "keeps pagination links pointed to /dashboard and clamps out-of-range page after deletion" do
+          extra_txs = create_list(:transaction, 26, :expense, user: user, payment_method: "pix", occurred_at: Time.current)
+
+          delete bulk_destroy_transactions_path,
+                 params: {
+                   transaction_ids: [ tx1.id ],
+                   period: "month",
+                   page: 2
+                 },
+                 as: :turbo_stream
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include("/dashboard?")
+          expect(response.body).not_to match(%r{href="/transactions/bulk_destroy})
+
+          # Delete all records on page 2 so total drops to <= 25 and page clamps to 1
+          delete bulk_destroy_transactions_path,
+                 params: {
+                   transaction_ids: extra_txs.last(4).map(&:id),
+                   period: "month",
+                   page: 2
+                 },
+                 as: :turbo_stream
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include("Salário Mantido")
+        end
+
+        it "returns 422 with alert toast when selection is empty" do
+          expect do
+            delete bulk_destroy_transactions_path, params: { transaction_ids: [] }, as: :turbo_stream
+          end.not_to change(Transaction, :count)
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.body).to include('<turbo-stream action="prepend" target="flash_messages">')
+          expect(response.body).to include("Selecione ao menos uma movimentação.")
+        end
+
+        it "enforces multi-tenant isolation on bulk_destroy" do
+          expect do
+            delete bulk_destroy_transactions_path,
+                   params: { transaction_ids: [ other_tx.id ] },
+                   as: :turbo_stream
+          end.not_to change(Transaction, :count)
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.body).to include("Nenhuma movimentação válida encontrada para a ação.")
+          expect(Transaction.exists?(other_tx.id)).to be(true)
+
+          expect do
+            delete bulk_destroy_transactions_path,
+                   params: { transaction_ids: [ tx1.id, other_tx.id ] },
+                   as: :turbo_stream
+          end.to change(user.transactions, :count).by(-1)
+
+          expect(response).to have_http_status(:ok)
+          expect(Transaction.exists?(tx1.id)).to be(false)
+          expect(Transaction.exists?(other_tx.id)).to be(true)
+        end
+      end
+
+      context "with HTML format" do
+        it "deletes transactions and redirects with 303 see_other preserving context params" do
+          expect do
+            delete bulk_destroy_transactions_path,
+                   params: { transaction_ids: [ tx1.id ], period: "month", query: "Salário" }
+          end.to change(user.transactions, :count).by(-1)
+
+          expect(response).to have_http_status(:see_other)
+          expect(response).to redirect_to(dashboard_path(period: "month", query: "Salário"))
+          follow_redirect!
+          expect(response.body).to include("1 movimentação excluída.")
+        end
+
+        it "renders 422 when selection is empty" do
+          delete bulk_destroy_transactions_path, params: { transaction_ids: [] }
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.body).to include("Selecione ao menos uma movimentação.")
+        end
+      end
+    end
+
+    describe "PATCH /transactions/bulk_update" do
+      let!(:expense1) { create(:transaction, :expense, user: user, title: "Almoço", amount: 60, payment_method: "pix", occurred_at: Time.current) }
+      let!(:expense2) { create(:transaction, :expense, user: user, title: "Jantar", amount: 80, payment_method: "cash", occurred_at: Time.current) }
+      let!(:income1) { create(:transaction, :income, user: user, title: "Bônus", amount: 500, occurred_at: Time.current) }
+      let!(:other_expense) { create(:transaction, :expense, user: other_user, title: "Outro", amount: 300, payment_method: "pix", occurred_at: Time.current) }
+
+      context "with Turbo Stream format" do
+        it "updates transaction_type to income, clears payment_method, captures telemetry, and preserves filter params" do
+          allow(TelemetryService).to receive(:capture).and_call_original
+          expect(TelemetryService).to receive(:capture).with(
+            "transactions_bulk_updated",
+            { count: 2, updated_fields: %w[transaction_type payment_method] }
+          )
+
+          patch bulk_update_transactions_path,
+                params: {
+                  transaction_ids: [ expense1.id, expense2.id ],
+                  bulk: { transaction_type: "income" },
+                  period: "month",
+                  transaction_type: "expense"
+                },
+                as: :turbo_stream
+
+          expect(response).to have_http_status(:ok)
+          expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+          expect(response.body).to include('<turbo-stream action="update" target="transactions_list">')
+          expect(response.body).to include('<turbo-stream action="replace" target="dashboard_metrics">')
+          expect(response.body).to include('<turbo-stream action="replace" target="dashboard_charts">')
+          expect(response.body).to include('<turbo-stream action="prepend" target="flash_messages">')
+          expect(response.body).to include("2 movimentações atualizadas.")
+
+          expect(expense1.reload).to have_attributes(transaction_type: "income", payment_method: nil)
+          expect(expense2.reload).to have_attributes(transaction_type: "income", payment_method: nil)
+        end
+
+        it "updates payment_method on eligible expenses without colliding with filter params" do
+          patch bulk_update_transactions_path,
+                params: {
+                  transaction_ids: [ expense1.id, income1.id ],
+                  bulk: { payment_method: "debit" },
+                  payment_method: "pix"
+                },
+                as: :turbo_stream
+
+          expect(response).to have_http_status(:ok)
+          expect(response.body).to include("1 movimentação atualizada.")
+          expect(expense1.reload.payment_method).to eq("debit")
+          expect(income1.reload.payment_method).to be_nil
+        end
+
+        it "supports flat bulk_transaction_type and bulk_payment_method parameters" do
+          patch bulk_update_transactions_path,
+                params: {
+                  transaction_ids: [ income1.id ],
+                  bulk_transaction_type: "expense",
+                  bulk_payment_method: "boleto"
+                },
+                as: :turbo_stream
+
+          expect(response).to have_http_status(:ok)
+          expect(income1.reload).to have_attributes(transaction_type: "expense", payment_method: "boleto")
+        end
+
+        it "returns 422 when changing to expense without payment_method" do
+          patch bulk_update_transactions_path,
+                params: {
+                  transaction_ids: [ income1.id ],
+                  bulk: { transaction_type: "expense" }
+                },
+                as: :turbo_stream
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.body).to include("Informe uma forma de pagamento válida ao alterar para Saída.")
+          expect(income1.reload.transaction_type).to eq("income")
+        end
+
+        it "returns 422 when updating payment_method with only income transactions selected" do
+          patch bulk_update_transactions_path,
+                params: {
+                  transaction_ids: [ income1.id ],
+                  bulk: { payment_method: "debit" }
+                },
+                as: :turbo_stream
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.body).to include("A forma de pagamento só pode ser alterada em movimentações do tipo Saída.")
+        end
+
+        it "returns 422 instead of 500 when bulk parameter is malformed" do
+          patch bulk_update_transactions_path,
+                params: {
+                  transaction_ids: [ expense1.id ],
+                  bulk: "not_a_hash"
+                },
+                as: :turbo_stream
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.body).to include("Selecione uma alteração válida para aplicar em lote.")
+        end
+
+        it "enforces multi-tenant isolation on bulk_update" do
+          patch bulk_update_transactions_path,
+                params: {
+                  transaction_ids: [ other_expense.id ],
+                  bulk: { payment_method: "debit" }
+                },
+                as: :turbo_stream
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(other_expense.reload.payment_method).to eq("pix")
+        end
+      end
+
+      context "with HTML format" do
+        it "updates records and redirects with 303 see_other preserving context params" do
+          patch bulk_update_transactions_path,
+                params: {
+                  transaction_ids: [ expense1.id ],
+                  bulk: { payment_method: "boleto" },
+                  period: "month",
+                  query: "Almoço"
+                }
+
+          expect(response).to have_http_status(:see_other)
+          expect(response).to redirect_to(dashboard_path(period: "month", query: "Almoço"))
+          expect(expense1.reload.payment_method).to eq("boleto")
+        end
       end
     end
   end

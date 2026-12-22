@@ -318,6 +318,16 @@ en:
       edit_tooltip: "Edit transaction"
       delete_tooltip: "Delete transaction"
       delete_confirm: "Are you sure you want to delete this transaction?"
+    bulk:
+      dock_aria: "Bulk actions for selected transactions"
+      select_all: "Select all transactions"
+      select_row: "Select %{title}"
+      payment_label: "Change payment method"
+      change_payment_prompt: "Payment..."
+      apply: "Apply"
+      delete: "Delete"
+      clear: "Clear selection"
+      delete_confirm: "Are you sure you want to delete the selected transactions?"
     types:
       income: "Income (Entry)"
       expense: "Expense (Exit)"
@@ -552,6 +562,18 @@ en:
       created: "Transaction recorded."
       updated: "Transaction updated."
       destroyed: "Transaction deleted."
+      bulk_destroyed:
+        one: "1 transaction deleted."
+        other: "%{count} transactions deleted."
+      bulk_updated:
+        one: "1 transaction updated."
+        other: "%{count} transactions updated."
+      bulk_errors:
+        empty_selection: "Select at least one transaction."
+        not_found_or_empty: "No valid transactions found for this action."
+        invalid_attributes: "Select a valid bulk update change."
+        payment_method_required: "Choose a valid payment method when changing to Expense."
+        no_eligible_expenses: "Payment method can only be updated on Expense transactions."
     recurrences:
       created: "Recurrence rule created."
       updated: "Recurrence rule updated."

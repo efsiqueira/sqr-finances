@@ -1,0 +1,4 @@
+<%= turbo_stream.update "transactions_list", partial: "transactions/list", locals: { pagination: @pagination, group_by: @group_by, pagination_query_params: @pagination_query_params } %>
+<%= turbo_stream.replace "dashboard_metrics", partial: "dashboard/metrics", locals: { metrics: @metrics } %>
+<%= turbo_stream.replace "dashboard_charts", partial: "dashboard/charts", locals: { metrics: @metrics } %>
+<%= turbo_stream.prepend "flash_messages", partial: "shared/ui/flash_toast", locals: { type: :notice, message: @bulk_notice } %>

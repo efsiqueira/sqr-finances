@@ -368,6 +368,16 @@ pt-BR:
       edit_tooltip: "Editar movimentação"
       delete_tooltip: "Excluir movimentação"
       delete_confirm: "Tem certeza que deseja excluir esta movimentação?"
+    bulk:
+      dock_aria: "Ações em lote para movimentações selecionadas"
+      select_all: "Selecionar todas as movimentações"
+      select_row: "Selecionar %{title}"
+      payment_label: "Alterar forma de pagamento"
+      change_payment_prompt: "Pagamento..."
+      apply: "Aplicar"
+      delete: "Excluir"
+      clear: "Limpar seleção"
+      delete_confirm: "Tem certeza que deseja excluir as movimentações selecionadas?"
     types:
       income: "Receita (Entrada)"
       expense: "Despesa (Saída)"
@@ -602,6 +612,18 @@ pt-BR:
       created: "Movimentação registrada."
       updated: "Movimentação atualizada."
       destroyed: "Movimentação excluída."
+      bulk_destroyed:
+        one: "1 movimentação excluída."
+        other: "%{count} movimentações excluídas."
+      bulk_updated:
+        one: "1 movimentação atualizada."
+        other: "%{count} movimentações atualizadas."
+      bulk_errors:
+        empty_selection: "Selecione ao menos uma movimentação."
+        not_found_or_empty: "Nenhuma movimentação válida encontrada para a ação."
+        invalid_attributes: "Selecione uma alteração válida para aplicar em lote."
+        payment_method_required: "Informe uma forma de pagamento válida ao alterar para Saída."
+        no_eligible_expenses: "A forma de pagamento só pode ser alterada em movimentações do tipo Saída."
     recurrences:
       created: "Regra de recorrência criada."
       updated: "Regra de recorrência atualizada."
