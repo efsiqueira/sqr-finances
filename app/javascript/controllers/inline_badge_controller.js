@@ -37,13 +37,23 @@ export default class extends Controller {
   open() {
     document.dispatchEvent(new CustomEvent("custom-select:opened", { detail: { target: this } }))
 
-    // Fecha calendários abertos
-    document.querySelectorAll(".flatpickr-calendar.open").forEach(cal => {
+    document.querySelectorAll(".flatpickr-calendar.open").forEach((cal) => {
       cal._flatpickr?.close()
     })
 
     this.menuTarget.classList.remove("hidden")
     this.buttonTarget.setAttribute("aria-expanded", "true")
+
+    // Smart Flip anti-clipping near viewport bottom
+    const rect = this.buttonTarget.getBoundingClientRect()
+    const menuHeight = this.menuTarget.offsetHeight || 160
+    const spaceBelow = window.innerHeight - rect.bottom
+    const openUpward = spaceBelow < menuHeight + 16 && rect.top > menuHeight + 16
+
+    this.menuTarget.classList.toggle("bottom-full", openUpward)
+    this.menuTarget.classList.toggle("mb-1", openUpward)
+    this.menuTarget.classList.toggle("top-full", !openUpward)
+    this.menuTarget.classList.toggle("mt-1", !openUpward)
   }
 
   close() {

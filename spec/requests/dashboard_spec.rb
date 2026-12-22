@@ -207,9 +207,11 @@ RSpec.describe "DashboardController", type: :request do
       expect(response.body).not_to include("Bônus Agosto")
     end
 
-    it "persists active period selection in session" do
+    it "persists active period selection and ref_date in session" do
       get dashboard_path, params: { period: "year", date: "2026-05-15" }
       expect(session[:dashboard_period]).to eq("year")
+      expect(session[:dashboard_ref_date]).to eq("2026-05-15")
+      expect(controller.instance_variable_get(:@ref_date)).to eq(Date.new(2026, 5, 15))
 
       # Subsequent request without period param retains session
       get dashboard_path
