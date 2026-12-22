@@ -7,16 +7,16 @@
   }
 
   .ui-hero-card {
-    background-color: var(--brand-primary);
+    background-color: var(--hero-bg);
     color: #FFFFFF;
-    border: 1px solid color-mix(in srgb, var(--brand-primary) 88%, #000000);
+    border: 1px solid color-mix(in srgb, var(--hero-bg) 88%, #000000);
     border-radius: 20px;
     box-shadow: var(--shadow-card);
   }
 
   .dark .ui-hero-card {
-    color: #090E17;
-    border-color: color-mix(in srgb, var(--brand-primary) 85%, #FFFFFF);
+    color: #FFFFFF;
+    border-color: color-mix(in srgb, var(--hero-bg) 82%, #FFFFFF);
   }
 
   .ui-popover {
@@ -80,15 +80,15 @@
   }
 
   .ui-pill-primary {
-    background-color: var(--brand-primary);
+    background-color: var(--brand-cta-bg);
     color: #FFFFFF;
   }
 
   .ui-pill-primary:hover {
-    background-color: var(--brand-primary-hover);
+    background-color: var(--brand-cta-hover);
   }
 
   .dark .ui-pill-primary {
-    color: #090E17;
+    color: #FFFFFF;
   }
 }

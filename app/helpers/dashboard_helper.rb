@@ -97,6 +97,8 @@ module DashboardHelper
   end
 
   def format_variation_badge(percentage)
+    return nil if percentage.nil?
+
     pct = percentage.to_f
     sign = if pct.positive?
              "+"
@@ -107,6 +109,16 @@ module DashboardHelper
     end
     formatted = number_with_precision(pct.abs, precision: 1)
     "#{sign}#{formatted}%"
+  end
+
+  def format_donut_percentage(percentage, amount = nil)
+    pct = percentage.to_f
+    if amount.present? && amount.to_f.positive? && pct < 0.1
+      separator = I18n.t("number.format.separator", default: ".")
+      return "< 0#{separator}1%"
+    end
+
+    "#{number_with_precision(pct, precision: 1)}%"
   end
 
   private

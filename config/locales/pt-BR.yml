@@ -182,6 +182,7 @@ pt-BR:
   layout:
     header:
       personal_finances: "Finanças Pessoais"
+      personal_control: "Controle pessoal"
     nav:
       dashboard: "Dashboard"
       recurrences: "Recorrências"
@@ -190,6 +191,8 @@ pt-BR:
     theme_toggle_aria: "Alternar modo claro/escuro"
     theme_toggle_light: "Alternar para modo claro"
     theme_toggle_dark: "Alternar para modo escuro"
+    theme_short_light: "Claro"
+    theme_short_dark: "Escuro"
     edit_profile: "Editar perfil"
     logout: "Sair"
     account_menu:
@@ -237,6 +240,12 @@ pt-BR:
       login_link: "Fazer login"
 
   dashboard:
+    overview:
+      title: "Visão Geral"
+      active_recurrences:
+        zero: "0 contas automáticas ativas"
+        one: "1 conta automática ativa"
+        other: "%{count} contas automáticas ativas"
     actions:
       new_transaction: "Nova Movimentação"
       fab_label: "Adicionar nova movimentação"
@@ -264,27 +273,33 @@ pt-BR:
       link_html: "Gerenciar Recorrências &rarr;"
     metrics:
       accumulated_balance: "Saldo acumulado"
-      accumulated_balance_desc: "Posição histórica até o fim do período"
+      accumulated_balance_desc: "Total acumulado até o fim do período"
       total_income: "Entradas"
       total_income_desc: "Receitas no período selecionado"
+      entries_count:
+        zero: "0 lançamentos"
+        one: "1 lançamento"
+        other: "%{count} lançamentos"
       total_expense: "Saídas"
       total_expense_desc: "Despesas e pagamentos efetuados"
       period_result: "Resultado do período"
       period_result_desc: "Receitas menos despesas no intervalo"
       period_delta_label: "no período"
-      commitment_label: "%{pct}% comprometido"
+      fixed_bills_link: "Contas fixas →"
+      commitment_label: "Comprometimento da renda: %{pct}%"
     charts:
       cash_flow_title: "Fluxo de Caixa"
       cash_flow_subtitle: "Evolução de entradas e saídas no período"
-      payment_methods_title: "Despesas por Forma de Pagamento"
+      payment_methods_title: "Despesas por Pagamento"
       payment_methods_subtitle: "Distribuição percentual no período"
-      income: "Receitas"
-      expense: "Despesas"
+      header_total: "Total %{amount}"
+      income: "Entradas"
+      expense: "Saídas"
       total_expenses: "Total Despesas"
       no_expenses: "Nenhuma despesa registrada no período selecionado."
       no_data: "Nenhuma movimentação registrada no período selecionado."
-      daily_evolution: "Visão Diária"
-      monthly_evolution: "Visão Mensal"
+      daily_evolution: "Evolução diária"
+      monthly_evolution: "Evolução mensal"
 
   transactions:
     new:
@@ -323,7 +338,7 @@ pt-BR:
         label: "Forma de pagamento"
         all: "Todas as formas"
         pix: "Pix"
-        debit: "Cartão de Débito"
+        debit: "Débito"
         boleto: "Boleto"
         cash: "Dinheiro"
       sort:
@@ -388,7 +403,7 @@ pt-BR:
       expense_badge: "Saída"
     payment_methods:
       pix: "Pix"
-      debit: "Cartão de Débito"
+      debit: "Débito"
       debit_short: "Débito"
       boleto: "Boleto"
       cash: "Dinheiro"

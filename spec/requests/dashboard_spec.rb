@@ -180,7 +180,7 @@ RSpec.describe "DashboardController", type: :request do
       # Month income: 450.00, expense: 1500.00
       expect(response.body).to include("R$ 450,00")
       expect(response.body).to include("R$ 1.500,00")
-      expect(response.body).to include("-R$ 1.050,00")
+      expect(response.body).to include("- R$ 1.050,00")
     end
 
     it "filters transactions accurately for period=year" do
@@ -500,7 +500,7 @@ RSpec.describe "DashboardController", type: :request do
         expect(response.body).to include('data-chart-type-value="bar"')
         expect(response.body).to include('data-chart-type-value="doughnut"')
         expect(response.body).to include("Fluxo de Caixa")
-        expect(response.body).to include("Despesas por Forma de Pagamento")
+        expect(response.body).to include("Despesas por Pagamento")
       end
 
       it "renders chart titles and payment labels in English when locale is en" do
@@ -508,7 +508,7 @@ RSpec.describe "DashboardController", type: :request do
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Cash Flow")
-        expect(response.body).to include("Expenses by Payment Method")
+        expect(response.body).to include("Expenses by Payment")
         expect(response.body).to include("Pix")
       end
     end
