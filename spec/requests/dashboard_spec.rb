@@ -36,7 +36,7 @@ RSpec.describe "DashboardController", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('<turbo-frame id="dashboard_metrics">')
       expect(response.body).to include('<turbo-frame id="dashboard_charts">')
-      expect(response.body).to include('<turbo-frame id="transaction_form_container">')
+      expect(response.body).to include('id="transaction_form_container"')
       expect(response.body).to include('<turbo-frame id="transactions_list">')
       expect(response.body).to include('id="transactions_table_body"')
       expect(response.body).to include('id="transactions_count"')

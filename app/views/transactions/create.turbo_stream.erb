@@ -4,3 +4,4 @@
 <%= turbo_stream.replace "dashboard_charts", partial: "dashboard/charts", locals: { metrics: @metrics } %>
 <%= turbo_stream.update "transaction_form_container", partial: "transactions/form", locals: { transaction: Current.user.transactions.new(occurred_at: Time.current, transaction_type: "expense") } %>
 <%= turbo_stream.update "transactions_count", t("transactions.list.records_count", count: (@pagination&.total_count || @metrics.transactions.count)) %>
+<%= turbo_stream.prepend "flash_messages", partial: "shared/ui/flash_toast", locals: { type: :notice, message: t("flash.transactions.created") } %>

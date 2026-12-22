@@ -1,11 +1,11 @@
 <div class="w-full max-w-xl mx-auto py-6 space-y-6">
   <div class="flex items-center justify-between">
     <div>
-      <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Nova Movimentação</h1>
-      <p class="text-xs text-slate-500 mt-0.5">Cadastre uma nova movimentação financeira</p>
+      <h1 class="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight"><%= t("transactions.form.new_title") %></h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"><%= t("transactions.form.new_subtitle") %></p>
     </div>
-    <%= link_to root_path, class: "inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-900 hover:underline" do %>
-      <span>&larr; Voltar ao Dashboard</span>
+    <%= link_to root_path, class: "inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline" do %>
+      <span><%= t("transactions.new.back_to_dashboard").html_safe %></span>
     <% end %>
   </div>
 

@@ -237,11 +237,20 @@ pt-BR:
       login_link: "Fazer login"
 
   dashboard:
+    actions:
+      new_transaction: "Nova Transação"
+      fab_label: "Adicionar nova movimentação"
     periods:
       day: "Dia"
       month: "Mês"
       year: "Ano"
       custom: "Personalizado"
+      prev: "Período anterior"
+      next: "Próximo período"
+      today: "Hoje"
+      custom_apply: "Aplicar período"
+      custom_hint_max_days: "Intervalo máximo permitido: 365 dias."
+      navigator_aria: "Navegação de período"
     date_interval:
       to: "até"
       from_label: "De:"
@@ -276,6 +285,8 @@ pt-BR:
       monthly_evolution: "Visão Mensal"
 
   transactions:
+    new:
+      back_to_dashboard: "&larr; Voltar ao Dashboard"
     form:
       new_title: "Nova Movimentação"
       new_subtitle: "Lançamento financeiro manual"
@@ -294,6 +305,10 @@ pt-BR:
       search_placeholder: "Buscar por título..."
       search_button: "Buscar"
       filter_button: "Filtrar"
+      toggle_button: "Filtros"
+      active_count:
+        one: "1 filtro ativo"
+        other: "%{count} filtros ativos"
       clear_button: "Limpar filtros"
       active_filters: "Filtros ativos"
       types:
@@ -342,6 +357,7 @@ pt-BR:
       empty_title: "Nenhuma movimentação encontrada"
       empty_desc: "Nenhuma movimentação encontrada para o período selecionado."
       empty_filtered_desc: "Nenhuma movimentação corresponde aos filtros selecionados."
+      empty_cta: "Nova Movimentação"
     row:
       edit_title_tooltip: "Clique para editar título"
       change_type_tooltip: "Alterar tipo"
