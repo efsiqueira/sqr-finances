@@ -8,9 +8,9 @@
         <div data-controller="inline-edit" class="min-w-0 max-w-full">
           <div data-inline-edit-target="display"
                data-action="click->inline-edit#start"
-               class="group/edit h-7 inline-flex items-center gap-1.5 cursor-pointer rounded-lg px-1.5 -mx-1.5 hover:bg-surface-subtle transition-colors max-w-full"
+               class="group/edit h-7 flex items-center gap-1.5 cursor-pointer rounded-lg px-2 hover:bg-surface-subtle transition-colors max-w-full"
                title="<%= t('transactions.row.edit_title_tooltip') %>">
-            <h3 data-inline-edit-target="text" class="text-sm font-bold text-fg-primary leading-tight truncate"><%= recurrence.title %></h3>
+            <h3 data-inline-edit-target="text" class="text-sm font-bold text-fg-primary leading-tight truncate min-w-0"><%= recurrence.title %></h3>
             <svg class="w-3.5 h-3.5 text-fg-muted opacity-0 group-hover/edit:opacity-100 transition-opacity shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Z" />
             </svg>
