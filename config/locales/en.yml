@@ -132,6 +132,7 @@ en:
   layout:
     header:
       personal_finances: "Personal Finance"
+      personal_control: "Personal control"
     nav:
       dashboard: "Dashboard"
       recurrences: "Recurrences"
@@ -140,6 +141,8 @@ en:
     theme_toggle_aria: "Toggle dark/light mode"
     theme_toggle_light: "Switch to light mode"
     theme_toggle_dark: "Switch to dark mode"
+    theme_short_light: "Light"
+    theme_short_dark: "Dark"
     edit_profile: "Edit profile"
     logout: "Sign out"
     account_menu:

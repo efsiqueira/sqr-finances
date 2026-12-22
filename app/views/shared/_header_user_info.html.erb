@@ -1,11 +1,11 @@
 <%# locals: (user:, stacked: false) %>
 <% if stacked %>
-  <span class="flex flex-col min-w-0 leading-tight">
+  <span class="flex flex-col min-w-0 leading-tight gap-0.5">
+    <span class="text-xs font-semibold text-fg-primary truncate"><%= user.name %></span>
     <span class="inline-flex items-center gap-1.5 min-w-0">
-      <span class="text-xs font-semibold text-fg-primary truncate"><%= user.name %></span>
       <%= plan_badge(user.plan, size: :xs) %>
+      <span class="sr-only">@<%= user.username %></span>
     </span>
-    <span class="text-[11px] text-fg-muted truncate">@<%= user.username %></span>
   </span>
 <% else %>
   <span class="inline-flex items-center gap-1.5 min-w-0">
