@@ -1,0 +1,26 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+RSpec.describe UiHelper, type: :helper do
+  describe "#ui_card_classes" do
+    it "returns canonical card classes and appends extra classes" do
+      expect(helper.ui_card_classes("p-4")).to include("rounded-xl", "border", "p-4")
+    end
+  end
+
+  describe "#ui_button_classes" do
+    it "returns styled classes for primary, secondary, ghost and danger variants" do
+      expect(helper.ui_button_classes(variant: :primary, size: :sm)).to include("bg-blue-600", "h-9")
+      expect(helper.ui_button_classes(variant: :secondary)).to include("border-slate-200")
+      expect(helper.ui_button_classes(variant: :ghost)).to include("hover:bg-slate-100")
+      expect(helper.ui_button_classes(variant: :danger)).to include("text-rose-700")
+    end
+  end
+
+  describe "#ui_input_classes" do
+    it "uses 16px mobile floor (text-base md:text-sm) to prevent iOS Safari auto-zoom" do
+      expect(helper.ui_input_classes).to include("text-base md:text-sm")
+    end
+  end
+end

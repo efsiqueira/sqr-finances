@@ -37,9 +37,9 @@ class RecurrencesController < ApplicationController
       @recurrences = @pagination.records
       respond_to do |format|
         format.turbo_stream do
-          render turbo_stream: turbo_stream.update("recurrence_form_container", partial: "recurrences/form", locals: { recurrence: @recurrence }), status: :unprocessable_entity
+          render turbo_stream: turbo_stream.update("recurrence_form_container", partial: "recurrences/form", locals: { recurrence: @recurrence }), status: :unprocessable_content
         end
-        format.html { render :index, status: :unprocessable_entity }
+        format.html { render :index, status: :unprocessable_content }
       end
     end
   end
@@ -56,12 +56,12 @@ class RecurrencesController < ApplicationController
       respond_to do |format|
         format.turbo_stream do
           if params[:inline]
-            render turbo_stream: turbo_stream.replace(dom_id(@recurrence), partial: "recurrences/recurrence", locals: { recurrence: @recurrence.reload }), status: :unprocessable_entity
+            render turbo_stream: turbo_stream.replace(dom_id(@recurrence), partial: "recurrences/recurrence", locals: { recurrence: @recurrence.reload }), status: :unprocessable_content
           else
-            render turbo_stream: turbo_stream.update("recurrence_form_container", partial: "recurrences/form", locals: { recurrence: @recurrence }), status: :unprocessable_entity
+            render turbo_stream: turbo_stream.update("recurrence_form_container", partial: "recurrences/form", locals: { recurrence: @recurrence }), status: :unprocessable_content
           end
         end
-        format.html { render :edit, status: :unprocessable_entity }
+        format.html { render :edit, status: :unprocessable_content }
       end
     end
   end
@@ -69,7 +69,7 @@ class RecurrencesController < ApplicationController
   def toggle_active
     @recurrence.update!(active: !@recurrence.active?)
     respond_to do |format|
-      format.turbo_stream { render :update }
+      format.turbo_stream
       format.html { redirect_to recurrences_path, notice: I18n.t("flash.recurrences.status_updated", default: "Status da recorrência atualizado.") }
     end
   end

@@ -5,4 +5,5 @@
   <% end %>
 <% end %>
 <%= turbo_stream.remove "empty_state" %>
-<%= turbo_stream.update "recurrences_count", "#{@recurrences_count || Current.user.recurrences.not_deleted.count} regras" %>
+<%= turbo_stream.update "recurrences_count", t("recurrences.index.rules_count", count: (@recurrences_count || Current.user.recurrences.not_deleted.count)) %>
+<%= turbo_stream.prepend "flash_messages", partial: "shared/ui/flash_toast", locals: { type: :notice, message: t("flash.recurrences.created") } %>

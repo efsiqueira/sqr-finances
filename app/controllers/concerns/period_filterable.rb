@@ -23,6 +23,8 @@ module PeriodFilterable
       [ ref_date.beginning_of_month, ref_date.end_of_month ]
     end
 
+    @ref_date = ref_date
+
     session[:dashboard_period] = period
     session[:dashboard_ref_date] = ref_date.iso8601
     session[:dashboard_start_date] = start_date.iso8601

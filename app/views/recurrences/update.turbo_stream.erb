@@ -5,4 +5,5 @@
       <%= render "recurrences/form", recurrence: Current.user.recurrences.new(start_date: Date.current, transaction_type: "expense", frequency: "monthly") %>
     <% end %>
   <% end %>
+  <%= turbo_stream.prepend "flash_messages", partial: "shared/ui/flash_toast", locals: { type: :notice, message: t("flash.recurrences.updated") } %>
 <% end %>

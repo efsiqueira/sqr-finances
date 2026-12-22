@@ -54,28 +54,28 @@
   <!-- User Financial KPI Metrics -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
     <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
-      <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Receitas</div>
+      <div class="text-xs font-semibold text-slate-500 dark:text-slate-400"><%= t("admin.users.show.total_income") %></div>
       <div class="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums">
         <%= format_currency(@total_income) %>
       </div>
     </div>
 
     <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
-      <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Total Despesas</div>
+      <div class="text-xs font-semibold text-slate-500 dark:text-slate-400"><%= t("admin.users.show.total_expense") %></div>
       <div class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
         <%= format_currency(@total_expense) %>
       </div>
     </div>
 
     <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
-      <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Saldo Histórico</div>
+      <div class="text-xs font-semibold text-slate-500 dark:text-slate-400"><%= t("admin.users.show.historical_balance") %></div>
       <div class="text-lg sm:text-xl font-bold mt-1 tabular-nums <%= @balance.negative? ? 'text-rose-600 dark:text-rose-400' : 'text-blue-600 dark:text-blue-400' %>">
         <%= format_currency(@balance) %>
       </div>
     </div>
 
     <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs">
-      <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">Movimentações / Recorrências</div>
+      <div class="text-xs font-semibold text-slate-500 dark:text-slate-400"><%= t("admin.users.show.transactions_recurrences") %></div>
       <div class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-1 tabular-nums">
         <%= @transactions_count %> / <%= @recurrences_count %>
       </div>
@@ -210,28 +210,31 @@
           <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6" />
           </svg>
-          <span>Últimas Movimentações (<%= @recent_transactions.size %> de <%= @transactions_count %>)</span>
+          <span><%= t("admin.users.show.recent_transactions_title", shown: @recent_transactions.size, total: @transactions_count) %></span>
         </h3>
       </div>
 
       <div class="divide-y divide-slate-100 dark:divide-slate-800">
         <% if @recent_transactions.any? %>
-          <% @recent_transactions.each do |t| %>
+          <% @recent_transactions.each do |tx| %>
             <div class="p-3.5 flex items-center justify-between hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
               <div class="min-w-0">
-                <div class="text-xs font-semibold text-slate-900 dark:text-white truncate"><%= t.title %></div>
-                <div class="text-[11px] text-slate-400"><%= t.occurred_at.strftime("%d/%m/%Y") %> &bull; <%= t.payment_method || (t.income? ? 'Receita' : '-') %></div>
+                <div class="text-xs font-semibold text-slate-900 dark:text-white truncate"><%= tx.title %></div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">
+                  <%= l(tx.occurred_at.to_date) %> &bull;
+                  <%= tx.payment_method.present? ? t("transactions.payment_methods.#{tx.payment_method}", default: tx.payment_method) : (tx.income? ? t("transactions.types.income_badge") : "-") %>
+                </div>
               </div>
 
               <div class="text-right flex-shrink-0">
-                <div class="text-xs font-bold tabular-nums <%= t.income? ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-slate-100' %>">
-                  <%= t.income? ? '+' : '-' %> <%= format_currency(t.amount) %>
+                <div class="text-xs font-bold tabular-nums <%= tx.income? ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-slate-100' %>">
+                  <%= tx.income? ? '+' : '-' %> <%= format_currency(tx.amount) %>
                 </div>
               </div>
             </div>
           <% end %>
         <% else %>
-          <div class="p-6 text-center text-xs text-slate-400">Nenhuma movimentação cadastrada por este usuário.</div>
+          <div class="p-6 text-center text-xs text-slate-500 dark:text-slate-400"><%= t("admin.users.show.no_transactions") %></div>
         <% end %>
       </div>
     </div>
@@ -243,7 +246,7 @@
           <svg class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" />
           </svg>
-          <span>Regras de Recorrência (<%= @recurrences.size %> de <%= @recurrences_count %>)</span>
+          <span><%= t("admin.users.show.recurrences_title", shown: @recurrences.size, total: @recurrences_count) %></span>
         </h3>
       </div>
 
@@ -253,8 +256,8 @@
             <div class="p-3.5 flex items-center justify-between hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
               <div class="min-w-0">
                 <div class="text-xs font-semibold text-slate-900 dark:text-white truncate"><%= r.title %></div>
-                <div class="text-[11px] text-slate-400">
-                  <%= r.frequency == 'monthly' ? 'Mensal' : (r.frequency == 'weekly' ? 'Semanal' : 'Anual') %> &bull; Início <%= r.start_date.strftime("%d/%m/%Y") %>
+                <div class="text-xs text-slate-500 dark:text-slate-400">
+                  <%= t("recurrences.frequencies.#{r.frequency}", default: r.frequency) %> &bull; <%= t("admin.users.show.start_date", date: l(r.start_date)) %>
                 </div>
               </div>
 
@@ -262,14 +265,14 @@
                 <div class="text-xs font-bold tabular-nums <%= r.income? ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-slate-100' %>">
                   <%= format_currency(r.amount) %>
                 </div>
-                <span class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-semibold <%= r.active? ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-500' %>">
-                  <%= r.active? ? 'Ativa' : 'Pausada' %>
+                <span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold <%= r.active? ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-500' %>">
+                  <%= r.active? ? t("recurrences.card.status_active") : t("recurrences.card.status_paused") %>
                 </span>
               </div>
             </div>
           <% end %>
         <% else %>
-          <div class="p-6 text-center text-xs text-slate-400">Nenhuma regra de recorrência cadastrada por este usuário.</div>
+          <div class="p-6 text-center text-xs text-slate-500 dark:text-slate-400"><%= t("admin.users.show.no_recurrences") %></div>
         <% end %>
       </div>
     </div>

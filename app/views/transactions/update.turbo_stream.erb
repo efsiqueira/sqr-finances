@@ -7,4 +7,5 @@
       <%= render "transactions/form", transaction: Current.user.transactions.new(occurred_at: Time.current, transaction_type: "expense") %>
     <% end %>
   <% end %>
+  <%= turbo_stream.prepend "flash_messages", partial: "shared/ui/flash_toast", locals: { type: :notice, message: t("flash.transactions.updated") } %>
 <% end %>

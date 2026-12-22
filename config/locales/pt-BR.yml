@@ -16,34 +16,6 @@ pt-BR:
         significant: false
         strip_insignificant_zeros: false
   date:
-    abbr_month_names:
-      -
-      - Jan
-      - Fev
-      - Mar
-      - Abr
-      - Mai
-      - Jun
-      - Jul
-      - Ago
-      - Set
-      - Out
-      - Nov
-      - Dez
-    month_names:
-      -
-      - Janeiro
-      - Fevereiro
-      - Março
-      - Abril
-      - Maio
-      - Junho
-      - Julho
-      - Agosto
-      - Setembro
-      - Outubro
-      - Novembro
-      - Dezembro
     formats:
       default: "%d/%m/%Y"
       short: "%d/%m"
@@ -220,6 +192,13 @@ pt-BR:
     theme_toggle_dark: "Alternar para modo escuro"
     edit_profile: "Editar perfil"
     logout: "Sair"
+    account_menu:
+      open_aria: "Abrir menu da conta"
+      signed_in_as: "Conectado como"
+      profile: "Editar perfil"
+      language: "Idioma"
+      theme: "Tema"
+      logout: "Sair"
 
   sessions:
     new:
@@ -258,11 +237,20 @@ pt-BR:
       login_link: "Fazer login"
 
   dashboard:
+    actions:
+      new_transaction: "Nova Transação"
+      fab_label: "Adicionar nova movimentação"
     periods:
       day: "Dia"
       month: "Mês"
       year: "Ano"
       custom: "Personalizado"
+      prev: "Período anterior"
+      next: "Próximo período"
+      today: "Hoje"
+      custom_apply: "Aplicar período"
+      custom_hint_max_days: "Intervalo máximo permitido: 365 dias."
+      navigator_aria: "Navegação de período"
     date_interval:
       to: "até"
       from_label: "De:"
@@ -297,6 +285,8 @@ pt-BR:
       monthly_evolution: "Visão Mensal"
 
   transactions:
+    new:
+      back_to_dashboard: "&larr; Voltar ao Dashboard"
     form:
       new_title: "Nova Movimentação"
       new_subtitle: "Lançamento financeiro manual"
@@ -315,6 +305,10 @@ pt-BR:
       search_placeholder: "Buscar por título..."
       search_button: "Buscar"
       filter_button: "Filtrar"
+      toggle_button: "Filtros"
+      active_count:
+        one: "1 filtro ativo"
+        other: "%{count} filtros ativos"
       clear_button: "Limpar filtros"
       active_filters: "Filtros ativos"
       types:
@@ -363,6 +357,7 @@ pt-BR:
       empty_title: "Nenhuma movimentação encontrada"
       empty_desc: "Nenhuma movimentação encontrada para o período selecionado."
       empty_filtered_desc: "Nenhuma movimentação corresponde aos filtros selecionados."
+      empty_cta: "Nova Movimentação"
     row:
       edit_title_tooltip: "Clique para editar título"
       change_type_tooltip: "Alterar tipo"
@@ -394,7 +389,10 @@ pt-BR:
         one: "1 regra"
         other: "%{count} regras"
       empty_title: "Nenhuma regra de recorrência cadastrada"
-      empty_desc: "Preencha o formulário ao lado para configurar salários, assinaturas ou despesas fixas."
+      empty_desc: "Cadastre salários, assinaturas ou despesas fixas para automatizar seus lançamentos."
+      new_button: "Nova Recorrência"
+      empty_cta: "Criar primeira recorrência"
+      fab_label: "Adicionar nova recorrência"
     form:
       new_title: "Nova Regra de Recorrência"
       new_subtitle: "Agendamento periódico automático"
@@ -505,6 +503,22 @@ pt-BR:
         actions: "Ações"
       role_admin: "Admin"
       role_regular: "Usuário Comum"
+      you: "Você"
+      empty_state: "Nenhum usuário encontrado para os critérios de busca informados."
+      actions:
+        view: "Ver"
+        make_admin_short: "Tornar Admin"
+        revoke_admin_short: "Revogar Admin"
+      show:
+        total_income: "Total Receitas"
+        total_expense: "Total Despesas"
+        historical_balance: "Saldo Histórico"
+        transactions_recurrences: "Movimentações / Recorrências"
+        recent_transactions_title: "Últimas Movimentações (%{shown} de %{total})"
+        no_transactions: "Nenhuma movimentação cadastrada por este usuário."
+        recurrences_title: "Regras de Recorrência (%{shown} de %{total})"
+        start_date: "Início %{date}"
+        no_recurrences: "Nenhuma regra de recorrência cadastrada por este usuário."
       back_to_users: "&larr; Voltar para Usuários"
       your_account: "Sua Conta"
       registered_at: "Cadastrado em %{date}"
@@ -595,6 +609,9 @@ pt-BR:
       users:
         cannot_revoke_own_admin: "Você não pode revogar seu próprio privilégio de administrador."
         status_updated: "Usuário %{name} foi %{action} com sucesso."
+        actions:
+          promoted: "promovido a Administrador"
+          demoted: "alterado para Usuário comum"
         plan_updated: "Plano e funcionalidades atualizados com sucesso."
         features_reset: "Funcionalidades restauradas para os padrões do plano com sucesso."
       feature_flags:

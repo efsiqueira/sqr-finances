@@ -1,4 +1,10 @@
+<% remaining_count = @pagination&.total_count || @metrics.transactions.count %>
+<% has_active_filters = @query.present? || (@transaction_type.present? && @transaction_type != "all") || (@payment_method.present? && @payment_method != "all") %>
 <%= turbo_stream.remove dom_id(@transaction) %>
+<% if remaining_count.zero? %>
+  <%= turbo_stream.update "transactions_table_body", partial: "transactions/empty_state", locals: { filtered: has_active_filters } %>
+<% end %>
 <%= turbo_stream.replace "dashboard_metrics", partial: "dashboard/metrics", locals: { metrics: @metrics } %>
 <%= turbo_stream.replace "dashboard_charts", partial: "dashboard/charts", locals: { metrics: @metrics } %>
-<%= turbo_stream.update "transactions_count", t("transactions.list.records_count", count: (@pagination&.total_count || @metrics.transactions.count)) %>
+<%= turbo_stream.update "transactions_count", t("transactions.list.records_count", count: remaining_count) %>
+<%= turbo_stream.prepend "flash_messages", partial: "shared/ui/flash_toast", locals: { type: :notice, message: t("flash.transactions.destroyed") } %>
