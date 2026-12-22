@@ -91,6 +91,7 @@ RSpec.describe "ProfilesController", type: :request do
           expect(response.body).to include("JD") # John Doe initials
           expect(response.body).to include('target="header_user_info"')
           expect(response.body).to include("john_doe")
+          expect(response.body).to include("Gratuito")
           expect(response.body).to include('target="flash_messages"')
           expect(response.body).to include("Perfil atualizado com sucesso.")
 

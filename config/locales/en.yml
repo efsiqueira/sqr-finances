@@ -142,6 +142,13 @@ en:
     theme_toggle_dark: "Switch to dark mode"
     edit_profile: "Edit profile"
     logout: "Sign out"
+    account_menu:
+      open_aria: "Open account menu"
+      signed_in_as: "Signed in as"
+      profile: "Edit profile"
+      language: "Language"
+      theme: "Theme"
+      logout: "Sign out"
 
   sessions:
     new:
