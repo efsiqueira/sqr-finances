@@ -11,7 +11,7 @@
                 aria: { label: t("layout.account_menu.profile") },
                 title: t("layout.account_menu.profile"),
                 class: "flex items-center gap-2.5 min-w-0 flex-1 rounded-xl p-1 -m-1 hover:bg-surface-subtle transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary" do %>
-      <span id="header_user_avatar" class="w-9 h-9 rounded-full bg-brand-primary text-white font-display font-bold text-xs flex items-center justify-center shrink-0">
+      <span id="header_user_avatar" class="w-9 h-9 rounded-full bg-brand-primary dark:bg-[#1D56C8] text-white font-display font-bold text-xs flex items-center justify-center shrink-0">
         <%= user.initials %>
       </span>
       <span id="header_user_info" class="min-w-0 flex-1 text-left">
@@ -41,7 +41,7 @@
             aria-label="<%= t('layout.account_menu.open_aria') %>"
             class="h-9 inline-flex items-center gap-2 pl-1.5 pr-2 sm:pr-2.5 rounded-full bg-surface-card hover:bg-surface-subtle border border-border-default hover:border-border-strong transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary shrink-0">
       <span class="flex items-center gap-2.5 min-w-0">
-        <span data-profile-avatar class="w-6 h-6 rounded-full bg-brand-primary text-white font-display font-bold text-xs flex items-center justify-center shrink-0">
+        <span data-profile-avatar class="w-6 h-6 rounded-full bg-brand-primary dark:bg-[#1D56C8] text-white font-display font-bold text-xs flex items-center justify-center shrink-0">
           <%= user.initials %>
         </span>
         <span data-profile-info class="hidden sm:inline-flex items-center gap-1.5 min-w-0">

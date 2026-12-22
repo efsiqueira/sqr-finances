@@ -2,7 +2,7 @@
   <!-- Brand -->
   <div class="px-4 pt-5 pb-4 shrink-0">
     <%= link_to root_path, class: "inline-flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary rounded-xl p-1 -m-1" do %>
-      <span class="w-9 h-9 rounded-xl bg-brand-primary flex items-center justify-center text-white shrink-0">
+      <span class="w-9 h-9 rounded-xl bg-brand-primary dark:bg-[#1D56C8] flex items-center justify-center text-white shrink-0">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941" />
         </svg>
@@ -41,7 +41,7 @@
         <span class="truncate"><%= t("layout.nav.recurrences", default: "Recorrências") %></span>
       </span>
       <span id="sidebar_active_recurrences_count"
-            class="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 <%= recurrences_active ? 'bg-brand-primary/15 text-brand-soft-fg' : 'bg-surface-subtle text-fg-muted' %>">
+            class="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full text-[11px] font-semibold tabular-nums shrink-0 <%= recurrences_active ? 'bg-brand-primary/15 text-brand-soft-fg' : 'bg-surface-subtle text-fg-secondary' %>">
         <%= active_recurrences_count %>
       </span>
     <% end %>
