@@ -122,11 +122,13 @@ GEM
     factory_bot_rails (6.5.1)
       factory_bot (~> 6.5)
       railties (>= 6.1.0)
-    flipper (1.4.2)
+    flipper (1.5.1)
       concurrent-ruby (< 2)
-    flipper-active_record (1.4.2)
+      logger (< 2)
+      pstore (< 1)
+    flipper-active_record (1.5.1)
       activerecord (>= 4.2, < 9)
-      flipper (~> 1.4.2)
+      flipper (~> 1.5.1)
     fugit (1.14.0)
       et-orbi (~> 1.4)
       raabro (~> 1.4)
@@ -235,6 +237,7 @@ GEM
       actionpack (>= 7.0.0)
       activesupport (>= 7.0.0)
       rack
+    pstore (0.3.0)
     public_suffix (7.0.5)
     puma (8.0.2)
       nio4r (~> 2.0)
@@ -437,7 +440,7 @@ DEPENDENCIES
   debug
   factory_bot_rails (~> 6.4)
   flipper (~> 1.4)
-  flipper-active_record (~> 1.4)
+  flipper-active_record (~> 1.5)
   importmap-rails
   json (< 3.0)
   kamal

@@ -70,7 +70,7 @@ group :development do
 end
 
 gem "flipper", "~> 1.4"
-gem "flipper-active_record", "~> 1.4"
+gem "flipper-active_record", "~> 1.5"
 
 # Observability and Telemetry
 gem "lograge", "~> 0.14"
