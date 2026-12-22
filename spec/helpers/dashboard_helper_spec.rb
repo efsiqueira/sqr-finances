@@ -99,4 +99,36 @@ RSpec.describe DashboardHelper, type: :helper do
       ).to eq(4)
     end
   end
+
+  describe "#balance_sparkline_path" do
+    it "returns an empty string when values are empty" do
+      expect(helper.balance_sparkline_path([])).to eq("")
+    end
+
+    it "draws a horizontal line for a single value or flat series" do
+      expect(helper.balance_sparkline_path([ 100 ])).to eq("M 3.0,19.0 L 137.0,19.0")
+      expect(helper.balance_sparkline_path([ 50, 50, 50 ])).to eq("M 3.0,19.0 L 70.0,19.0 L 137.0,19.0")
+    end
+
+    it "maps ascending values from bottom to top" do
+      path = helper.balance_sparkline_path([ 0, 50, 100 ], width: 100, height: 40, padding: 0)
+      expect(path).to eq("M 0.0,40.0 L 50.0,20.0 L 100.0,0.0")
+    end
+  end
+
+  describe "#format_variation_badge" do
+    it "formats positive, negative and zero variations with explicit signs" do
+      I18n.with_locale(:"pt-BR") do
+        expect(helper.format_variation_badge(12.34)).to eq("+12,3%")
+        expect(helper.format_variation_badge(-5.6)).to eq("-5,6%")
+        expect(helper.format_variation_badge(0)).to eq("0,0%")
+      end
+
+      I18n.with_locale(:en) do
+        expect(helper.format_variation_badge(12.34)).to eq("+12.3%")
+        expect(helper.format_variation_badge(-5.6)).to eq("-5.6%")
+        expect(helper.format_variation_badge(0)).to eq("0.0%")
+      end
+    end
+  end
 end

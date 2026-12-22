@@ -61,6 +61,12 @@ export default class extends Controller {
     if (this.typeValue === "doughnut") {
       this.chart.data.datasets.forEach((dataset) => {
         dataset.borderColor = theme.doughnutBorder
+        if (Array.isArray(dataset.colorTokens) && dataset.colorTokens.length > 0) {
+          dataset.backgroundColor = dataset.colorTokens.map((token, idx) => {
+            const fallback = Array.isArray(dataset.backgroundColor) ? dataset.backgroundColor[idx] : "#64748B"
+            return this.readToken(token, fallback)
+          })
+        }
       })
     } else {
       if (this.chart.data.datasets[0]) {
@@ -108,10 +114,10 @@ export default class extends Controller {
       tooltipTitle: this.readToken("--dock-ink", "#F8FAFC"),
       tooltipBody: isDark ? "#CBD5E1" : "#E2E8F0",
       tooltipBorder: this.readToken("--border-strong", isDark ? "#314363" : "#C1CEE0"),
-      positiveColor: this.readToken("--positive-fg", isDark ? "#34D399" : "#0B5E3A"),
-      positiveHover: isDark ? "#10B981" : "#094C2E",
-      negativeColor: this.readToken("--negative-fg", isDark ? "#F87171" : "#9F2222"),
-      negativeHover: isDark ? "#EF4444" : "#801B1B",
+      positiveColor: this.readToken("--chart-income", isDark ? "#34D399" : "#16A34A"),
+      positiveHover: isDark ? "#10B981" : "#15803D",
+      negativeColor: this.readToken("--chart-expense", isDark ? "#F27979" : "#DC4C4C"),
+      negativeHover: isDark ? "#EF4444" : "#C53030",
       fontFamily: this.readToken("--font-ui", "'Manrope', sans-serif")
     }
   }
@@ -123,6 +129,12 @@ export default class extends Controller {
     if (this.typeValue === "doughnut") {
       chartData.datasets.forEach((dataset) => {
         dataset.borderColor = theme.doughnutBorder
+        if (Array.isArray(dataset.colorTokens) && dataset.colorTokens.length > 0) {
+          dataset.backgroundColor = dataset.colorTokens.map((token, idx) => {
+            const fallback = Array.isArray(dataset.backgroundColor) ? dataset.backgroundColor[idx] : "#64748B"
+            return this.readToken(token, fallback)
+          })
+        }
       })
 
       return {
@@ -131,7 +143,7 @@ export default class extends Controller {
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: "68%",
+          cutout: "77%",
           plugins: {
             legend: { display: false },
             tooltip: {

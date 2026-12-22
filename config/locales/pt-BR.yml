@@ -238,7 +238,7 @@ pt-BR:
 
   dashboard:
     actions:
-      new_transaction: "Nova Transação"
+      new_transaction: "Nova Movimentação"
       fab_label: "Adicionar nova movimentação"
     periods:
       day: "Dia"
@@ -263,14 +263,16 @@ pt-BR:
       description: "Cadastre contas fixas e salários para lançamento diário automático."
       link_html: "Gerenciar Recorrências &rarr;"
     metrics:
-      accumulated_balance: "Saldo Acumulado"
+      accumulated_balance: "Saldo acumulado"
       accumulated_balance_desc: "Posição histórica até o fim do período"
-      total_income: "Total Entradas"
+      total_income: "Entradas"
       total_income_desc: "Receitas no período selecionado"
-      total_expense: "Total Saídas"
+      total_expense: "Saídas"
       total_expense_desc: "Despesas e pagamentos efetuados"
-      period_result: "Resultado do Período"
+      period_result: "Resultado do período"
       period_result_desc: "Receitas menos despesas no intervalo"
+      period_delta_label: "no período"
+      commitment_label: "%{pct}% comprometido"
     charts:
       cash_flow_title: "Fluxo de Caixa"
       cash_flow_subtitle: "Evolução de entradas e saídas no período"

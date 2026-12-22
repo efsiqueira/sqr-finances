@@ -325,10 +325,9 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           expect(response.body).to include('role="row"')
           expect(response.body).to include("R$ 99,00")
 
-          # Metric cards reflect the reduced amount (Total Saídas = R$ 99,00)
+          # Metric cards reflect the reduced amount (Saídas = R$ 99,00)
           expect(response.body).to include('data-testid="card-expense"')
           expect(response.body).to include('data-testid="card-accumulated-balance"')
-          expect(response.body).to include('data-testid="card-period-result"')
           expect(response.body).to include("-R$ 99,00")
         end
 

@@ -8,11 +8,16 @@
     </div>
   <% end %>
 
-  <!-- Toolbar Temporal Inteligente (US-03) -->
-  <section class="ui-card p-3 sm:px-4 sm:py-3" aria-label="<%= t('dashboard.periods.navigator_aria') %>">
-    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-      <!-- Segmented Control + Period Navigator -->
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 min-w-0">
+  <!-- Toolbar Temporal Integrada (sem card retangular ao redor) -->
+  <section class="space-y-3" aria-label="<%= t('dashboard.periods.navigator_aria') %>">
+    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3 min-w-0">
+        <h1 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-fg-primary leading-none whitespace-nowrap shrink-0">
+          <%= t("layout.nav.dashboard", default: "Dashboard") %>
+        </h1>
+
+        <!-- Segmented Control + Period Navigator -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 min-w-0">
         <!-- Segmented Control: Dia | Mês | Ano | Personalizado (Popover sob demanda) -->
         <div class="inline-flex items-center p-1 bg-surface-subtle rounded-full w-full sm:w-auto shrink-0" role="tablist">
           <%= link_to t("dashboard.periods.day"),
@@ -138,8 +143,9 @@
           <% end %>
         </div>
       </div>
+      </div>
 
-      <!-- Primary Desktop CTA (+ Nova Transação) -->
+      <!-- Primary Desktop CTA (+ Nova Movimentação) -->
       <div class="hidden sm:flex items-center justify-end shrink-0">
         <%= link_to new_transaction_path,
                     data: {
