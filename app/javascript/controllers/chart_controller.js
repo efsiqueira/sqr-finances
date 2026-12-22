@@ -162,8 +162,12 @@ export default class extends Controller {
                   const label = context.label || ""
                   const value = context.raw || 0
                   const total = context.dataset.data.reduce((a, b) => a + b, 0)
-                  const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0
-                  return ` ${label}: ${this.formatCurrency(value)} (${percentage}%)`
+                  const rawPct = total > 0 ? (value / total) * 100 : 0
+                  const isEn = document.documentElement.lang === "en"
+                  const percentage = value > 0 && rawPct < 0.1
+                    ? (isEn ? "< 0.1%" : "< 0,1%")
+                    : `${rawPct.toFixed(1)}%`
+                  return ` ${label}: ${this.formatCurrency(value)} (${percentage})`
                 }
               }
             }

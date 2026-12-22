@@ -556,8 +556,8 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
         expect(response).to have_http_status(:ok)
         # Total Saídas do dia: R$ 50,00
         expect(response.body).to include("R$ 50,00")
-        # Resultado do dia: -R$ 50,00
-        expect(response.body).to include("-R$ 50,00")
+        # Resultado do dia: - R$ 50,00
+        expect(response.body).to include("- R$ 50,00")
         # Saldo Acumulado total: 1000 - 50 = R$ 950,00
         expect(response.body).to include("R$ 950,00")
       end

@@ -130,12 +130,12 @@ RSpec.describe DashboardChartsService do
       it "traduz os nomes das formas de pagamento conforme o I18n.locale" do
         I18n.with_locale(:en) do
           en_result = described_class.call(user: user, start_date: start_date, end_date: end_date)
-          expect(en_result.payment_methods.labels).to eq([ "Debit Card" ])
+          expect(en_result.payment_methods.labels).to eq([ "Debit" ])
         end
 
         I18n.with_locale(:"pt-BR") do
           pt_result = described_class.call(user: user, start_date: start_date, end_date: end_date)
-          expect(pt_result.payment_methods.labels).to eq([ "Cartão de Débito" ])
+          expect(pt_result.payment_methods.labels).to eq([ "Débito" ])
         end
       end
     end

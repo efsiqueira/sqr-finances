@@ -187,6 +187,12 @@ en:
       login_link: "Sign in"
 
   dashboard:
+    overview:
+      title: "Overview"
+      active_recurrences:
+        zero: "0 active automatic bills"
+        one: "1 active automatic bill"
+        other: "%{count} active automatic bills"
     actions:
       new_transaction: "New Transaction"
       fab_label: "Add new transaction"
@@ -214,27 +220,33 @@ en:
       link_html: "Manage Recurrences &rarr;"
     metrics:
       accumulated_balance: "Accumulated balance"
-      accumulated_balance_desc: "Historical balance through end of period"
+      accumulated_balance_desc: "Total accumulated through end of period"
       total_income: "Income"
       total_income_desc: "Income in the selected period"
+      entries_count:
+        zero: "0 entries"
+        one: "1 entry"
+        other: "%{count} entries"
       total_expense: "Expenses"
       total_expense_desc: "Expenses and payments made"
       period_result: "Period result"
       period_result_desc: "Income minus expenses in the period"
       period_delta_label: "in period"
-      commitment_label: "%{pct}% committed"
+      fixed_bills_link: "Fixed bills →"
+      commitment_label: "Income commitment: %{pct}%"
     charts:
       cash_flow_title: "Cash Flow"
       cash_flow_subtitle: "Evolution of income and expenses in the period"
-      payment_methods_title: "Expenses by Payment Method"
+      payment_methods_title: "Expenses by Payment"
       payment_methods_subtitle: "Percentage distribution in the period"
+      header_total: "Total %{amount}"
       income: "Income"
       expense: "Expenses"
       total_expenses: "Total Expenses"
       no_expenses: "No expenses recorded in the selected period."
       no_data: "No transactions recorded in the selected period."
-      daily_evolution: "Daily View"
-      monthly_evolution: "Monthly View"
+      daily_evolution: "Daily evolution"
+      monthly_evolution: "Monthly evolution"
 
   transactions:
     new:
@@ -272,7 +284,7 @@ en:
         label: "Payment method"
         all: "All methods"
         pix: "Pix"
-        debit: "Debit Card"
+        debit: "Debit"
         boleto: "Boleto"
         cash: "Cash"
       sort:
@@ -335,7 +347,7 @@ en:
       expense_badge: "Expense"
     payment_methods:
       pix: "Pix"
-      debit: "Debit Card"
+      debit: "Debit"
       debit_short: "Debit"
       boleto: "Boleto"
       cash: "Cash"
