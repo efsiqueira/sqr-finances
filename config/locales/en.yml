@@ -247,6 +247,7 @@ en:
       title_label: "Transaction Title"
       title_placeholder: "E.g.: Rent, Groceries, Salary"
       amount_label: "Amount (%{currency})"
+      amount_hero_label: "Transaction amount"
       type_label: "Type"
       payment_label: "Payment"
       date_label: "Date"
@@ -289,7 +290,7 @@ en:
         day: "Group by day"
         month: "Group by month"
     list:
-      title: "Transaction Statement"
+      title: "Statement"
       records_count:
         one: "1 record"
         other: "%{count} records"
@@ -324,6 +325,8 @@ en:
       select_row: "Select %{title}"
       payment_label: "Change payment method"
       change_payment_prompt: "Payment..."
+      type_label: "Change type"
+      change_type_prompt: "Type..."
       apply: "Apply"
       delete: "Delete"
       clear: "Clear selection"
@@ -363,6 +366,7 @@ en:
       title_label: "Rule Title"
       title_placeholder: "E.g.: Rent, Salary, Internet"
       amount_label: "Amount (%{currency})"
+      amount_hero_label: "Transaction amount"
       type_label: "Type"
       payment_method_label: "Payment"
       frequency_label: "Frequency"

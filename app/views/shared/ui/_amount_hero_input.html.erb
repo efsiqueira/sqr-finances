@@ -1,0 +1,15 @@
+<%# locals: (form:, label:) %>
+<div>
+  <%= form.label :amount, label, class: "block text-xs font-semibold text-fg-secondary mb-1.5" %>
+  <div class="relative flex items-center rounded-2xl border border-border-default bg-surface-subtle/40 focus-within:bg-surface-card focus-within:border-brand-primary focus-within:ring-2 focus-within:ring-brand-primary/20 transition-all">
+    <span class="pl-4 pr-2 text-base font-semibold text-fg-muted select-none shrink-0" aria-hidden="true">
+      <%= t("number.currency.format.unit").strip %>
+    </span>
+    <%= form.number_field :amount,
+                          step: "0.01",
+                          min: "0.01",
+                          required: true,
+                          placeholder: "0,00",
+                          class: "w-full h-14 pr-4 bg-transparent border-0 text-fg-primary font-display text-2xl sm:text-[28px] font-bold tracking-tight tabular-nums placeholder:text-fg-muted/60 focus:outline-none focus:ring-0" %>
+  </div>
+</div>

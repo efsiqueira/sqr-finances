@@ -15,11 +15,11 @@
 
     <span class="hidden sm:block w-px h-5 bg-white/15 shrink-0" aria-hidden="true"></span>
 
-    <!-- Bulk update payment method -->
+    <!-- Bulk update transaction type & payment method -->
     <%= form_with url: bulk_update_transactions_path,
                   method: :patch,
                   data: { action: "turbo:submit-end->bulk-selection#handleSubmitEnd" },
-                  class: "flex items-center gap-1.5 shrink-0" do %>
+                  class: "flex items-center gap-1.5 shrink-0 flex-wrap sm:flex-nowrap" do %>
       <div data-bulk-selection-target="updateIds" class="hidden"></div>
       <%= hidden_field_tag :period, @period %>
       <%= hidden_field_tag :date, params[:date] if params[:date].present? %>
@@ -32,6 +32,20 @@
       <%= hidden_field_tag :group_by, @group_by if @group_by.present? %>
       <%= hidden_field_tag :page, params[:page] if params[:page].present? %>
 
+      <label for="bulk_transaction_type_select" class="sr-only"><%= t("transactions.bulk.type_label") %></label>
+      <%= select_tag "bulk[transaction_type]",
+                     options_for_select([
+                       [t("transactions.bulk.change_type_prompt"), ""],
+                       [t("transactions.types.income_badge"), "income"],
+                       [t("transactions.types.expense_badge"), "expense"]
+                     ]),
+                     id: "bulk_transaction_type_select",
+                     data: {
+                       bulk_selection_target: "typeSelect",
+                       action: "change->bulk-selection#syncPaymentMethodState"
+                     },
+                     class: "h-8 pl-3 pr-7 rounded-full bg-white/12 text-white text-xs font-medium border border-white/15 focus:outline-none focus:ring-2 focus:ring-brand-primary cursor-pointer" %>
+
       <label for="bulk_payment_method_select" class="sr-only"><%= t("transactions.bulk.payment_label") %></label>
       <%= select_tag "bulk[payment_method]",
                      options_for_select([
@@ -42,15 +56,16 @@
                        [t("transactions.payment_methods.cash"), "cash"]
                      ]),
                      id: "bulk_payment_method_select",
-                     class: "h-8 pl-3 pr-8 rounded-full bg-white/12 text-white text-xs font-medium border border-white/15 focus:outline-none focus:ring-2 focus:ring-brand-primary cursor-pointer" %>
+                     data: { bulk_selection_target: "paymentSelect" },
+                     class: "h-8 pl-3 pr-7 rounded-full bg-white/12 text-white text-xs font-medium border border-white/15 focus:outline-none focus:ring-2 focus:ring-brand-primary cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed" %>
 
       <button type="submit"
-              class="h-8 px-3 rounded-full bg-brand-primary hover:bg-brand-primary-hover text-white dark:text-[#090E17] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap">
+              class="h-8 px-3 rounded-full bg-[#164EC4] hover:bg-[#1D56C8] text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap">
         <%= t("transactions.bulk.apply") %>
       </button>
     <% end %>
 
-    <!-- Bulk delete -->
+    <!-- Bulk delete (compact circular icon-only button) -->
     <%= form_with url: bulk_destroy_transactions_path,
                   method: :delete,
                   data: {
@@ -73,11 +88,10 @@
       <button type="submit"
               aria-label="<%= t('transactions.bulk.delete') %>"
               title="<%= t('transactions.bulk.delete') %>"
-              class="h-8 px-3 rounded-full bg-negative-fg/85 hover:bg-negative-fg text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap">
-        <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+              class="w-8 h-8 rounded-full bg-negative-fg/20 hover:bg-negative-fg text-red-300 hover:text-white border border-negative-fg/35 inline-flex items-center justify-center transition-colors cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
         </svg>
-        <span class="hidden sm:inline"><%= t("transactions.bulk.delete") %></span>
       </button>
     <% end %>
 
