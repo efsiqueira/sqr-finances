@@ -139,14 +139,14 @@ Este documento especifica as rotas, parâmetros, Turbo Frames, Turbo Streams, c�
 
 | Ação | Status | Ações Turbo Stream Emitidas |
 |---|---|---|
-| `POST /recurrences` (sucesso) | `200 OK` | `prepend #recurrences_list`, `update #recurrence_form_container` (form limpo), `remove #empty_state`, `replace #recurrences_summary` (`recurrences/_summary`), `update #sidebar_active_recurrences_count`, `update #recurrences_count` (i18n `recurrences.index.rules_count`), `prepend #flash_messages` (`shared/ui/flash_toast`). |
+| `POST /recurrences` (sucesso) | `200 OK` | `prepend #recurrences_list`, `update #recurrence_form_container` (form limpo), `remove #empty_state`, `replace #recurrences_summary` (`recurrences/_summary`), `update #sidebar_active_recurrences_count`, `prepend #flash_messages` (`shared/ui/flash_toast`). |
 | `POST /recurrences` (inválido) | `422 Unprocessable Content` | `update #recurrence_form_container` com `recurrences/_form`, erros e dados preenchidos preservados (`data-controller="scroll-to"`). |
 | `PATCH /recurrences/:id` (Drawer, sucesso) | `200 OK` | `replace dom_id(@recurrence)`, `replace #recurrences_summary`, `update #sidebar_active_recurrences_count`, `update #recurrence_form_container` (form limpo), `prepend #flash_messages` (`shared/ui/flash_toast`). |
 | `PATCH /recurrences/:id?inline=true` (sucesso) | `200 OK` | `replace dom_id(@recurrence)`, `replace #recurrences_summary`, `update #sidebar_active_recurrences_count`. **Não** reseta `#recurrence_form_container`. |
 | `PATCH /recurrences/:id` (Drawer, inválido) | `422 Unprocessable Content` | `update #recurrence_form_container` com erros e dados preservados. |
 | `PATCH /recurrences/:id?inline=true` (inválido) | `422 Unprocessable Content` | `replace dom_id(@recurrence)` restaurando dados persistidos. |
 | `PATCH /recurrences/:id/toggle_active` | `200 OK` | `replace dom_id(@recurrence)`, `replace #recurrences_summary`, `update #sidebar_active_recurrences_count`, `prepend #flash_messages` (`shared/ui/flash_toast`). **Preserva** `#recurrence_form_container`. |
-| `DELETE /recurrences/:id` (sucesso) | `200 OK` | `remove dom_id(@recurrence)`, se contagem restante `== 0` executa `update #recurrences_list` com `recurrences/_empty_state` (`#empty_state`), `replace #recurrences_summary`, `update #sidebar_active_recurrences_count`, `update #recurrences_count` (i18n), `prepend #flash_messages` (`shared/ui/flash_toast`). |
+| `DELETE /recurrences/:id` (sucesso) | `200 OK` | `remove dom_id(@recurrence)`, se contagem restante `== 0` executa `update #recurrences_list` com `recurrences/_empty_state` (`#empty_state`), `replace #recurrences_summary`, `update #sidebar_active_recurrences_count`, `prepend #flash_messages` (`shared/ui/flash_toast`). |
 
 ### Contrato de `@summary` (`RecurrenceSummaryService::Result`)
 - Calculado em **1 query SQL agrupada** sobre `Current.user.recurrences.not_deleted` (`ADR-008` / `ADR-011`, zero N+1) e exposto em `index`, `create`, `update`, `toggle_active` e `destroy`.

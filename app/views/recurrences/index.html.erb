@@ -35,8 +35,9 @@
   <%= render "recurrences/summary", summary: @summary %>
 
   <!-- Lista Única Agrupada com divide-y -->
-  <section class="ui-card overflow-hidden min-w-0">
-    <div id="recurrences_list" class="divide-y divide-border-subtle">
+  <!-- Sem overflow-hidden: os menus inline das linhas precisam ultrapassar o card -->
+  <section class="ui-card min-w-0">
+    <div id="recurrences_list" class="divide-y divide-border-subtle [&>turbo-frame:first-child>div]:rounded-t-[19px] [&>turbo-frame:last-child>div]:rounded-b-[19px]">
       <%= render @recurrences %>
       <% if @recurrences.empty? %>
         <%= render "recurrences/empty_state" %>
