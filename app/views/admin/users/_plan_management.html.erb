@@ -101,7 +101,7 @@
               <% else %>
                 <span data-plan-override-target="newPlanBadge"
                       data-plan-id="<%= plan.id %>"
-                      class="<%= is_selected ? '' : 'hidden' %> inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-primary text-white">
+                      class="<%= is_selected ? 'inline-flex' : 'hidden' %> items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-primary text-white">
                   <%= t("admin.users.plan_card.new_plan_badge") %>
                 </span>
               <% end %>

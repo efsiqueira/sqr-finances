@@ -148,6 +148,15 @@ RSpec.describe "Admin::UsersController", type: :request do
       expect(response.body).to include("Nenhuma alteração de plano registrada ainda.")
       expect(response.body).to include("Recorrências Automáticas")
       expect(response.body).not_to include("bg-purple", "text-purple", "bg-gradient")
+
+      doc = Nokogiri::HTML(response.body)
+      new_plan_badges = doc.css('[data-plan-override-target="newPlanBadge"]')
+      expect(new_plan_badges.size).to eq(2)
+      new_plan_badges.each do |badge|
+        classes = badge["class"].to_s.split
+        expect(classes).to include("hidden")
+        expect(classes).not_to include("inline-flex")
+      end
     end
 
     it "displays audit plan change history entries ordered newest first" do

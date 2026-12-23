@@ -95,6 +95,7 @@ export default class extends Controller {
       const badgePlanId = String(badge.dataset.planId)
       const show = badgePlanId === selectedId && badgePlanId !== currentId
       badge.classList.toggle("hidden", !show)
+      badge.classList.toggle("inline-flex", show)
     })
   }
 
