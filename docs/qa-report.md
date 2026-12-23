@@ -112,6 +112,50 @@ Ambiente isolado: banco próprio, porta 3028.
 
 ---
 
+# Relatório de QA: PR-3, admin com impacto/histórico e reconciliação PEND-01
+
+- **Veredito:** APROVADO (BUG-01 corrigido em `b4b37ab`, ver Reteste)
+- **Branch / Commit:** `feat/admin-plan-change-impact-history`; navegação e migration em `4747819` (base `4456c78` = `origin/master`), suíte e conflitos reconferidos em `95b073f`
+- **Data:** 2026-12-23
+- **Ambiente:** worktree e contêineres temporários, porta 3028, bancos próprios. Porta 3002 não foi tocada.
+
+## Reteste em `b4b37ab`
+
+- BUG-01 **corrigido**: no navegador, nenhum selo ao carregar; ao alternar entre os planos ele aparece só no selecionado e diferente do atual; mantido após o erro 422 e ausente na 2ª abertura.
+- `rspec`: 639 exemplos, 0 falhas; `rubocop`: 129 arquivos sem ofensas.
+
+## Evidências
+
+| Verificação | Comando / Ambiente | Resultado |
+| :--- | :--- | :--- |
+| Suíte, lint, segurança (`95b073f`) | `rspec`, `rubocop`, `brakeman`, `importmap audit` (este em `4747819`) | PASS (639 exemplos, 0 falhas; 129 arquivos sem ofensas; 0 alertas) |
+| Migration com dados divergentes | upgrade, downgrade, consistente, cancelada, `past_due`, personalizado | PASS (só divergentes reconciliados, 4 logs `system`) |
+| Migration repetida e rollback | `db:migrate:redo`, rollback + nova subida | PASS (sem duplicar logs; `down` não reverte dados, documentado) |
+| Admin no navegador | filtro, prévia, motivo vazio/espaços/501, troca válida, 2ª abertura, histórico, conflito, plano inválido, personalizar, restaurar | PASS, exceto BUG-01 |
+| Permissões | anônimo e não-admin em GET/PATCH | PASS (404, specs existentes) |
+| Telas | 1440, 768, 390, 360; claro/escuro; PT-BR/EN | PASS (sem rolagem horizontal da página; paridade de chaves i18n) |
+| Protótipos | `12-mobile-admin` | Diverge só no BUG-01 |
+
+## Bugs
+
+### BUG-01 [Média, Frontend] Selo "Novo plano" aparece em todos os planos não atuais
+- **Passos:** abrir `/admin/users/:id` de um usuário Pro, sem selecionar nada (ou selecionar Gratuito).
+- **Esperado:** selo só no plano selecionado e diferente do atual (protótipos).
+- **Atual:** Gratuito e Enterprise mostram o selo ao mesmo tempo; o elemento tem `hidden`, mas o `display` calculado é `flex`.
+- **Suspeito:** `app/views/admin/users/_plan_management.html.erb` (`class="<%= is_selected ? '' : 'hidden' %> inline-flex ..."`, `hidden` perde para `inline-flex`).
+
+### Corrigido durante o QA
+- Envio desatualizado em `4747819` (usuário já tinha mudado para o plano escolhido) devolvia sucesso e regravava as personalizações antigas, sem log. Em `95b073f` responde 422, inclusive ao restaurar recursos, sem gravar nada.
+
+## Observações (não bloqueiam)
+- A migration não trata `users.plan_id` nulo (equivale a Gratuito) com assinatura paga, nem usuário sem assinatura.
+- No admin, reenviar o mesmo plano não passa pela reconciliação do serviço (assinatura divergente continua divergente).
+- Personalizações marcadas junto com troca de plano são descartadas sem aviso específico.
+- Filtro selecionado não tem `aria-current`.
+- Em 768 as abas do topo do admin ganham rolagem horizontal (arquivo fora deste PR).
+
+---
+
 # Relatório de QA: PR-1, fundação de billing e gateway manual (TS-003)
 
 - **Veredito:** APROVADO (com 1 pendência obrigatória para o PR-3)

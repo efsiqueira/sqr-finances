@@ -327,5 +327,58 @@ RSpec.describe Billing::ChangePlanService do
       expect(user.active_subscription.reload.plan).to eq(free_plan)
       expect(TelemetryService).not_to have_received(:capture)
     end
+
+    it "reconciles a divergent active subscription before returning noop (PEND-01)" do
+      user.update_column(:plan_id, enterprise_plan.id)
+      expect(user.active_subscription.reload.plan_id).to eq(free_plan.id)
+
+      result = described_class.call(
+        user: user,
+        target_plan: enterprise_plan,
+        actor: user,
+        source: "self_service"
+      )
+
+      expect(result).to be_noop
+      expect(result.subscription.reload.plan).to eq(enterprise_plan)
+      expect(user.active_subscription.reload.plan).to eq(enterprise_plan)
+      expect(user.plan_change_logs.count).to eq(1)
+
+      log = user.plan_change_logs.first
+      expect(log.source).to eq("system")
+      expect(log.changed_by).to be_nil
+      expect(log.from_plan).to eq(free_plan)
+      expect(log.to_plan).to eq(enterprise_plan)
+      expect(log.reason).to eq(Billing::ChangePlanService::RECONCILIATION_REASON)
+      expect(log.metadata).to include("reconciled" => true, "reference" => "PEND-01", "provider" => "manual")
+
+      # Segunda chamada idempotente não gera log extra
+      second_result = described_class.call(
+        user: user,
+        target_plan: enterprise_plan,
+        actor: user,
+        source: "self_service"
+      )
+      expect(second_result).to be_noop
+      expect(user.plan_change_logs.count).to eq(1)
+    end
+
+    it "creates and reconciles a missing active subscription before returning noop (PEND-01)" do
+      user.subscriptions.delete_all
+
+      result = described_class.call(
+        user: user,
+        target_plan: free_plan,
+        actor: user,
+        source: "self_service"
+      )
+
+      expect(result).to be_noop
+      expect(result.subscription).to be_persisted
+      expect(result.subscription.plan).to eq(free_plan)
+      expect(user.plan_change_logs.count).to eq(1)
+      expect(user.plan_change_logs.first.source).to eq("system")
+      expect(user.plan_change_logs.first.metadata).to include("reconciled" => true, "reference" => "PEND-01", "missing_subscription" => true)
+    end
   end
 end
