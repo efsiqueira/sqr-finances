@@ -7,8 +7,20 @@ class User < ApplicationRecord
 
   has_many :transactions, dependent: :destroy
   has_many :recurrences, dependent: :destroy
+  has_many :subscriptions, dependent: :destroy
+  has_one :active_subscription,
+          -> { where(status: Subscription::ACTIVE_STATUSES).order(created_at: :desc, id: :desc) },
+          class_name: "Subscription",
+          inverse_of: :user
+  has_many :plan_change_logs, dependent: :delete_all
+  has_many :authored_plan_change_logs,
+           class_name: "PlanChangeLog",
+           foreign_key: :changed_by_id,
+           dependent: :nullify,
+           inverse_of: :changed_by
 
   before_validation :assign_default_plan, on: :create
+  after_create :ensure_initial_subscription
 
   scope :admins, -> { where(admin: true) }
   scope :regular, -> { where(admin: false) }
@@ -105,6 +117,21 @@ class User < ApplicationRecord
 
   def assign_default_plan
     self.plan_id ||= Plan.default_plan&.id
+  end
+
+  def ensure_initial_subscription
+    return if subscriptions.active_lifecycle.exists?
+
+    target_plan = plan
+    return if target_plan.nil?
+
+    subscription = subscriptions.create!(
+      plan: target_plan,
+      status: "active",
+      provider: Subscription::DEFAULT_PROVIDER,
+      current_period_starts_at: created_at || Time.current
+    )
+    association(:active_subscription).target = subscription
   end
 
   def validate_strong_password

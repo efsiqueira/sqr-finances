@@ -8,22 +8,31 @@ RSpec.describe ApplicationHelper, type: :helper do
   let!(:enterprise_plan) { Plan.find_by(key: "enterprise") || create(:plan, :enterprise) }
 
   describe "#plan_badge" do
-    it "renders slate badge for free plan" do
+    it "renders semantic neutral token badge for free plan" do
       badge = helper.plan_badge(free_plan)
-      expect(badge).to include("bg-slate-100")
+      expect(badge).to include("bg-surface-subtle", "text-fg-secondary", "border-border-default", "bg-fg-muted")
+      expect(badge).to include('aria-hidden="true"')
       expect(badge).to include("Gratuito")
+      expect(badge).not_to include("bg-slate-100", "purple", "bg-gradient")
     end
 
-    it "renders blue badge for pro plan" do
+    it "renders semantic brand token badge for pro plan" do
       badge = helper.plan_badge(pro_plan)
-      expect(badge).to include("bg-blue-100")
+      expect(badge).to include("bg-brand-soft-bg", "text-brand-soft-fg", "border-brand-primary/25", "bg-brand-primary")
       expect(badge).to include("Pro")
+      expect(badge).not_to include("bg-blue-100", "purple", "bg-gradient")
     end
 
-    it "renders amber badge for enterprise plan" do
+    it "renders semantic warning token badge for enterprise plan" do
       badge = helper.plan_badge(enterprise_plan)
-      expect(badge).to include("bg-amber-100")
+      expect(badge).to include("bg-warning-bg", "text-warning-fg", "border-warning-fg/25", "bg-warning-fg")
       expect(badge).to include("Enterprise")
+      expect(badge).not_to include("bg-amber-100", "purple", "bg-gradient")
+    end
+
+    it "supports xs size variant" do
+      badge = helper.plan_badge(pro_plan, size: :xs)
+      expect(badge).to include("px-2 py-0.5 text-xs")
     end
 
     it "returns nil when plan is nil" do

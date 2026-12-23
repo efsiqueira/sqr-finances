@@ -134,4 +134,55 @@ RSpec.describe Plan, type: :model do
       end
     end
   end
+
+describe "billing catalog attributes, scopes and helpers" do
+  let!(:free_plan) { described_class.find_by(key: "free") || create(:plan, :free) }
+  let!(:pro_plan) { described_class.find_by(key: "pro") || create(:plan, :pro) }
+  let!(:enterprise_plan) { described_class.find_by(key: "enterprise") || create(:plan, :enterprise) }
+  let!(:inactive_plan) { create(:plan, :inactive, key: "legacy_vip", name: "Legacy VIP", sort_order: 5) }
+
+  it "defines BASE_FEATURES, COMING_SOON_FEATURES and total feature count of 6" do
+    expect(described_class::BASE_FEATURES).to eq(%w[transactions_and_dashboard])
+    expect(described_class::COMING_SOON_FEATURES).to eq(%w[export_reports custom_categories])
+    expect(described_class.total_features_count).to eq(6)
+    expect(described_class.coming_soon_feature?(:export_reports)).to be true
+    expect(described_class.coming_soon_feature?(:recurrences)).to be false
+  end
+
+  it "validates limits format and sort_order integer" do
+    plan = build(:plan, limits: "invalid")
+    expect(plan).not_to be_valid
+    expect(plan.errors[:limits]).to be_present
+
+    plan_bad_order = build(:plan, sort_order: 1.5)
+    expect(plan_bad_order).not_to be_valid
+    expect(plan_bad_order.errors[:sort_order]).to be_present
+  end
+
+  it "filters active plans and orders deterministically by sort_order" do
+    free_plan.update!(sort_order: 10)
+    pro_plan.update!(sort_order: 20)
+    enterprise_plan.update!(sort_order: 30)
+
+    expect(described_class.active.ordered.pluck(:key)).to eq(%w[free pro enterprise])
+    expect(described_class.active).not_to include(inactive_plan)
+  end
+
+  it "computes included_features_count matching 1/6, 4/6 and 6/6" do
+    expect(free_plan.included_features_count).to eq(1)
+    expect(pro_plan.included_features_count).to eq(4)
+    expect(enterprise_plan.included_features_count).to eq(6)
+  end
+
+  it "returns ordered_features in Plan::AVAILABLE_FEATURES order" do
+    custom = build(:plan, features: %w[export_reports recurrences])
+    expect(custom.ordered_features).to eq(%w[recurrences export_reports])
+  end
+
+  it "declares subscriptions and plan_change_logs associations with restrict_with_error" do
+    expect(described_class.reflect_on_association(:subscriptions).options[:dependent]).to eq(:restrict_with_error)
+    expect(described_class.reflect_on_association(:outgoing_plan_change_logs).options[:dependent]).to eq(:restrict_with_error)
+    expect(described_class.reflect_on_association(:incoming_plan_change_logs).options[:dependent]).to eq(:restrict_with_error)
+  end
+end
 end
