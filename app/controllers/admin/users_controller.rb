@@ -42,9 +42,13 @@ module Admin
     end
 
     def update
+      if concurrent_plan_mismatch?
+        render_concurrent_plan_conflict
+        return
+      end
+
       if params[:reset_features].present?
-        @user.update!(custom_features: {})
-        redirect_to admin_user_path(@user), notice: t("flash.admin.users.features_reset", default: "Funcionalidades restauradas para os padrões do plano com sucesso.")
+        handle_reset_features
         return
       end
 
@@ -119,26 +123,86 @@ module Admin
       end
     end
 
-    def handle_custom_features_update
-      user_attributes = {}
+    def handle_reset_features
+      conflict = false
 
-      if user_params[:custom_features_enabled] == "1"
-        selected_features = Array(user_params[:features]).map(&:to_s)
-        user_attributes[:custom_features] = Plan::AVAILABLE_FEATURES.index_with do |feature|
-          selected_features.include?(feature)
+      @user.with_lock do
+        if concurrent_plan_mismatch?
+          conflict = true
+          next
         end
-      elsif user_params[:custom_features_enabled] == "0"
-        user_attributes[:custom_features] = {}
-      elsif user_params[:custom_features].present?
-        user_attributes[:custom_features] = user_params[:custom_features]
+
+        @user.update!(custom_features: {})
       end
 
-      if @user.update(user_attributes)
+      if conflict
+        render_concurrent_plan_conflict
+      else
+        redirect_to admin_user_path(@user), notice: t("flash.admin.users.features_reset", default: "Funcionalidades restauradas para os padrões do plano com sucesso.")
+      end
+    end
+
+    def handle_custom_features_update
+      user_attributes = build_custom_features_attributes
+      conflict = false
+      updated = false
+
+      @user.with_lock do
+        if concurrent_plan_mismatch?
+          conflict = true
+          next
+        end
+
+        updated = @user.update(user_attributes)
+      end
+
+      if conflict
+        render_concurrent_plan_conflict
+      elsif updated
         redirect_to admin_user_path(@user), notice: t("flash.admin.users.plan_updated", default: "Plano e funcionalidades atualizados com sucesso.")
       else
         load_show_context(preserve_form: true)
         render :show, status: :unprocessable_content
       end
+    end
+
+    def build_custom_features_attributes
+      if user_params[:custom_features_enabled] == "1"
+        selected_features = Array(user_params[:features]).map(&:to_s)
+        {
+          custom_features: Plan::AVAILABLE_FEATURES.index_with do |feature|
+            selected_features.include?(feature)
+          end
+        }
+      elsif user_params[:custom_features_enabled] == "0"
+        { custom_features: {} }
+      elsif user_params[:custom_features].present?
+        { custom_features: user_params[:custom_features] }
+      else
+        {}
+      end
+    end
+
+    def expected_from_plan_id_param
+      return nil unless params[:user].is_a?(ActionController::Parameters)
+
+      user_params[:expected_from_plan_id].presence
+    end
+
+    def concurrent_plan_mismatch?
+      expected_from_plan_id = expected_from_plan_id_param
+      expected_from_plan_id.present? && expected_from_plan_id.to_i != @user.plan.id
+    end
+
+    def render_concurrent_plan_conflict
+      @user.reload
+      @selected_plan_id = @user.plan.id
+      @reason = params[:user].is_a?(ActionController::Parameters) ? user_params[:reason].to_s : ""
+      @plan_change_error_title = t("admin.users.plan_card.error_banner_title")
+      @plan_change_error = t("admin.users.plan_card.error_banner_conflict_hint")
+      @reason_error = nil
+      load_show_context(preserve_form: true)
+      render :show, status: :unprocessable_content
     end
 
     def plan_change_banner_message(result)

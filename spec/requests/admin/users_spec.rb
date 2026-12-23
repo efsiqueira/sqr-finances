@@ -311,8 +311,79 @@ RSpec.describe "Admin::UsersController", type: :request do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include('role="alert"')
+      expect(response.body).to include(I18n.t("admin.users.plan_card.error_banner_conflict_hint"))
       expect(regular_user.reload.plan).to eq(pro_plan)
       expect(regular_user.plan_change_logs.count).to eq(1)
+    end
+
+    it "returns 422 without overwriting custom_features when plan changed concurrently to the same target_plan_id" do
+      Billing::ChangePlanService.call(
+        user: regular_user,
+        target_plan: pro_plan,
+        actor: regular_user,
+        source: "self_service"
+      )
+
+      patch admin_user_path(regular_user), params: {
+        user: {
+          plan_id: pro_plan.id,
+          expected_from_plan_id: free_plan.id,
+          custom_features_enabled: "1",
+          features: %w[recurrences],
+          reason: "Upgrade concorrente"
+        }
+      }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include('role="alert"')
+      expect(response.body).to include(I18n.t("admin.users.plan_card.error_banner_conflict_hint"))
+      regular_user.reload
+      expect(regular_user.plan).to eq(pro_plan)
+      expect(regular_user.custom_features).to eq({})
+      expect(regular_user.custom_features_override?).to be false
+      expect(regular_user.plan_change_logs.count).to eq(1)
+    end
+
+    it "returns 422 with conflict banner without requiring reason when editing overrides after a concurrent plan change" do
+      Billing::ChangePlanService.call(
+        user: regular_user,
+        target_plan: pro_plan,
+        actor: regular_user,
+        source: "self_service"
+      )
+
+      patch admin_user_path(regular_user), params: {
+        user: {
+          plan_id: free_plan.id,
+          expected_from_plan_id: free_plan.id,
+          custom_features_enabled: "1",
+          features: %w[recurrences],
+          reason: ""
+        }
+      }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(I18n.t("admin.users.plan_card.error_banner_conflict_hint"))
+      expect(response.body).not_to include(I18n.t("admin.users.plan_card.reason_required_inline"))
+      regular_user.reload
+      expect(regular_user.plan).to eq(pro_plan)
+      expect(regular_user.custom_features).to eq({})
+      expect(regular_user.plan_change_logs.count).to eq(1)
+    end
+
+    it "returns 422 without resetting custom_features when reset_features is submitted with a stale expected_from_plan_id" do
+      regular_user.update!(plan: pro_plan, custom_features: { "recurrences" => false })
+
+      patch admin_user_path(regular_user), params: {
+        reset_features: "1",
+        user: {
+          expected_from_plan_id: free_plan.id
+        }
+      }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include(I18n.t("admin.users.plan_card.error_banner_conflict_hint"))
+      expect(regular_user.reload.custom_features).to eq({ "recurrences" => false })
     end
 
     it "allows enabling custom feature overrides on the same plan without reason" do
