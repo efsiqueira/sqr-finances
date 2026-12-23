@@ -167,7 +167,7 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
           expect(response.body).to include("Movimentação registrada.")
 
           # Form reset in transaction_form_container
-          expect(response.body).to include("Adicionar Movimentação")
+          expect(response.body).to include("Salvar Movimentação")
 
           # Table row rendered with details
           expect(response.body).to include(created_transaction.title)

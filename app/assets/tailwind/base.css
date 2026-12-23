@@ -40,9 +40,9 @@
   /* Selects compactos da Bulk Dock no mobile: seta menor para os rótulos caberem em uma linha */
   @media (width < 40rem) {
     select.select-compact {
-      padding-right: 1.25rem !important;
-      background-position: right 0.25rem center;
-      background-size: 1em 1em;
+      padding-right: 1rem !important;
+      background-position: right 0.2rem center;
+      background-size: 0.8em 0.8em;
     }
   }
 

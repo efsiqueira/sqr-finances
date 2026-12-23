@@ -306,17 +306,18 @@ pt-BR:
       back_to_dashboard: "← Voltar ao Dashboard"
     form:
       new_title: "Nova Movimentação"
-      new_subtitle: "Lançamento financeiro manual"
+      new_subtitle: "Registre uma entrada ou saída"
       edit_title: "Editar Movimentação"
       edit_subtitle: "Edição de movimentação"
-      title_label: "Título da Movimentação"
+      title_label: "Título da movimentação"
+      title_label_short: "Título"
       title_placeholder: "Ex: Aluguel, Supermercado, Salário"
       amount_label: "Valor (%{currency})"
       amount_hero_label: "Valor da movimentação"
+      amount_hero_label_short: "Valor"
       type_label: "Tipo"
-      payment_label: "Pagamento"
+      payment_label: "Forma de pagamento"
       date_label: "Data"
-      add_button: "Adicionar Movimentação"
       save_button: "Salvar Movimentação"
       close_modal: "Fechar"
     filter:
@@ -331,12 +332,12 @@ pt-BR:
       active_filters: "Filtros ativos"
       types:
         label: "Tipo"
-        all: "Todos os tipos"
+        all: "Tipo: Todos"
         income: "Receitas"
         expense: "Despesas"
       payment_methods:
         label: "Forma de pagamento"
-        all: "Todas as formas"
+        all: "Pagamento: Todos"
         pix: "Pix"
         debit: "Débito"
         boleto: "Boleto"
@@ -351,7 +352,7 @@ pt-BR:
         title_desc: "Título: Z-A"
       group:
         label: "Agrupar por"
-        none: "Sem agrupamento"
+        none: "Agrupar"
         day: "Agrupar por dia"
         month: "Agrupar por mês"
     list:
@@ -397,8 +398,8 @@ pt-BR:
       clear: "Limpar seleção"
       delete_confirm: "Tem certeza que deseja excluir as movimentações selecionadas?"
     types:
-      income: "Receita (Entrada)"
-      expense: "Despesa (Saída)"
+      income: "Entrada (Receita)"
+      expense: "Saída (Despesa)"
       income_badge: "Entrada"
       expense_badge: "Saída"
     payment_methods:
@@ -433,7 +434,7 @@ pt-BR:
       amount_label: "Valor (%{currency})"
       amount_hero_label: "Valor da movimentação"
       type_label: "Tipo"
-      payment_method_label: "Pagamento"
+      payment_method_label: "Forma de pagamento"
       frequency_label: "Frequência"
       start_date_label: "Início"
       end_date_label: "Término (Opcional)"

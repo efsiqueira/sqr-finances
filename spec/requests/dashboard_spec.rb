@@ -457,7 +457,7 @@ RSpec.describe "DashboardController", type: :request do
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Search by title...")
-        expect(response.body).to include("All types")
+        expect(response.body).to include("Type: All")
         expect(response.body).to include("No transactions match the selected filters.")
       end
     end
