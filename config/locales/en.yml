@@ -733,6 +733,17 @@ en:
       custom_categories: "Custom Categories"
       custom_categories_desc: "Create custom categories and tags tailored to your budget"
 
+  billing:
+    errors:
+      plan_changed_concurrently: "Your current plan changed while you were reviewing. We updated the details below. Please review again and confirm if you want to continue."
+      invalid_user: "Invalid user for plan change."
+      invalid_target_plan: "Invalid target plan."
+      invalid_source: "Invalid plan change source."
+      reason_too_long: "The reason must be at most 500 characters."
+      unauthorized_actor: "You are not authorized to perform this plan change."
+      inactive_target_plan: "The selected plan is not available for self-service."
+      reason_required: "Please provide a reason for the plan change."
+
   pagination:
     showing_html: "Showing %{from} to %{to} of %{total} records"
     previous_html: "&larr; Previous"

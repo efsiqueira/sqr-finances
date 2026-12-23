@@ -104,6 +104,40 @@ RSpec.describe "SubscriptionsController", type: :request do
       expect(response.body).to include('target="plan_change_drawer_frame"')
       expect(response.body).to include('role="alert"')
       expect(response.body).to include("O plano mudou enquanto você revisava")
+      expect(response.body).to include(I18n.t("billing.errors.plan_changed_concurrently", locale: :"pt-BR"))
+    end
+
+    it "renders 422 conflict alert in English when locale is en" do
+      user.update!(plan: pro_plan)
+
+      patch subscription_path, params: {
+        locale: :en,
+        target_plan_key: enterprise_plan.key,
+        expected_from_plan_id: free_plan.id
+      }, as: :turbo_stream
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Your plan changed while you were reviewing")
+      expect(response.body).to include(I18n.t("billing.errors.plan_changed_concurrently", locale: :en))
+      expect(response.body).not_to include("O plano atual foi alterado")
+    end
+
+    it "renders invalid error toast in English when locale is en" do
+      invalid_result = Billing::Result.invalid(
+        error_code: :inactive_target_plan,
+        error_message: I18n.t("billing.errors.inactive_target_plan", locale: :en)
+      )
+      allow(Billing::ChangePlanService).to receive(:call).and_return(invalid_result)
+
+      patch subscription_path, params: {
+        locale: :en,
+        target_plan_key: enterprise_plan.key,
+        expected_from_plan_id: free_plan.id
+      }, as: :turbo_stream
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("The selected plan is not available for self-service.")
+      expect(response.body).not_to include("O plano selecionado não está disponível")
     end
 
     it "returns 404 for unknown or inactive target plan" do

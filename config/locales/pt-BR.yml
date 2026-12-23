@@ -783,6 +783,17 @@ pt-BR:
       custom_categories: "Categorias Personalizadas"
       custom_categories_desc: "Criação de categorias e tags sob medida para o orçamento"
 
+  billing:
+    errors:
+      plan_changed_concurrently: "O plano atual foi alterado enquanto você revisava. Atualizamos as informações abaixo. Confira de novo e confirme se quiser continuar."
+      invalid_user: "Usuário inválido para alteração de plano."
+      invalid_target_plan: "Plano de destino inválido."
+      invalid_source: "Origem da alteração de plano inválida."
+      reason_too_long: "O motivo deve ter no máximo 500 caracteres."
+      unauthorized_actor: "Você não tem permissão para realizar esta alteração de plano."
+      inactive_target_plan: "O plano selecionado não está disponível para autoatendimento."
+      reason_required: "Informe o motivo da alteração de plano."
+
   pagination:
     showing_html: "Exibindo %{from} a %{to} de %{total} registros"
     previous_html: "&larr; Anterior"
