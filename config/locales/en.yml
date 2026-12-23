@@ -735,7 +735,7 @@ en:
 
   billing:
     errors:
-      plan_changed_concurrently: "Your current plan changed while you were reviewing. We updated the details below. Please review again and confirm if you want to continue."
+      plan_changed_concurrently: "We updated the details below. Please review again and confirm if you want to continue."
       invalid_user: "Invalid user for plan change."
       invalid_target_plan: "Invalid target plan."
       invalid_source: "Invalid plan change source."

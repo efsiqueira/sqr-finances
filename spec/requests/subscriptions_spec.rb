@@ -90,7 +90,7 @@ RSpec.describe "SubscriptionsController", type: :request do
       expect(response.body).to include("Nada mudou")
     end
 
-    it "returns 422 and re-renders drawer frame on concurrent plan conflict" do
+    it "returns 422, re-renders drawer frame and syncs background sections on concurrent plan conflict" do
       user.update!(plan: pro_plan)
 
       expect do
@@ -100,8 +100,15 @@ RSpec.describe "SubscriptionsController", type: :request do
         }, as: :turbo_stream
       end.not_to change(PlanChangeLog, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include('target="plan_change_drawer_frame"')
+      expect(response.body).to include('target="current_plan_card"')
+      expect(response.body).to include('target="plans_grid"')
+      expect(response.body).to include('target="plans_comparison"')
+      expect(response.body).to include('target="plans_history"')
+      expect(response.body).to include('target="header_user_info"')
+      expect(response.body).to include('targets="[data-profile-info]"')
+      expect(response.body).to include('targets="[data-account-menu-plan-badge]"')
       expect(response.body).to include('role="alert"')
       expect(response.body).to include("O plano mudou enquanto você revisava")
       expect(response.body).to include(I18n.t("billing.errors.plan_changed_concurrently", locale: :"pt-BR"))
@@ -116,10 +123,10 @@ RSpec.describe "SubscriptionsController", type: :request do
         expected_from_plan_id: free_plan.id
       }, as: :turbo_stream
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Your plan changed while you were reviewing")
       expect(response.body).to include(I18n.t("billing.errors.plan_changed_concurrently", locale: :en))
-      expect(response.body).not_to include("O plano atual foi alterado")
+      expect(response.body).not_to include("Atualizamos as informações abaixo")
     end
 
     it "renders invalid error toast in English when locale is en" do
@@ -135,7 +142,7 @@ RSpec.describe "SubscriptionsController", type: :request do
         expected_from_plan_id: free_plan.id
       }, as: :turbo_stream
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("The selected plan is not available for self-service.")
       expect(response.body).not_to include("O plano selecionado não está disponível")
     end

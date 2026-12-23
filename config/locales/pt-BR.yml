@@ -785,7 +785,7 @@ pt-BR:
 
   billing:
     errors:
-      plan_changed_concurrently: "O plano atual foi alterado enquanto você revisava. Atualizamos as informações abaixo. Confira de novo e confirme se quiser continuar."
+      plan_changed_concurrently: "Atualizamos as informações abaixo. Confira de novo e confirme se quiser continuar."
       invalid_user: "Usuário inválido para alteração de plano."
       invalid_target_plan: "Plano de destino inválido."
       invalid_source: "Origem da alteração de plano inválida."

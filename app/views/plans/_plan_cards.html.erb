@@ -7,11 +7,11 @@
       prev_plan = plan_previous_plan_reference(plan, plans)
       unique_features = plan_unique_features(plan, plans)
     %>
-    <article class="rounded-[20px] p-5 sm:p-6 flex flex-col justify-between transition-colors <%= is_current ? 'border-2 border-brand-primary bg-brand-soft-bg/60 shadow-[var(--shadow-card)] order-first md:order-none' : 'ui-card' %>">
-      <!-- Top Content: Responsive horizontal split on md (768px) only -->
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between lg:flex-col lg:items-stretch gap-4">
+    <article class="rounded-[20px] p-5 lg:p-4 xl:p-6 flex flex-col justify-between transition-colors <%= is_current ? 'border-2 border-brand-primary bg-brand-soft-bg/60 shadow-[var(--shadow-card)] order-first md:order-none' : 'ui-card' %>">
+      <!-- Top Content: Two-row clean split on md (768px) to avoid narrow squeezed columns -->
+      <div class="flex flex-col gap-4">
         <!-- Title & Description -->
-        <div class="space-y-1.5 min-w-0 flex-1">
+        <div class="space-y-1.5 min-w-0">
           <div class="flex items-center justify-between md:justify-start lg:justify-between gap-2">
             <h2 class="font-display text-xl font-extrabold tracking-tight text-fg-primary">
               <%= plan_display_name(plan) %>
@@ -28,8 +28,8 @@
         </div>
 
         <!-- Price & Tablet-768 inline CTA -->
-        <div class="flex flex-col md:flex-row md:items-center lg:flex-col lg:items-stretch gap-4 shrink-0">
-          <div class="md:text-right lg:text-left">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between lg:flex-col lg:items-stretch gap-4 shrink-0">
+          <div>
             <div class="font-display text-3xl font-extrabold tracking-tight text-fg-primary tabular-nums leading-tight">
               <%= plan_formatted_price(plan) %>
             </div>
@@ -115,7 +115,7 @@
                         drawer_trigger_target_id_value: "plan_change_drawer",
                         action: "click->drawer-trigger#open"
                       },
-                      class: ui_button_classes(variant: (is_upgrade ? :primary : :secondary), size: :lg, extra: "w-full") do %>
+                      class: ui_button_classes(variant: (is_upgrade ? :primary : :secondary), size: :lg, extra: "w-full text-center leading-tight lg:px-3 lg:text-[13px] xl:px-5 xl:text-sm") do %>
             <%= plan_card_cta_label(plan, current_plan) %>
           <% end %>
         <% end %>

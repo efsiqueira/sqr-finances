@@ -42,6 +42,7 @@ RSpec.describe "PlansController", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Planos")
       expect(response.body).to include('id="current_plan_card"')
+      expect(response.body).to include('data-drawer-focus-fallback')
       expect(response.body).to include('id="plans_grid"')
       expect(response.body).to include('id="plans_comparison"')
       expect(response.body).to include('id="plans_history"')
