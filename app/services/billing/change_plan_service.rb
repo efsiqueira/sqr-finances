@@ -2,6 +2,8 @@
 
 module Billing
   class ChangePlanService
+    RECONCILIATION_REASON = "Reconciliação automática de divergência entre usuário e assinatura (PEND-01)"
+
     def self.call(**kwargs)
       new(**kwargs).call
     end
@@ -38,7 +40,8 @@ module Billing
         end
 
         if from_plan.id == target_plan.id
-          result = Billing::Result.noop(subscription: user.active_subscription)
+          reconciled_subscription = reconcile_subscription_if_divergent!(target_plan)
+          result = Billing::Result.noop(subscription: reconciled_subscription)
           next
         end
 
@@ -176,6 +179,62 @@ module Billing
                        current_period_starts_at: user.created_at || Time.current
                      )
       user.association(:active_subscription).target = subscription
+      subscription
+    end
+
+    def reconcile_subscription_if_divergent!(expected_plan)
+      subscription = user.subscriptions.active_lifecycle.recent_first.first
+
+      if subscription.present? && subscription.plan_id == expected_plan.id
+        user.association(:active_subscription).target = subscription
+        return subscription
+      end
+
+      if subscription.nil?
+        reconciled = ensure_active_subscription!(expected_plan)
+        PlanChangeLog.create!(
+          user: user,
+          subscription: reconciled,
+          from_plan: expected_plan,
+          to_plan: expected_plan,
+          changed_by: nil,
+          source: "system",
+          reason: RECONCILIATION_REASON,
+          custom_features_cleared: false,
+          previous_price_cents: expected_plan.price_cents,
+          new_price_cents: expected_plan.price_cents,
+          metadata: {
+            "reconciled" => true,
+            "reference" => "PEND-01",
+            "provider" => reconciled.provider,
+            "missing_subscription" => true
+          }
+        )
+        return reconciled
+      end
+
+      divergent_plan = subscription.plan
+      subscription.update!(plan: expected_plan)
+      user.association(:active_subscription).target = subscription
+
+      PlanChangeLog.create!(
+        user: user,
+        subscription: subscription,
+        from_plan: divergent_plan,
+        to_plan: expected_plan,
+        changed_by: nil,
+        source: "system",
+        reason: RECONCILIATION_REASON,
+        custom_features_cleared: false,
+        previous_price_cents: divergent_plan.price_cents,
+        new_price_cents: expected_plan.price_cents,
+        metadata: {
+          "reconciled" => true,
+          "reference" => "PEND-01",
+          "provider" => subscription.provider
+        }
+      )
+
       subscription
     end
   end

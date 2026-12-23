@@ -178,15 +178,23 @@ Este documento especifica as rotas, parâmetros, Turbo Frames, Turbo Streams, c�
 
 ## 5. Painel Admin (`/admin`)
 
-- Protegido por `AdminConstraint` (`404 Not Found` para não-admins/deslogados).
+- Protegido por `AdminConstraint` + `Admin::BaseController#require_admin!` (`404 Not Found` para não-admins/deslogados).
 - `GET /admin/users` (`admin_users_path`):
-  - Query params: `q` (busca por nome/username/email), `role` (`admin` | `regular`), `page`.
+  - Query params: `q` (busca por nome/username/email), `role` (`admin` | `regular`), `plan` (chave do plano: `free` | `pro` | `enterprise`), `page`. Filtros compõem entre si sem perder parâmetros ativos.
   - Otimizado contra N+1 com `User.includes(:plan)` + contagens agrupadas `@transactions_counts` e `@recurrences_counts`.
-  - Tabela vazia corrigida para `colspan="7"` e 100% internacionalizada (`pt-BR`/`en`).
+  - Exibe `plan_badge(user.plan)` e badge `Personalizado` / `Customized` quando `user.custom_features_override?`.
+  - Tabela vazia com `colspan="7"` e 100% internacionalizada (`pt-BR`/`en`).
 - `GET /admin/users/:id` (`admin_user_path(user)`):
-  - 100% internacionalizado (`admin.users.show.*`), exibindo KPIs históricos, plano/overrides, últimas movimentações e recorrências.
-- `PATCH /admin/users/:id` / `PATCH /admin/users/:id/toggle_admin`:
-  - Retorna `422 Unprocessable Content` em caso de falha de validação; `toggle_admin` usa mensagens flash localizadas em PT-BR/EN.
+  - Carrega `@available_plans` (`Plan.ordered`), `@plan_change_logs` (`includes(:from_plan, :to_plan, :changed_by).recent_first`, zero N+1), `@transactions_count`, `@recurrences_count` e `@active_recurrences_count`.
+  - Renderiza card **"Plano e recursos"** (`_plan_management.html.erb`) com prévia de impacto dinâmica (`plan_override_controller.js`), disclosure para personalização individual e card **"Histórico de alterações de plano"** (`_plan_history.html.erb`, imutável).
+- `PATCH /admin/users/:id`:
+  - Parâmetros permitidos: `reset_features` (raiz) e `user[plan_id, reason, expected_from_plan_id, custom_features_enabled, features[], custom_features{}]`.
+  - **Troca de plano (`plan_id != @user.plan.id`):** delega exclusivamente para `Billing::ChangePlanService` (`source: "admin"`, `actor: Current.user`, `reason` obrigatório até 500 chars, `expected_from_plan_id` para detecção de conflito concorrente). Atualiza `subscriptions.plan_id`, `users.plan_id`, limpa `users.custom_features = {}` atomicamente e cria `PlanChangeLog` imutável. Permite que o admin altere o próprio plano (`source: "admin"`).
+  - **Erro (`422 Unprocessable Content`):** quando `reason` está ausente/excede 500 chars, plano inválido ou conflito concorrente (`expected_from_plan_id`), re-renderiza `:show` preservando `@selected_plan_id`, `@reason` e `@selected_plan_diff`, exibindo alerta no topo e erro inline (`role="alert"`) sem mutar o banco.
+  - **Mesmo plano / `reset_features`:** mantém personalização/reset de `custom_features` sem exigir `reason`.
+- `PATCH /admin/users/:id/toggle_admin`:
+  - Alterna privilégio admin (bloqueando auto-revogação) com mensagens flash localizadas em PT-BR/EN.
+- **Reconciliação (`PEND-01`):** migration idempotente `ReconcileDivergentUserSubscriptions` + salvaguarda em `Billing::ChangePlanService` (dentro de `user.with_lock`) reconciliam assinaturas ativas ausentes ou divergentes de `users.plan_id`, gravando `PlanChangeLog` `source: "system"` com `metadata: { reconciled: true, reference: "PEND-01" }`.
 
 ---
 

@@ -1,0 +1,330 @@
+<%
+  plans_payload = @available_plans.each_with_object({}) do |plan, acc|
+    acc[plan.id.to_s] = {
+      id: plan.id,
+      key: plan.key,
+      name: t("plans.names.#{plan.key}", default: plan.name),
+      price_cents: plan.price_cents,
+      features: plan.ordered_features
+    }
+  end
+  feature_labels_payload = Plan::AVAILABLE_FEATURES.index_with { |feature| t("plans.features.#{feature}") }
+  is_plan_changing = @selected_plan_id.to_i != @user.plan.id
+  target_plan = @available_plans.find { |p| p.id == @selected_plan_id.to_i } || @user.plan
+%>
+
+<% if @plan_change_error.present? %>
+  <div role="alert"
+       class="rounded-2xl border border-negative-fg/30 bg-negative-bg px-4 py-3.5 flex items-start gap-3">
+    <svg class="w-5 h-5 text-negative-fg shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="8" x2="12" y2="12"></line>
+      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+    </svg>
+    <div class="min-w-0">
+      <p class="text-sm font-bold text-negative-fg"><%= @plan_change_error_title || t("admin.users.plan_card.error_banner_title") %></p>
+      <p class="text-xs text-fg-secondary mt-0.5"><%= @plan_change_error %></p>
+    </div>
+  </div>
+<% end %>
+
+<div class="ui-card overflow-hidden"
+     data-controller="plan-override"
+     data-plan-override-plans-value="<%= plans_payload.to_json %>"
+     data-plan-override-current-plan-id-value="<%= @user.plan.id %>"
+     data-plan-override-has-custom-features-value="<%= @user.custom_features_override? %>"
+     data-plan-override-available-features-value="<%= Plan::AVAILABLE_FEATURES.to_json %>"
+     data-plan-override-coming-soon-features-value="<%= Plan::COMING_SOON_FEATURES.to_json %>"
+     data-plan-override-feature-labels-value="<%= feature_labels_payload.to_json %>"
+     data-plan-override-coming-soon-label-value="<%= t("admin.users.plan_card.coming_soon_badge") %>"
+     data-plan-override-custom-warning-template-value="<%= t("admin.users.plan_card.custom_features_warning_body", plan: "__PLAN__") %>">
+
+  <div class="p-4 sm:p-5 border-b border-border-subtle flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <div>
+      <h3 class="font-display text-base font-bold text-fg-primary"><%= t("admin.users.plan_card.title") %></h3>
+      <p class="text-xs text-fg-muted mt-0.5"><%= t("admin.users.plan_card.subtitle") %></p>
+    </div>
+
+    <div class="flex items-center gap-2 self-start lg:self-auto">
+      <% if @user.custom_features_override? %>
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-warning-bg text-warning-fg border border-warning-fg/25">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+          <%= t("admin.users.plan_card.customized_badge") %>
+        </span>
+      <% end %>
+    </div>
+  </div>
+
+  <%= form_with model: @user, url: admin_user_path(@user), method: :patch, class: "p-4 sm:p-5 space-y-5" do |f| %>
+    <%= f.hidden_field :expected_from_plan_id, value: @user.plan.id %>
+
+    <!-- Plan Selection Cards (3 columns desktop, 1 column tablet/mobile) -->
+    <fieldset class="space-y-2.5">
+      <legend class="sr-only"><%= t("admin.users.plan_card.plan_label") %></legend>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+        <% @available_plans.each do |plan| %>
+          <% is_current = plan.id == @user.plan.id %>
+          <% is_selected = plan.id == @selected_plan_id.to_i %>
+          <label data-plan-override-target="planCard"
+                 data-plan-id="<%= plan.id %>"
+                 class="relative flex flex-col justify-between gap-2 p-4 rounded-2xl border cursor-pointer transition-colors <%= is_selected && !is_current ? 'border-brand-primary bg-brand-soft-bg/40' : 'border-border-default hover:border-border-strong bg-surface-card' %>">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sm text-fg-primary flex items-center gap-2.5">
+                <%= radio_button_tag "user[plan_id]",
+                                     plan.id,
+                                     is_selected,
+                                     id: "user_plan_id_#{plan.id}",
+                                     class: "w-4 h-4 accent-[var(--brand-primary)] cursor-pointer",
+                                     data: { action: "change->plan-override#onPlanChange", plan_override_target: "planRadio" } %>
+                <%= t("plans.names.#{plan.key}", default: plan.name) %>
+              </span>
+              <span class="text-xs font-semibold text-fg-secondary tabular-nums">
+                <%= plan.price_cents.zero? ? t("plans.names.free", default: "Gratuito") : format_currency(plan.price) %>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-1.5 pl-6.5 min-h-[22px]">
+              <% if is_current %>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-surface-subtle text-fg-secondary border border-border-default">
+                  <%= t("admin.users.plan_card.current_badge") %>
+                </span>
+              <% else %>
+                <span data-plan-override-target="newPlanBadge"
+                      data-plan-id="<%= plan.id %>"
+                      class="<%= is_selected ? '' : 'hidden' %> inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-primary text-white">
+                  <%= t("admin.users.plan_card.new_plan_badge") %>
+                </span>
+              <% end %>
+            </div>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <!-- Dynamic Impact Preview Panel -->
+    <div id="admin_plan_impact_preview"
+         data-plan-override-target="impactPanel"
+         class="<%= is_plan_changing ? '' : 'hidden' %> rounded-2xl border border-border-default bg-surface-subtle/40 p-4 space-y-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold text-fg-primary"><%= t("admin.users.plan_card.impact_preview_title") %></span>
+        <span data-plan-override-target="fromPlanBadge"
+              class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-subtle text-fg-secondary border border-border-default">
+          <%= t("plans.names.#{@user.plan.key}", default: @user.plan.name) %>
+        </span>
+        <span class="text-xs text-fg-muted" aria-hidden="true">&rarr;</span>
+        <span data-plan-override-target="toPlanBadge"
+              class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-soft-bg text-brand-soft-fg border border-brand-primary/25">
+          <%= t("plans.names.#{target_plan.key}", default: target_plan.name) %>
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <!-- Left: Feature Deltas -->
+        <div class="space-y-3">
+          <div data-plan-override-target="gainedSection" class="<%= @selected_plan_diff.gained_features.any? ? '' : 'hidden' %> space-y-2">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-fg-muted"><%= t("admin.users.plan_card.impact_gained_label") %></p>
+            <ul data-plan-override-target="gainedList" class="space-y-2">
+              <% @selected_plan_diff.gained_feature_items.each do |item| %>
+                <li class="flex items-center gap-2 text-sm text-fg-primary">
+                  <span class="w-5 h-5 rounded-full bg-positive-bg text-positive-fg inline-flex items-center justify-center text-xs font-bold shrink-0" aria-hidden="true">+</span>
+                  <span class="font-medium"><%= t("plans.features.#{item.key}") %></span>
+                  <% if item.coming_soon? %>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-surface-subtle text-fg-secondary border border-border-default">
+                      <%= t("admin.users.plan_card.coming_soon_badge") %>
+                    </span>
+                  <% end %>
+                </li>
+              <% end %>
+            </ul>
+          </div>
+
+          <div data-plan-override-target="lostSection" class="<%= @selected_plan_diff.lost_features.any? ? '' : 'hidden' %> space-y-2">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-fg-muted"><%= t("admin.users.plan_card.impact_lost_label") %></p>
+            <ul data-plan-override-target="lostList" class="space-y-2">
+              <% @selected_plan_diff.lost_feature_items.each do |item| %>
+                <li class="flex items-center gap-2 text-sm text-fg-primary">
+                  <span class="w-5 h-5 rounded-full bg-negative-bg text-negative-fg inline-flex items-center justify-center text-xs font-bold shrink-0" aria-hidden="true">&minus;</span>
+                  <span class="font-medium"><%= t("plans.features.#{item.key}") %></span>
+                  <% if item.coming_soon? %>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-surface-subtle text-fg-secondary border border-border-default">
+                      <%= t("admin.users.plan_card.coming_soon_badge") %>
+                    </span>
+                  <% end %>
+                </li>
+              <% end %>
+            </ul>
+          </div>
+
+          <p data-plan-override-target="noDeltaNote"
+             class="<%= @selected_plan_diff.gained_features.empty? && @selected_plan_diff.lost_features.empty? ? '' : 'hidden' %> text-xs text-fg-secondary">
+            <%= t("admin.users.plan_card.impact_no_delta") %>
+          </p>
+        </div>
+
+        <!-- Right: Current Usage Summary -->
+        <div class="space-y-2">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-fg-muted"><%= t("admin.users.plan_card.current_usage_label") %></p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-xl border border-border-default bg-surface-card p-3">
+              <div class="font-display text-lg font-bold text-fg-primary tabular-nums"><%= @transactions_count %></div>
+              <div class="text-xs text-fg-muted"><%= t("admin.users.plan_card.usage_transactions_label") %></div>
+            </div>
+            <div class="rounded-xl border border-border-default bg-surface-card p-3">
+              <div class="font-display text-lg font-bold text-fg-primary tabular-nums"><%= @active_recurrences_count %></div>
+              <div class="text-xs text-fg-muted"><%= t("admin.users.plan_card.usage_active_recurrences_label") %></div>
+            </div>
+          </div>
+          <p class="text-xs text-fg-secondary"><%= t("admin.users.plan_card.data_preserved_note") %></p>
+        </div>
+      </div>
+
+      <% if @user.custom_features_override? %>
+        <div data-plan-override-target="customWarning"
+             class="rounded-xl border border-warning-fg/30 bg-warning-bg px-3.5 py-3 flex items-start gap-2.5">
+          <svg class="w-4 h-4 text-warning-fg shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-warning-fg"><%= t("admin.users.plan_card.custom_features_warning_title") %></p>
+            <p data-plan-override-target="customWarningBody" class="text-xs text-fg-secondary mt-0.5">
+              <%= t("admin.users.plan_card.custom_features_warning_body", plan: t("plans.names.#{target_plan.key}", default: target_plan.name)) %>
+            </p>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Mandatory Reason Field (for Plan Changes) -->
+    <div data-plan-override-target="reasonSection"
+         class="<%= is_plan_changing || @reason_error.present? ? '' : 'hidden' %> space-y-1.5">
+      <label for="user_reason"
+             class="block text-xs font-semibold <%= @reason_error.present? ? 'text-negative-fg' : 'text-fg-primary' %>">
+        <%= t("admin.users.plan_card.reason_label") %>
+      </label>
+      <%= text_area_tag "user[reason]",
+                        @reason,
+                        id: "user_reason",
+                        rows: 3,
+                        maxlength: PlanChangeLog::MAX_REASON_LENGTH,
+                        placeholder: t("admin.users.plan_card.reason_placeholder"),
+                        aria: {
+                          invalid: @reason_error.present?,
+                          describedby: @reason_error.present? ? "user_reason_error user_reason_hint" : "user_reason_hint"
+                        },
+                        class: "w-full px-3.5 py-2.5 text-base md:text-sm bg-surface-card border #{ @reason_error.present? ? 'border-negative-fg focus:border-negative-fg focus:ring-negative-fg/20' : 'border-border-default focus:border-brand-primary focus:ring-brand-primary/20' } text-fg-primary rounded-xl placeholder:text-fg-muted focus:outline-none focus:ring-2 transition-all" %>
+      <% if @reason_error.present? %>
+        <p id="user_reason_error" role="alert" class="text-xs font-semibold text-negative-fg">
+          <%= @reason_error %>
+        </p>
+      <% end %>
+      <p id="user_reason_hint" class="text-xs text-fg-muted">
+        <%= t("admin.users.plan_card.reason_hint") %>
+      </p>
+    </div>
+
+    <!-- Expandable Disclosure: Individual Feature Overrides (Same-plan customization) -->
+    <div id="admin_custom_features_panel"
+         data-plan-override-target="overridePanel"
+         class="hidden pt-4 border-t border-border-subtle space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-fg-muted"><%= t("admin.users.plan_card.features_title") %></h4>
+          <p class="text-xs text-fg-muted mt-0.5"><%= t("admin.users.plan_card.features_subtitle") %></p>
+        </div>
+
+        <% if @user.custom_features_override? %>
+          <button type="submit"
+                  name="reset_features"
+                  value="1"
+                  data-turbo-confirm="<%= t("admin.users.plan_card.confirm_reset") %>"
+                  class="<%= ui_button_classes(variant: :secondary, size: :sm) %>">
+            <%= t("admin.users.plan_card.reset_button") %>
+          </button>
+        <% end %>
+      </div>
+
+      <label class="p-3.5 rounded-2xl bg-surface-subtle border border-border-default flex items-start gap-2.5 cursor-pointer">
+        <%= f.check_box :custom_features_enabled,
+                        { checked: @user.custom_features_override?,
+                          class: "mt-0.5 accent-[var(--brand-primary)] cursor-pointer",
+                          data: { plan_override_target: "overrideCheckbox", action: "change->plan-override#toggleOverride" } },
+                        "1", "0" %>
+        <div class="text-xs">
+          <span class="font-semibold text-fg-primary"><%= t("admin.users.plan_card.override_checkbox") %></span>
+          <p class="text-fg-muted mt-0.5"><%= t("admin.users.plan_card.override_hint") %></p>
+        </div>
+      </label>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5" data-plan-override-target="featuresContainer">
+        <% Plan::AVAILABLE_FEATURES.each do |feature| %>
+          <% is_enabled = @user.can_use_feature?(feature) %>
+          <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-border-default hover:border-border-strong bg-surface-card cursor-pointer transition-colors">
+            <input type="checkbox"
+                   name="user[features][]"
+                   value="<%= feature %>"
+                   id="user_feature_<%= feature %>"
+                   <%= "checked" if is_enabled %>
+                   data-plan-override-target="featureCheckbox"
+                   data-feature-key="<%= feature %>"
+                   class="mt-0.5 accent-[var(--brand-primary)] cursor-pointer">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-fg-primary"><%= t("plans.features.#{feature}") %></span>
+                <% if Plan.coming_soon_feature?(feature) %>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-surface-subtle text-fg-secondary border border-border-default">
+                    <%= t("admin.users.plan_card.coming_soon_badge") %>
+                  </span>
+                <% end %>
+              </div>
+              <p class="text-xs text-fg-muted leading-snug mt-0.5"><%= t("plans.features.#{feature}_desc") %></p>
+            </div>
+          </label>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Footer Actions (Desktop: disclosure left, Cancel + Confirm right; Tablet/Mobile: disclosure centered, Confirm above Cancel full-width) -->
+    <div class="pt-4 border-t border-border-subtle flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <button type="button"
+              aria-expanded="false"
+              aria-controls="admin_custom_features_panel"
+              data-plan-override-target="disclosureButton"
+              data-action="click->plan-override#toggleDisclosure"
+              class="inline-flex items-center justify-center lg:justify-start gap-2 min-h-11 lg:min-h-0 px-2 text-xs font-semibold text-brand-primary hover:underline cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="21" x2="4" y2="14"></line>
+          <line x1="4" y1="10" x2="4" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12" y2="3"></line>
+          <line x1="20" y1="21" x2="20" y2="16"></line>
+          <line x1="20" y1="12" x2="20" y2="3"></line>
+          <line x1="1" y1="14" x2="7" y2="14"></line>
+          <line x1="9" y1="8" x2="15" y2="8"></line>
+          <line x1="17" y1="16" x2="23" y2="16"></line>
+        </svg>
+        <%= t("admin.users.plan_card.customize_disclosure") %>
+      </button>
+
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5">
+        <%= link_to t("admin.users.plan_card.cancel_button"),
+                    admin_user_path(@user),
+                    class: ui_button_classes(variant: :secondary, size: :md, extra: "w-full lg:w-auto order-2 lg:order-1 px-5") %>
+        <%= f.submit t("admin.users.plan_card.confirm_button"),
+                     data: { turbo_submits_with: t("admin.users.plan_card.submitting_button") },
+                     class: ui_button_classes(variant: :primary, size: :md, extra: "w-full lg:w-auto order-1 lg:order-2 px-5") %>
+      </div>
+    </div>
+  <% end %>
+</div>
