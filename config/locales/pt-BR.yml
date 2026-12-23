@@ -406,20 +406,22 @@ pt-BR:
       cash: "Dinheiro"
 
   recurrences:
+    summary:
+      monthly_income: "Receita recorrente"
+      monthly_expense: "Custo fixo mensal"
+      active_rules: "Regras ativas"
+      active_ratio: "%{active} de %{total}"
+      monthly_estimated: "mensal estimado"
     index:
-      title: "Regras de Recorrência"
-      subtitle: "Automatize o lançamento de receitas e despesas com agendamento cíclico."
-      automation_notice: "Varredura diária automática via Sidekiq Cron (00:05 UTC)"
-      list_title: "Recorrências Cadastradas"
-      list_subtitle: "Exclusões preservam todas as movimentações passadas"
-      rules_count:
-        one: "1 regra"
-        other: "%{count} regras"
+      back_to_dashboard: "← Voltar ao Dashboard"
+      title: "Contas fixas e entradas"
+      subtitle: "Programe salários e despesas que se repetem automaticamente."
+      automation_notice: "Execução automática diária"
       empty_title: "Nenhuma regra de recorrência cadastrada"
       empty_desc: "Cadastre salários, assinaturas ou despesas fixas para automatizar seus lançamentos."
-      new_button: "Nova Recorrência"
+      new_button: "Nova Regra"
       empty_cta: "Criar primeira recorrência"
-      fab_label: "Adicionar nova recorrência"
+      fab_label: "Adicionar nova regra"
     form:
       new_title: "Nova Regra de Recorrência"
       new_subtitle: "Agendamento periódico automático"
@@ -442,6 +444,10 @@ pt-BR:
       payment_label: "Pagamento:"
       start_label: "Início:"
       end_label: "Término:"
+      day_of_month: "%{freq} · Dia %{day}"
+      type_income: "Entrada"
+      type_expense: "Saída"
+      no_next: "Sem próxima"
       pause_action: "Pausar"
       resume_action: "Reativar"
       delete_confirm: "Tem certeza que deseja excluir esta regra de recorrência? Transações passadas serão preservadas."

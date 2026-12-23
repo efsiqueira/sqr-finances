@@ -1,21 +1,20 @@
 <div class="w-full space-y-4 sm:space-y-5">
-  <!-- Page Header Full Width (Sem formulário fixo na coluna esquerda) -->
-  <section class="ui-card px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-    <div class="min-w-0">
-      <h1 class="font-display text-lg sm:text-xl font-bold text-fg-primary tracking-tight leading-tight">
+  <!-- Clean Header (sem card retangular ao redor e sem jargão técnico Sidekiq Cron) -->
+  <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+    <div class="min-w-0 space-y-1">
+      <%= link_to dashboard_path,
+                  class: "inline-flex items-center gap-1 text-xs font-semibold text-brand-soft-fg hover:underline underline-offset-2" do %>
+        <span><%= t("recurrences.index.back_to_dashboard") %></span>
+      <% end %>
+      <h1 class="font-display text-xl sm:text-2xl font-bold text-fg-primary tracking-tight leading-tight">
         <%= t("recurrences.index.title") %>
       </h1>
-      <p class="text-xs sm:text-sm text-fg-muted mt-0.5">
+      <p class="text-xs sm:text-sm text-fg-muted">
         <%= t("recurrences.index.subtitle") %>
       </p>
     </div>
 
-    <div class="flex items-center gap-2.5 shrink-0">
-      <span class="inline-flex items-center gap-2 h-9 px-3 rounded-full bg-surface-subtle border border-border-default text-xs font-medium text-fg-secondary">
-        <span class="w-2 h-2 rounded-full bg-brand-primary shrink-0" aria-hidden="true"></span>
-        <span><%= t("recurrences.index.automation_notice") %></span>
-      </span>
-
+    <div class="hidden md:flex items-center gap-2.5 shrink-0">
       <%= link_to new_recurrence_path,
                   data: {
                     turbo_frame: "recurrence_form_container",
@@ -23,7 +22,7 @@
                     drawer_trigger_target_id_value: "recurrence_drawer_container",
                     action: "click->drawer-trigger#open"
                   },
-                  class: ui_button_classes(variant: :primary, size: :sm, extra: "hidden sm:inline-flex whitespace-nowrap px-4") do %>
+                  class: ui_button_classes(variant: :primary, size: :sm, extra: "whitespace-nowrap px-4") do %>
         <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
         </svg>
@@ -32,19 +31,13 @@
     </div>
   </section>
 
-  <!-- Full-Width List of Recurrences -->
-  <div class="space-y-3 min-w-0">
-    <div class="flex items-center justify-between px-1">
-      <div>
-        <h2 class="text-sm font-bold text-fg-primary"><%= t("recurrences.index.list_title") %></h2>
-        <p class="text-xs text-fg-muted"><%= t("recurrences.index.list_subtitle") %></p>
-      </div>
-      <span id="recurrences_count" class="inline-flex items-center h-7 px-3 rounded-full text-xs font-semibold bg-surface-card border border-border-default text-fg-secondary tabular-nums">
-        <%= t("recurrences.index.rules_count", count: (@pagination ? @pagination.total_count : @recurrences.size)) %>
-      </span>
-    </div>
+  <!-- 3 Cards de Resumo Mensalizados -->
+  <%= render "recurrences/summary", summary: @summary %>
 
-    <div id="recurrences_list" class="space-y-3">
+  <!-- Lista Única Agrupada com divide-y -->
+  <!-- Sem overflow-hidden: os menus inline das linhas precisam ultrapassar o card -->
+  <section class="ui-card min-w-0">
+    <div id="recurrences_list" class="divide-y divide-border-subtle [&>turbo-frame:first-child>div]:rounded-t-[19px] [&>turbo-frame:last-child>div]:rounded-b-[19px]">
       <%= render @recurrences %>
       <% if @recurrences.empty? %>
         <%= render "recurrences/empty_state" %>
@@ -52,11 +45,11 @@
     </div>
 
     <% if @pagination && @pagination.total_pages > 1 %>
-      <div class="ui-card overflow-hidden">
+      <div class="border-t border-border-subtle">
         <%= render "shared/pagination", pagination: @pagination %>
       </div>
     <% end %>
-  </div>
+  </section>
 </div>
 
 <!-- Recurrence Floating Sheet Drawer / Bottom Sheet -->
@@ -69,7 +62,7 @@
            initial_partial: (initial_drawer_open ? "recurrences/form" : nil),
            initial_locals: (initial_drawer_open ? { recurrence: @recurrence } : {}) %>
 
-<!-- Mobile FAB (+ Nova Recorrência) -->
+<!-- Mobile FAB (+ Nova Regra) -->
 <%= render "shared/ui/fab",
            path: new_recurrence_path,
            frame_id: "recurrence_form_container",

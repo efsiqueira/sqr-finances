@@ -7,6 +7,7 @@ class RecurrencesController < ApplicationController
     @recurrences_scope = Current.user.recurrences.not_deleted.order(created_at: :desc)
     @pagination = Pagination.new(@recurrences_scope, page: params[:page], per_page: 25)
     @recurrences = @pagination.records
+    @summary = RecurrenceSummaryService.call(user: Current.user)
     @recurrence = Current.user.recurrences.new(
       start_date: Date.current,
       transaction_type: "expense",
@@ -33,7 +34,7 @@ class RecurrencesController < ApplicationController
           transaction_type: @recurrence.transaction_type
         }
       )
-      @recurrences_count = Current.user.recurrences.not_deleted.count
+      @summary = RecurrenceSummaryService.call(user: Current.user)
       respond_to do |format|
         format.turbo_stream
         format.html { redirect_to recurrences_path, notice: I18n.t("flash.recurrences.created", default: "Regra de recorrência criada.") }
@@ -42,6 +43,7 @@ class RecurrencesController < ApplicationController
       @recurrences_scope = Current.user.recurrences.not_deleted.order(created_at: :desc)
       @pagination = Pagination.new(@recurrences_scope, page: params[:page], per_page: 25)
       @recurrences = @pagination.records
+      @summary = RecurrenceSummaryService.call(user: Current.user)
       respond_to do |format|
         format.turbo_stream do
           render turbo_stream: turbo_stream.update("recurrence_form_container", partial: "recurrences/form", locals: { recurrence: @recurrence }), status: :unprocessable_content
@@ -55,6 +57,7 @@ class RecurrencesController < ApplicationController
 
   def update
     if @recurrence.update(recurrence_params)
+      @summary = RecurrenceSummaryService.call(user: Current.user)
       respond_to do |format|
         format.turbo_stream
         format.html { redirect_to recurrences_path, notice: I18n.t("flash.recurrences.updated", default: "Regra de recorrência atualizada.") }
@@ -84,6 +87,7 @@ class RecurrencesController < ApplicationController
         transaction_type: @recurrence.transaction_type
       }
     )
+    @summary = RecurrenceSummaryService.call(user: Current.user)
 
     respond_to do |format|
       format.turbo_stream
@@ -102,7 +106,7 @@ class RecurrencesController < ApplicationController
         transaction_type: transaction_type
       }
     )
-    @recurrences_count = Current.user.recurrences.not_deleted.count
+    @summary = RecurrenceSummaryService.call(user: Current.user)
 
     respond_to do |format|
       format.turbo_stream
