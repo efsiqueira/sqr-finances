@@ -1,11 +1,12 @@
-# Relatório de Code Review: PR-1 — Fundação de Billing, Assinaturas e `ManualGateway` (`TS-003`)
+# Relatório de Code Review: PR-2 — Tela de Planos Self-Service, Drawer de Revisão e Navegação (`TS-003`)
 
-- **Veredito:** **APROVADO** *(0 bloqueios; liberação de push/PR condicionada ao encerramento do QA funcional em paralelo)*
+- **Veredito:** **APROVADO** *(Re-revisão do delta `5b9637a..014cf67`: ano no histórico, drawer travado durante o envio e foco preservado após conflito; 0 bloqueios; liberação de push/PR sujeita à revalidação final de QA funcional e Design QA)*
 - **Data:** 2026-12-23
-- **Branch / Principal:** `feat/billing-foundation-manual-gateway` (`dd0732c`) -> `origin/master` (`4e2190a`) (sincronizada: sim; sem empilhamento: sim)
-- **Spec de referência:** `docs/tech-specs/TS-003-tela-planos-troca-plano-billing.md` (Seções 3, 5 e 6)
-- **Arquivos de código de produção no diff:** **13** (13/13 previstos na `TS-003` para o PR-1; exclui 12 arquivos de `spec/`)
-- **Gates prévios:** QA funcional (`em andamento em paralelo` conforme Orquestrador) | Design QA (`N/A` — entrega backend sem telas novas; apenas tokens semânticos em `plan_badge`)
+- **Branch / Principal:** `feat/plans-self-service-ui` (`014cf67`) -> `origin/master` (`4456c78`) (sincronizada: sim; sem empilhamento: sim)
+- **Spec de referência:** `docs/tech-specs/TS-003-tela-planos-troca-plano-billing.md` (Seções 3.4, 4.1–4.3, 5) e `planos-historias.md` (`US-01`, `US-02`, `US-04`)
+- **Arquivos de código de produção no diff:** **16** (15 em `app/` + `config/routes.rb`; o delta atual não adiciona nenhum; exclui 2 locales, `docs/api-contract.md` e 4 specs; 0 sobreposição com PR-3)
+- **Delta re-revisado (`5b9637a..014cf67`):** 7 arquivos (`drawer_controller.js`, `_history.html.erb`, `_review_drawer.html.erb`, `pt-BR.yml`, `en.yml`, `plans_spec.rb`, `subscriptions_spec.rb`)
+- **Delta anterior (`56217ed..5b9637a`):** 9 arquivos (`subscriptions_controller.rb`, `drawer_controller.js`, `_current_plan_card.html.erb`, `_plan_cards.html.erb`, `_review_drawer.html.erb`, `pt-BR.yml`, `en.yml`, `plans_spec.rb`, `subscriptions_spec.rb`)
 
 ---
 
@@ -13,44 +14,33 @@
 
 | Critério | Status | Síntese |
 | :--- | :--- | :--- |
-| Escopo, Tamanho do PR e Higiene Git | **Aprovado** | Exatamente 13 arquivos de produção (100% aderente à Seção 5 da `TS-003`) + 12 specs/factories; 0 arquivos fora de escopo; 0 sobreposição com PR-2/PR-3; direto sobre `origin/master` (`4e2190a`); sem segredos. |
-| Segurança e Permissões/Isolamento | **Aprovado** | `Billing::ChangePlanService` valida ator por origem (`self_service` exige `actor == user` + `target_plan.active?`; `admin` exige `actor.admin?` + `reason` obrigatório <= 500 chars); `TelemetryService.capture` roda pós-commit sem `reason`/PII; `plan_badge` sem `.html_safe` e com contraste WCAG AA em Light/Dark; Brakeman `0 warnings`, `importmap audit` `0 vulns`. |
-| Integridade, Concorrência e Migrations | **Aprovado** | Índice parcial único `uq_subscriptions_user_active` + `CHECK` constraints em `subscriptions` e `plan_change_logs`; `PlanChangeLog#readonly?` garante append-only sem quebrar `user.destroy!` (`dependent: :delete_all` / `:nullify`); `user.with_lock` + `expected_from_plan_id` garantem atomicidade, detecção de conflito (`:conflict`) e idempotência (`:noop`); migration aditiva com backfill idempotente (inclusive fallback `plan_id IS NULL -> free`) e `down` reversível validada em banco isolado. |
-| Arquitetura (Troca de Gateway), Contratos e CI | **Aprovado** | Port & Adapter (`Billing::Gateway`, `Billing::Gateway::Response`, `Billing::Gateways::ManualGateway`, `Billing::Result`, `Billing::PlanDiff`) alinhado à `TS-003` / ADRs `016`–`019`; CI verde em ambiente isolado (Ruby `3.3.14`, RuboCop `127/0`, Tailwind `99ms`, RSpec `627 examples, 0 failures`). Notas arquiteturais para a Fase 2 (gateways pagos) registradas na Seção 3. |
+| Escopo, Tamanho do PR e Higiene Git | **Aprovado** | Mantidos exatamente 15/15 arquivos de produção previstos na `TS-003` + 2 locales + `docs/api-contract.md` + 4 specs; 0 sobreposição com PR-3; direto sobre `4456c78`. |
+| Foco e Acessibilidade do Drawer (`BUG-01`, `BUG-02`, `BUG-05`) | **Aprovado** | `drawer_controller.js` move o foco para o drawer na abertura e no `turbo:frame-load`, prende `Tab`/`Shift+Tab` nos elementos focáveis visíveis, restaura o foco ao gatilho ou ao fallback (`#current_plan_card` com `tabindex="-1"` / `data-drawer-focus-fallback` e `focus-visible:ring-2`) após substituição por Turbo Stream, sem regressão em Transações/Recorrências. Botão fechar do drawer ampliado para `44×44px` no mobile (`w-11 h-11 sm:w-9 sm:h-9`). |
+| Conflito `422` e Segurança (`BUG-03`, `BUG-05`) | **Aprovado** | Ramo de conflito em `SubscriptionsController#update` recarrega `Current.user`, usa `:unprocessable_content` (422), sincroniza card atual, grade, comparativo, histórico e badges do header/sidebar via `background_sync_streams` (0 N+1, isolamento `Current.user`, `helpers.plan_badge` seguro sem `.html_safe`) e remove cópia duplicada em `billing.errors.plan_changed_concurrently` (`pt-BR` e `en`). |
+| Layout Responsivo (`BUG-04`) | **Aprovado** | `_current_plan_card.html.erb` usa `grid-cols-2 sm:grid-cols-3` (`grid-cols-2` para off-grid) com `col-span-2 sm:col-span-1` no preço e `lg:whitespace-nowrap`, eliminando sobreposição em 360/390px; `_plan_cards.html.erb` separa título/descrição e preço/CTA em 2 linhas em `md` (768px) e centraliza/ajusta CTAs em `lg` (`1024px`, `lg:px-3 lg:text-[13px] xl:px-5 xl:text-sm`). |
+| CI e Testes Isolados | **Aprovado** | Tailwind v4.3.5 `103ms` (todas as novas classes geradas), RuboCop `133 files / 0 offenses`, Brakeman `0 warnings`, `importmap audit` `0 vulns`, RSpec completo **`652 examples, 0 failures`** (`13.01s`). |
+| Envio, foco e histórico (`014cf67`) | **Aprovado** | Fechar (X, Cancelar, `Escape`, fundo) fica travado só durante o envio e é liberado em sucesso, `422` e falha de rede; foco vai ao painel no envio e ao alerta no conflito; sem regressão de escopo nos drawers de Transações/Recorrências (não ligam `submit-start`); histórico com ano em `pt-BR` e `en`. |
 
 ---
 
 ## 2. Achados Bloqueantes
 
-- **Nenhum.**
+- **Nenhum.** *(BLOQ-01 resolvido em `56217ed`; BUG-01–BUG-05 do QA e SUG-01–SUG-04 da rodada 1 resolvidos em `5b9637a`.)*
 
 ---
 
-## 3. Sugestões Não-Bloqueantes (Melhorias & Preparação para Fase 2)
+## 3. Sugestões Não-Bloqueantes
 
-- **SUG-01 — Transição de contas `manual` ao ativar gateway pago (`app/models/user.rb:128-133`, `app/services/billing/change_plan_service.rb:46,174`):**
-  - `User#ensure_initial_subscription` grava `provider: Subscription::DEFAULT_PROVIDER` (`"manual"`), e `ChangePlanService` resolve sempre `Billing::Gateway.for(active_subscription.provider)`.
-  - Embora aderente ao desenho da Fase 1 na `TS-003`, na Fase 2 (ao definir `BILLING_PROVIDER=asaas` ou `stripe`) usuários novos e existentes continuariam roteados para `ManualGateway` em upgrades pagos.
-  - **Recomendação para Fase 2:** centralizar resolução do provider padrão em `Billing::Gateway.default_provider` e permitir transição explícita `manual -> <gateway_pago>` (ou injeção opcional `gateway:` em `ChangePlanService`) ao migrar para planos pagos.
-- **SUG-02 — Fluxos assíncronos de checkout, `idempotency_key` e lock durante I/O (`app/services/billing/change_plan_service.rb:25-98`):**
-  - `ChangePlanService` ainda não aceita/repassa `idempotency_key:` para `gateway.change_plan`, executa a chamada do gateway dentro de `user.with_lock` (sem impacto no `ManualGateway`, mas manteria lock/conexão abertos durante chamadas HTTP na Fase 2) e efetiva `user.plan = target_plan`, reset de `custom_features` e `PlanChangeLog` independentemente de `gateway_response.status` (ex.: `"pending_payment"` com `checkout_url`).
-  - **Recomendação para Fase 2:** ao plugar gateway real, propagar `idempotency_key`, evitar HTTP externo dentro do lock de banco e só efetivar troca de plano/log quando o status for confirmado (`active` ou via webhook).
-- **SUG-03 — Normalização e unicidade em `Subscription` (`app/models/subscription.rb:18-24`):**
-  - A tabela possui índice único parcial `uq_subscriptions_provider_external_id` (`WHERE external_subscription_id IS NOT NULL`), mas o model não normaliza `external_subscription_id` (`strip.presence`) nem `provider` (`strip.downcase`) e não valida `uniqueness: { scope: :provider }, allow_nil: true`. Um adapter futuro passando string vazia `""` em `external_subscription_id` causaria `RecordNotUnique` no PostgreSQL.
-  - Para `source` em `%w[webhook system]` em `app/services/billing/change_plan_service.rb:119-135`, vale também validar defensivamente `actor.nil? || actor.is_a?(User)`.
-- **SUG-04 — Indentação de blocos `describe` em specs (`spec/models/plan_spec.rb:138-187`, `spec/models/user_spec.rb:393-422`):**
-  - Os novos blocos `describe` adicionados ao fim desses dois arquivos ficaram no nível 0 de indentação dentro de `RSpec.describe`. O RuboCop Omakase não acusa ofensa, mas indentar 2 espaços melhora a consistência e legibilidade.
+- **SUG-01 (`app/javascript/controllers/drawer_controller.js:119-124,206-215`):** em caso de conflito concorrente `422` seguido de `Cancelar`/`Escape` (sem novo submit bem-sucedido), `background_sync_streams` substitui `#plans_grid` desconectando o gatilho original enquanto `restoreFallbackOnClose` segue `false`; avaliar acionar `focusFallbackElement()` sempre que `focusTarget` não estiver mais conectado, e reposicionar foco no drawer após `422` via `requestAnimationFrame(() => this.focusInitialElement())`.
+- **SUG-02 (`app/controllers/subscriptions_controller.rb:92-108` vs `app/views/subscriptions/update.turbo_stream.erb`):** considerar extrair os 7 Turbo Streams compartilhados para um partial único para evitar drift futuro entre o fluxo de sucesso e o de conflito `422`.
+- **SUG-03 (`app/javascript/controllers/drawer_controller.js`, `handleSubmitStart`):** se a requisição ficar pendurada sem resposta, o drawer permanece travado até o navegador desistir; considerar um tempo limite que libere o botão Cancelar.
+- **Situação em `014cf67`:** da SUG-01, o foco no drawer após `422` foi resolvido; segue opcional o fallback quando o gatilho original foi substituído e o usuário cancela. SUG-02 segue aberta.
 
 ---
 
-## 4. Evidências de Validação (Worktree + Banco Isolados — Sem Impacto no QA nem na Porta 3002)
+## 4. Evidências de Validação (Worktree + Postgres/Redis Isolados — Sem Impacto na Árvore Principal nem na Porta 3002)
 
-- **Ambiente:** `git worktree` temporário em `dd0732c` + banco PostgreSQL isolado `sqr_finances_cr_billing_pr1` + Redis DB `2`, imagem `sqr-finances-web` (Ruby `3.3.14`, Rails `8.1.4.1`). Worktree e banco temporários removidos ao final; árvore principal (`master`) e contêiner `sqr_finances_web` (`:3002`) preservados intactos.
-- **Brakeman (`bin/brakeman --no-pager`):** `0 errors, 0 security warnings`.
-- **Importmap (`bin/importmap audit`):** `No vulnerable packages found`.
-- **RuboCop (`bin/rubocop`):** `127 files inspected, no offenses detected`.
-- **Tailwind CSS (`bundle exec rails tailwindcss:build`):** `tailwindcss v4.3.5`, `Done in 99ms`; classes `border-brand-primary/25`, `border-warning-fg/25` e `bg-brand-soft-bg` presentes no bundle compilado.
-- **Migration + Backfill + Rollback + Seeds:**
-  - `db:migrate` a partir de `20261107011630` com dados legados: `plans` ordenados (`free: 10`, `pro: 20`, `enterprise: 30`) e backfill validado para usuário com `plan_id` (`pro`) e usuário com `plan_id = NULL` (fallback `free`).
-  - `db:rollback STEP=1` (`0.0254s`) + re-`db:migrate` (`0.0890s`) + `db:seed` (2x idempotente) + `db:schema:load`: todos OK.
-- **RSpec (`bundle exec rspec`):** **`627 examples, 0 failures`** (`12.38s`).
+- **Rodada 1 (`95a5077`):** Brakeman `0 warnings`, `importmap audit` `0 vulns`, RuboCop `133 files / 0 offenses`, Tailwind v4.3.5 `124ms`, RSpec **`650 examples, 0 failures`** (`14.24s`).
+- **Re-revisão 1 (`56217ed`):** locales `billing.errors.*` (`8/8` em `pt-BR`/`en`); RuboCop `1/0`; RSpec direcionado **`41 examples, 0 failures`** (`2.29s`).
+- **Re-revisão 2 (`56217ed..5b9637a`):** Tailwind v4.3.5 `103ms` (`col-span-2`, `focus-visible:ring-2`, `lg:px-3`, `lg:text-[13px]`, `w-11`, `xl:px-5` presentes no build), RuboCop `133 files / 0 offenses`, Brakeman `0 warnings`, `importmap audit` `0 vulns`, RSpec completo em Postgres + Redis efêmeros **`652 examples, 0 failures`** (`13.01s`). Containers/redes temporários removidos; árvore principal e `:3002` intocados.
+- **Re-revisão 3 (`5b9637a..014cf67`):** cópia limpa do commit (`git archive`) com Postgres + Redis efêmeros: Tailwind v4.3.5 `98ms` (classes `group-disabled:*` e `disabled:*` presentes), RuboCop `133 files / 0 offenses`, Brakeman `0 warnings`, `importmap audit` `0 vulns`, RSpec **`655 examples, 0 failures`**; `node --check` e `git diff --check` ok. Comportamento do `drawer_controller.js` exercitado em navegador com página mínima (Turbo + Stimulus reais, envio lento simulado): sucesso, `422` e queda de rede conforme esperado. Não substitui o QA funcional na aplicação. Recursos temporários removidos.
