@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_165000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_182000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -51,7 +51,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_165000) do
     t.index ["user_id"], name: "index_plan_change_logs_on_user_id"
     t.check_constraint "previous_price_cents >= 0 AND new_price_cents >= 0", name: "chk_plan_change_logs_prices"
     t.check_constraint "reason IS NULL OR char_length(reason) <= 500", name: "chk_plan_change_logs_reason_length"
-    t.check_constraint "source::text = ANY (ARRAY['self_service'::character varying, 'admin'::character varying, 'webhook'::character varying, 'system'::character varying]::text[])", name: "chk_plan_change_logs_source"
+    t.check_constraint "source::text = ANY (ARRAY['self_service'::character varying::text, 'admin'::character varying::text, 'webhook'::character varying::text, 'system'::character varying::text])", name: "chk_plan_change_logs_source"
   end
 
   create_table "plans", force: :cascade do |t|
@@ -116,8 +116,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_165000) do
     t.index ["plan_id"], name: "index_subscriptions_on_plan_id"
     t.index ["provider", "external_subscription_id"], name: "uq_subscriptions_provider_external_id", unique: true, where: "(external_subscription_id IS NOT NULL)"
     t.index ["user_id"], name: "index_subscriptions_on_user_id"
-    t.index ["user_id"], name: "uq_subscriptions_user_active", unique: true, where: "((status)::text = ANY ((ARRAY['active'::character varying, 'trialing'::character varying, 'pending_payment'::character varying, 'past_due'::character varying])::text[]))"
-    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'trialing'::character varying, 'pending_payment'::character varying, 'past_due'::character varying, 'canceled'::character varying]::text[])", name: "chk_subscriptions_status"
+    t.index ["user_id"], name: "uq_subscriptions_user_active", unique: true, where: "((status)::text = ANY (ARRAY[('active'::character varying)::text, ('trialing'::character varying)::text, ('pending_payment'::character varying)::text, ('past_due'::character varying)::text]))"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying::text, 'trialing'::character varying::text, 'pending_payment'::character varying::text, 'past_due'::character varying::text, 'canceled'::character varying::text])", name: "chk_subscriptions_status"
   end
 
   create_table "transactions", force: :cascade do |t|

@@ -1,11 +1,11 @@
-# Relatório de Code Review: PR-1 — Fundação de Billing, Assinaturas e `ManualGateway` (`TS-003`)
+# Relatório de Code Review: PR-3 — Admin: Filtro por Plano, Prévia de Impacto, Motivo Obrigatório, Histórico e Reconciliação (`TS-003` / `PEND-01`)
 
-- **Veredito:** **APROVADO** *(0 bloqueios; liberação de push/PR condicionada ao encerramento do QA funcional em paralelo)*
+- **Veredito:** **APROVADO** *(Re-revisão do delta `95b073f..b4b37ab`: correção do selo "Novo plano" verificada sem outros conflitos `hidden`+`display`; 0 bloqueios; liberação de push/PR sujeita à aprovação final de QA funcional e Design QA)*
 - **Data:** 2026-12-23
-- **Branch / Principal:** `feat/billing-foundation-manual-gateway` (`dd0732c`) -> `origin/master` (`4e2190a`) (sincronizada: sim; sem empilhamento: sim)
-- **Spec de referência:** `docs/tech-specs/TS-003-tela-planos-troca-plano-billing.md` (Seções 3, 5 e 6)
-- **Arquivos de código de produção no diff:** **13** (13/13 previstos na `TS-003` para o PR-1; exclui 12 arquivos de `spec/`)
-- **Gates prévios:** QA funcional (`em andamento em paralelo` conforme Orquestrador) | Design QA (`N/A` — entrega backend sem telas novas; apenas tokens semânticos em `plan_badge`)
+- **Branch / Principal:** `feat/admin-plan-change-impact-history` (`b4b37ab`) -> `origin/master` (`4456c78`) (sincronizada: sim; sem empilhamento: sim)
+- **Spec de referência:** `docs/tech-specs/TS-003-tela-planos-troca-plano-billing.md` (Seções 3.3–3.4, 4.4, 5 — PR-3 + `PEND-01`) e `planos-historias.md` (`US-03`, `US-04`)
+- **Arquivos de código de produção no diff:** **9** (9/9 previstos na `TS-003` atualizada; abaixo da meta ~10; **0 sobreposição de arquivos de produção com o PR-2**)
+- **Último delta re-revisado (`95b073f..b4b37ab`):** 3 arquivos (`app/javascript/controllers/plan_override_controller.js`, `app/views/admin/users/_plan_management.html.erb`, `spec/requests/admin/users_spec.rb`)
 
 ---
 
@@ -13,44 +13,30 @@
 
 | Critério | Status | Síntese |
 | :--- | :--- | :--- |
-| Escopo, Tamanho do PR e Higiene Git | **Aprovado** | Exatamente 13 arquivos de produção (100% aderente à Seção 5 da `TS-003`) + 12 specs/factories; 0 arquivos fora de escopo; 0 sobreposição com PR-2/PR-3; direto sobre `origin/master` (`4e2190a`); sem segredos. |
-| Segurança e Permissões/Isolamento | **Aprovado** | `Billing::ChangePlanService` valida ator por origem (`self_service` exige `actor == user` + `target_plan.active?`; `admin` exige `actor.admin?` + `reason` obrigatório <= 500 chars); `TelemetryService.capture` roda pós-commit sem `reason`/PII; `plan_badge` sem `.html_safe` e com contraste WCAG AA em Light/Dark; Brakeman `0 warnings`, `importmap audit` `0 vulns`. |
-| Integridade, Concorrência e Migrations | **Aprovado** | Índice parcial único `uq_subscriptions_user_active` + `CHECK` constraints em `subscriptions` e `plan_change_logs`; `PlanChangeLog#readonly?` garante append-only sem quebrar `user.destroy!` (`dependent: :delete_all` / `:nullify`); `user.with_lock` + `expected_from_plan_id` garantem atomicidade, detecção de conflito (`:conflict`) e idempotência (`:noop`); migration aditiva com backfill idempotente (inclusive fallback `plan_id IS NULL -> free`) e `down` reversível validada em banco isolado. |
-| Arquitetura (Troca de Gateway), Contratos e CI | **Aprovado** | Port & Adapter (`Billing::Gateway`, `Billing::Gateway::Response`, `Billing::Gateways::ManualGateway`, `Billing::Result`, `Billing::PlanDiff`) alinhado à `TS-003` / ADRs `016`–`019`; CI verde em ambiente isolado (Ruby `3.3.14`, RuboCop `127/0`, Tailwind `99ms`, RSpec `627 examples, 0 failures`). Notas arquiteturais para a Fase 2 (gateways pagos) registradas na Seção 3. |
+| Escopo, Tamanho do PR e Higiene Git | **Aprovado** | Exatamente 9/9 arquivos de produção previstos na `TS-003` (incluindo reconciliação `PEND-01`), 0 sobreposição de produção com PR-2, direto sobre `4456c78`, sem roxo nem gradientes no Admin, sem segredos. |
+| Segurança e Autorização de Admin | **Aprovado** | Tripla barreira preservada (`AdminConstraint` + `Admin::BaseController#require_admin!` retornando `404` + validação `actor.admin?` em `Billing::ChangePlanService`); Strong Params sem privilégio indevido; Stimulus (`plan_override_controller.js`) sem `innerHTML`/XSS; Brakeman `0 warnings`, `importmap audit` `0 vulns`. |
+| Integridade, Concorrência e Migration `PEND-01` | **Aprovado** | `BLOQ-01` resolvido em `95b073f` (guard inicial + re-verificação dentro de `@user.with_lock` em overrides e `reset_features`, HTTP `422` sem mutar `custom_features`); migration `PEND-01` idempotente e validada. |
+| UI Lifecycle / Selo "Novo plano" (`b4b37ab`) | **Aprovado** | Alternância mutuamente exclusiva de `hidden` e `inline-flex` no SSR (`_plan_management.html.erb:104`) e no Stimulus (`plan_override_controller.js:97-98`), corrigindo a precedência de `.inline-flex` sobre `.hidden` no Tailwind v4; conferido que nenhum outro alvo com `hidden` no painel combina classes de `display`; guarda Nokogiri adicionada em `admin/users_spec.rb`. |
+| Contratos (`api-contract`, `TS-003`), i18n e CI | **Aprovado** | `docs/api-contract.md` atualizado; paridade PT-BR/EN mantida; CI verde (Tailwind v4.3.5 `233ms`, RuboCop `0 offenses`, Brakeman `0 warnings`, RSpec completo `639/0` em `95b073f` + `admin/users_spec.rb` `26/0` em `b4b37ab`). |
 
 ---
 
 ## 2. Achados Bloqueantes
 
-- **Nenhum.**
+- **Nenhum.** *(`BLOQ-01` resolvido em `95b073f`; `BUG-01` do QA no selo "Novo plano" resolvido em `b4b37ab`.)*
 
 ---
 
-## 3. Sugestões Não-Bloqueantes (Melhorias & Preparação para Fase 2)
+## 3. Sugestões Não-Bloqueantes
 
-- **SUG-01 — Transição de contas `manual` ao ativar gateway pago (`app/models/user.rb:128-133`, `app/services/billing/change_plan_service.rb:46,174`):**
-  - `User#ensure_initial_subscription` grava `provider: Subscription::DEFAULT_PROVIDER` (`"manual"`), e `ChangePlanService` resolve sempre `Billing::Gateway.for(active_subscription.provider)`.
-  - Embora aderente ao desenho da Fase 1 na `TS-003`, na Fase 2 (ao definir `BILLING_PROVIDER=asaas` ou `stripe`) usuários novos e existentes continuariam roteados para `ManualGateway` em upgrades pagos.
-  - **Recomendação para Fase 2:** centralizar resolução do provider padrão em `Billing::Gateway.default_provider` e permitir transição explícita `manual -> <gateway_pago>` (ou injeção opcional `gateway:` em `ChangePlanService`) ao migrar para planos pagos.
-- **SUG-02 — Fluxos assíncronos de checkout, `idempotency_key` e lock durante I/O (`app/services/billing/change_plan_service.rb:25-98`):**
-  - `ChangePlanService` ainda não aceita/repassa `idempotency_key:` para `gateway.change_plan`, executa a chamada do gateway dentro de `user.with_lock` (sem impacto no `ManualGateway`, mas manteria lock/conexão abertos durante chamadas HTTP na Fase 2) e efetiva `user.plan = target_plan`, reset de `custom_features` e `PlanChangeLog` independentemente de `gateway_response.status` (ex.: `"pending_payment"` com `checkout_url`).
-  - **Recomendação para Fase 2:** ao plugar gateway real, propagar `idempotency_key`, evitar HTTP externo dentro do lock de banco e só efetivar troca de plano/log quando o status for confirmado (`active` ou via webhook).
-- **SUG-03 — Normalização e unicidade em `Subscription` (`app/models/subscription.rb:18-24`):**
-  - A tabela possui índice único parcial `uq_subscriptions_provider_external_id` (`WHERE external_subscription_id IS NOT NULL`), mas o model não normaliza `external_subscription_id` (`strip.presence`) nem `provider` (`strip.downcase`) e não valida `uniqueness: { scope: :provider }, allow_nil: true`. Um adapter futuro passando string vazia `""` em `external_subscription_id` causaria `RecordNotUnique` no PostgreSQL.
-  - Para `source` em `%w[webhook system]` em `app/services/billing/change_plan_service.rb:119-135`, vale também validar defensivamente `actor.nil? || actor.is_a?(User)`.
-- **SUG-04 — Indentação de blocos `describe` em specs (`spec/models/plan_spec.rb:138-187`, `spec/models/user_spec.rb:393-422`):**
-  - Os novos blocos `describe` adicionados ao fim desses dois arquivos ficaram no nível 0 de indentação dentro de `RSpec.describe`. O RuboCop Omakase não acusa ofensa, mas indentar 2 espaços melhora a consistência e legibilidade.
+- **SUG-01 (`app/views/admin/users/_plan_management.html.erb:104`):** no badge `Novo plano`, trocar `bg-brand-primary text-white` por `bg-brand-cta-bg text-white` para manter contraste WCAG AA (>= 4.5:1) no Dark Mode (`#FFFFFF` sobre `--brand-primary` `#5390FF` fica em ~3.16:1; sobre `--brand-cta-bg` `#1D56C8` fica em ~6.6:1).
+- **SUG-02 (`db/migrate/20261223182000_reconcile_divergent_user_subscriptions.rb:19`):** a migration reconcilia apenas divergências em assinaturas ativas já existentes (`INNER JOIN subscriptions`), deixando eventual ausência de assinatura coberta pela migration do PR-1 e pela salvaguarda em runtime de `ChangePlanService` — manter essa premissa documentada.
+- **SUG-03 (`app/controllers/admin/users_controller.rb:8`):** em `index`, `@available_plans = Plan.active.ordered` cobre o catálogo público; se no futuro existirem planos inativos/cortesia atribuídos a clientes, avaliar incluí-los no filtro do Admin.
 
 ---
 
-## 4. Evidências de Validação (Worktree + Banco Isolados — Sem Impacto no QA nem na Porta 3002)
+## 4. Evidências de Validação (Worktree + Postgres/Redis Isolados — Sem Impacto na Árvore Principal nem na Porta 3002)
 
-- **Ambiente:** `git worktree` temporário em `dd0732c` + banco PostgreSQL isolado `sqr_finances_cr_billing_pr1` + Redis DB `2`, imagem `sqr-finances-web` (Ruby `3.3.14`, Rails `8.1.4.1`). Worktree e banco temporários removidos ao final; árvore principal (`master`) e contêiner `sqr_finances_web` (`:3002`) preservados intactos.
-- **Brakeman (`bin/brakeman --no-pager`):** `0 errors, 0 security warnings`.
-- **Importmap (`bin/importmap audit`):** `No vulnerable packages found`.
-- **RuboCop (`bin/rubocop`):** `127 files inspected, no offenses detected`.
-- **Tailwind CSS (`bundle exec rails tailwindcss:build`):** `tailwindcss v4.3.5`, `Done in 99ms`; classes `border-brand-primary/25`, `border-warning-fg/25` e `bg-brand-soft-bg` presentes no bundle compilado.
-- **Migration + Backfill + Rollback + Seeds:**
-  - `db:migrate` a partir de `20261107011630` com dados legados: `plans` ordenados (`free: 10`, `pro: 20`, `enterprise: 30`) e backfill validado para usuário com `plan_id` (`pro`) e usuário com `plan_id = NULL` (fallback `free`).
-  - `db:rollback STEP=1` (`0.0254s`) + re-`db:migrate` (`0.0890s`) + `db:seed` (2x idempotente) + `db:schema:load`: todos OK.
-- **RSpec (`bundle exec rspec`):** **`627 examples, 0 failures`** (`12.38s`).
+- **Rodada 1 (`4747819`):** Brakeman `0 warnings`, `importmap audit` `0 vulns`, RuboCop `129 files / 0 offenses`, Tailwind v4.3.5 `112ms`, migration `PEND-01` (`up` + rollback `down` + re-`up` idempotente), RSpec **`636 examples, 0 failures`** (`14.84s`).
+- **Re-revisão 1 (`4747819..95b073f`):** RuboCop `2/0`, Brakeman `0 warnings`, RSpec completo **`639 examples, 0 failures`** (`12.78s`).
+- **Re-revisão 2 (`95b073f..b4b37ab`):** delta de 3 arquivos (`+11/-1`); nenhum outro conflito `hidden`+`display` em `_plan_management.html.erb`/`plan_override_controller.js`; Tailwind v4.3.5 `233ms`, RuboCop `1 file / 0 offenses`, RSpec `spec/requests/admin/users_spec.rb` **`26 examples, 0 failures`** (`3.29s`) em Postgres efêmero. Containers/redes temporários removidos; árvore principal e `:3002` intocados.

@@ -137,7 +137,7 @@ flowchart LR
      - `source == "admin"` exige `actor&.admin?` e `reason.to_s.strip.present?` (máx. 500 chars).
   2. Executa dentro de `ActiveRecord::Base.transaction` com **`user.with_lock`** (`SELECT ... FOR UPDATE`):
      - Se `expected_from_plan_id.present?` e `user.plan_id.to_i != expected_from_plan_id.to_i`: retorna `Result.conflict(error_code: :plan_changed_concurrently)` sem mutar nada.
-     - Se `user.plan_id == target_plan.id`: retorna `Result.noop(subscription: active_sub)` sem gravar log duplicado.
+     - Se `user.plan_id == target_plan.id`: retorna `Result.noop(subscription: active_sub)` sem gravar log duplicado. *(No PR-3 / `PEND-01`, adicionar salvaguarda sob lock: se `active_subscription` estiver ausente ou com `plan_id != user.plan_id`, reconciliar `active_subscription.plan_id = user.plan_id` antes de retornar `:noop` para impedir divergência silenciosa).*
      - Garante `subscription` ativa (cria com `provider: "manual"` se ausente) e chama `Billing::Gateway.for(subscription.provider).change_plan(...)`.
      - Atualiza `subscription` (`plan: target_plan`, `status: "active"`, `current_period_starts_at: Time.current`), sincroniza `user.plan_id = target_plan.id`, e limpa `user.custom_features = {}` quando `had_custom_features`.
      - Cria `PlanChangeLog` imutável.
@@ -222,13 +222,13 @@ Todos os layouts seguem `tokens.css` (Light/Dark, zero gradientes, zero `animate
 
 - **Regra de contagem:** apenas arquivos de código de produção (`.rb` incluindo migrations e `schema.rb`, `.erb`, `.js`, `.css`). Exclui `spec/`, `config/locales/`, `docs/`.
 - **Topologia:** **3 PRs em 2 ondas rasas** (sem empilhamento longo; **PR-2 e PR-3 têm ZERO arquivos de produção em comum** e podem rodar em paralelo sobre `master` assim que o PR-1 entrar).
-- **Média de arquivos de produção:** `(13 + 15 + 6) / 3` = **11,3 arquivos de produção/PR** (média próxima a ~10 sem quebrar nenhum fluxo ao meio nem criar estados intermediários com botões mortos).
+- **Média de arquivos de produção:** `(13 + 15 + 9) / 3` = **12,3 arquivos de produção/PR** (PR-3 sobe de 6 para 9 arquivos ao absorver a reconciliação da `PEND-01`, mantendo PR-3 abaixo de 10 arquivos e 0 sobreposição com PR-2).
 
 | Ordem | Onda | PR / Branch sugerida | Base | Dependência | Prod (est.) | Escopo principal | Validação obrigatória |
 | :---: | :---: | :--- | :--- | :--- | :---: | :--- | :--- |
 | 1 | Onda 0 | **PR-1** `feat/billing-foundation-manual-gateway` | `master` | Nenhuma | **13** | Migrations + backfill, `Subscription`, `PlanChangeLog`, `Billing::Gateway`, `ManualGateway`, `PlanDiff`, `ChangePlanService`, `plan_badge` semântico | `rspec`, `rubocop`, `brakeman`, `db:migrate` + rollback |
 | 2 | Onda 1 | **PR-2** `feat/plans-self-service-ui` | `master` | PR-1 | **15** | Tela `/plans`, Drawer/Bottom Sheet de revisão, `PATCH /subscription`, histórico da conta, Sidebar, menu mobile e modal Perfil (`US-01`, `US-02`, `US-04` usuário) | `rspec` (request + system/view), `rubocop`, `brakeman`, `tailwindcss:build` |
-| 2 | Onda 1 | **PR-3** `feat/admin-plan-change-impact-history` | `master` | PR-1 | **6** | `/admin/users` (filtro por plano + `Personalizado`) e `/admin/users/:id` (prévia de impacto, motivo obrigatório `422`, `ChangePlanService` e histórico auditável) (`US-03`, `US-04` admin) | `rspec` (request + system), `rubocop`, `brakeman`, `tailwindcss:build` |
+| 2 | Onda 1 | **PR-3** `feat/admin-plan-change-impact-history` | `master` | PR-1 | **9** | `/admin/users` (filtro por plano + `Personalizado`), `/admin/users/:id` (prévia de impacto, motivo obrigatório `422`, `ChangePlanService` e histórico auditável) e reconciliação da `PEND-01` (`US-03`, `US-04` admin) | `rspec` (request + system + reconciliação), `rubocop`, `brakeman`, `db:migrate` + rollback, `tailwindcss:build` |
 
 ### Spec por Fatia
 
@@ -274,17 +274,24 @@ Todos os layouts seguem `tokens.css` (Light/Dark, zero gradientes, zero `animate
   15. `app/views/profiles/_form.html.erb`
 - **Fora de escopo:** `_bottom_nav.html.erb` (não adicionar Planos), área `/admin/*`, cobrança/checkout, toggle mensal/anual, trial, bloqueio de recursos.
 
-#### PR-3 — Admin: Filtro por Plano, Prévia de Impacto, Motivo Obrigatório e Histórico Auditável (Backend + Frontend)
-- **Escopo:** adicionar filtro por plano (`params[:plan]`) e badge `Personalizado` em `/admin/users`; evoluir `/admin/users/:id` para usar `Billing::ChangePlanService` em trocas de plano com **Prévia de Impacto** dinâmica (`plan_override_controller.js` exibindo delta `+`/`−`, uso atual e alerta de remoção de `custom_features`), campo **Motivo** obrigatório com tratamento de erro `422` preservando seleções, disclosure *"Personalizar recursos individuais"* para overrides no mesmo plano e seção **"Histórico de alterações de plano"** (`US-04` admin).
-- **Critérios de aceite:** todos os critérios da **`US-03`** e parte administrativa da **`US-04`** em `planos-historias.md`, incluindo HTTP `404` para não-admins, estética neutra grafite sem roxo e `PT-BR`/`EN`.
+#### PR-3 — Admin: Filtro por Plano, Prévia de Impacto, Motivo Obrigatório, Histórico Auditável e Reconciliação (`PEND-01`) (Backend + Frontend)
+- **Escopo:** adicionar filtro por plano (`params[:plan]`) e badge `Personalizado` em `/admin/users`; evoluir `/admin/users/:id` para usar `Billing::ChangePlanService` em toda troca de plano (eliminando atualização direta de `users.plan_id`) com **Prévia de Impacto** dinâmica (`plan_override_controller.js` exibindo delta `+`/`−`, uso atual e alerta de remoção de `custom_features`), campo **Motivo** obrigatório com tratamento de erro `422` preservando seleções, disclosure *"Personalizar recursos individuais"* para overrides no mesmo plano e seção **"Histórico de alterações de plano"** (`US-04` admin).
+- **Pendência obrigatória de QA (`PEND-01` em `docs/qa-report.md`):**
+  1. **Troca via serviço no Admin:** garantir que `Admin::UsersController#update` delegue toda troca de plano a `Billing::ChangePlanService`, atualizando `subscriptions.plan_id`, `users.plan_id` e gravando `plan_change_logs` na mesma transação.
+  2. **Reconciliação de dados divergentes (migration idempotente):** adicionar migration de dados que identifique usuários cuja assinatura ativa esteja divergente de `users.plan_id` (`subscriptions.plan_id != users.plan_id`) devido à janela entre PR-1 e PR-3, atualize `subscriptions.plan_id` para o plano vigente em `users.plan_id` e registre uma entrada *append-only* em `plan_change_logs` (`source: "system"`, `reason: "Reconciliação automática de divergência entre usuário e assinatura (PEND-01)"`, `metadata: { reconciled: true, reference: "PEND-01" }`).
+  3. **Salvaguarda no `Billing::ChangePlanService`:** dentro de `user.with_lock`, antes de retornar `:noop` quando `user.plan_id == target_plan.id`, verificar se `active_subscription` está ausente ou com `plan_id != user.plan_id`; se divergir, reconciliar a assinatura (atualizando `plan_id` para `target_plan.id` e registrando `PlanChangeLog` `source: "system"` de reconciliação) para nunca deixar estado divergente sem correção.
+- **Critérios de aceite:** todos os critérios da **`US-03`**, parte administrativa da **`US-04`** em `planos-historias.md` e fechamento integral da **`PEND-01`** (`docs/qa-report.md`): nenhuma troca pelo Admin gera divergência entre `users.plan_id` e `subscriptions.plan_id`, contas já divergentes são reconciliadas pela migration de forma idempotente e o serviço não retorna `:noop` silencioso diante de assinatura desalinhada; inclui HTTP `404` para não-admins, estética neutra grafite sem roxo e `PT-BR`/`EN`.
 - **Estados e breakpoints:** Seção **4.4** deste spec (`360px`/`390px`, `768px`, `1440px`, Light & Dark; protótipos `06`–`08`, `12`, `16`).
-- **Arquivos de produção previstos (6):**
-  1. `app/controllers/admin/users_controller.rb`
-  2. `app/views/admin/users/index.html.erb`
-  3. `app/views/admin/users/show.html.erb`
-  4. `app/views/admin/users/_plan_management.html.erb`
-  5. `app/views/admin/users/_plan_history.html.erb`
-  6. `app/javascript/controllers/plan_override_controller.js`
+- **Arquivos de produção previstos (9):**
+  1. `db/migrate/<timestamp>_reconcile_divergent_user_subscriptions.rb`
+  2. `db/schema.rb`
+  3. `app/services/billing/change_plan_service.rb`
+  4. `app/controllers/admin/users_controller.rb`
+  5. `app/views/admin/users/index.html.erb`
+  6. `app/views/admin/users/show.html.erb`
+  7. `app/views/admin/users/_plan_management.html.erb`
+  8. `app/views/admin/users/_plan_history.html.erb`
+  9. `app/javascript/controllers/plan_override_controller.js`
 - **Fora de escopo:** criação/edição de planos pelo Admin, rotas novas em `config/routes.rb`, alterações na tela self-service `/plans`.
 
 ---
