@@ -1,3 +1,54 @@
+# Relatório de QA: PR-1, fundação de billing e gateway manual (TS-003)
+
+- **Veredito:** APROVADO (com 1 pendência obrigatória para o PR-3)
+- **Branch / Principal verificada:** `feat/billing-foundation-manual-gateway` (`dd0732c`) sobre `origin/master` (`4e2190a`)
+- **Data:** 2026-12-23
+- **Ambiente:** worktree e contêineres temporários (Postgres e Redis próprios). Porta 3002 não foi tocada.
+
+## 1. Evidências
+
+| Verificação | Comando / Ambiente | Resultado |
+| :--- | :--- | :--- |
+| Suíte / lint / build / segurança | `rspec`, `rubocop`, `tailwindcss:build`, `brakeman`, `importmap audit` | PASS (627 exemplos, 0 falhas; 127 arquivos sem ofensas; 0 alertas) |
+| Migração com usuários antigos | schema de `4e2190a` + 5 usuários (free, pro com `custom_features`, enterprise, admin, sem plano) | PASS (1 assinatura `active`/`manual` por usuário, data = `created_at`, `custom_features` preservado) |
+| Rollback e nova migração | `db:rollback` + `db:migrate` | PASS (colunas e índices idênticos ao anterior; usuários preservados) |
+| Seeds repetidas | `db:seed` 3 vezes | PASS (3 planos, 5 usuários, 5 assinaturas, sem duplicação) |
+| Concorrência | 12 threads com conexões reais, 6 cenários | PASS (1 `ok` para o mesmo destino; demais `conflict`/`noop`; cadeia do histórico íntegra) |
+| Regras do serviço e atomicidade | ator errado, sem motivo, 501 caracteres, plano inativo, falha na gravação do log | PASS (recusas corretas; rollback completo) |
+| Regressão do admin | navegador real: trocar plano, personalizar, restaurar/trocar, promover, busca, filtro, 2ª abertura | PASS (sem 4xx/5xx) |
+| Contraste do selo de plano | navegador, claro e escuro | PASS (6,28 a 6,61 no claro; 8,55 a 9,52 no escuro) |
+| Auditoria visual Penpot | sem tela nova neste PR | N/A |
+
+## 2. Matriz de critérios da fundação
+
+| Critério | Status | Evidência |
+| :--- | :--- | :--- |
+| Troca de plano pelo serviço | PASS | `Billing::ChangePlanService` atualiza assinatura, `users.plan_id` e log |
+| Uma assinatura ativa por usuário | PASS | `insert_all!` duplicado gera `RecordNotUnique` |
+| Histórico imutável | PASS (no model) | `update`, `update_column` e `destroy` bloqueados; ver observação 1 |
+| Limpeza de `custom_features` | PASS | limpo na troca, preservado em `noop`, snapshot em `metadata` |
+| Backfill, seeds e rollback | PASS | seção 1 |
+| Admin atual sem regressão | PASS, com pendência | ver PEND-01 |
+
+## 3. Pendência para o PR-3
+
+### PEND-01 [Média, Backend]: admin atual deixa a assinatura desatualizada
+- **Passos:** 1. Em `/admin/users/:id`, trocar um usuário Gratuito para Enterprise e salvar. 2. Consultar `user.active_subscription.plan` e `user.plan_change_logs`.
+- **Esperado:** assinatura em Enterprise e registro no histórico.
+- **Atual:** `users.plan_id` = Enterprise, assinatura continua `free`, 0 logs. Chamar o serviço para o mesmo plano retorna `noop` e não corrige.
+- **Arquivos:** `app/controllers/admin/users_controller.rb` (`update`), `app/services/billing/change_plan_service.rb`.
+- **Por que não bloqueia o PR-1:** o controller admin está fora do escopo deste PR (TS-003, PR-3) e nada lê `subscriptions.plan_id` ainda.
+- **O que o PR-3 precisa fazer:** usar o serviço no admin e reconciliar assinaturas já divergentes (migração de dados). Evitar deixar o PR-1 em produção por muito tempo sem o PR-3.
+
+## 4. Observações não bloqueantes
+1. O histórico é imutável só no model: `delete` e `update_all` ainda alteram registros (não há trava no banco).
+2. Excluir um usuário apaga o histórico dele; excluir um admin zera o `changed_by_id` (conforme TS-003).
+3. Usuário legado sem `plan_id` ganha assinatura `free`, mas `users.plan_id` continua vazio (o app assume `free`).
+4. `db:seed` volta a marcar como ativo um plano que tenha sido desativado.
+5. `db/schema.rb` versionado difere só na formatação de 3 constraints do que o `postgres:16-alpine` local gera.
+
+---
+
 # Relatório de QA — Modernização UI/UX (`PRD-002` / `TS-002` / `UI-SPEC-002`)
 
 - **Veredito Final:** **APROVADO** *(Revalidação pós-correção de `BUG-01` e `BUG-02`)*
