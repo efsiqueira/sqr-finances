@@ -25,6 +25,7 @@ en:
     formats:
       default: "%m/%d/%Y %H:%M"
       short: "%m/%d %H:%M"
+      plan_history: "%m/%d/%Y · %H:%M"
       long: "%B %d, %Y at %H:%M"
 
   activerecord:

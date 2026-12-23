@@ -110,6 +110,7 @@ RSpec.describe "SubscriptionsController", type: :request do
       expect(response.body).to include('targets="[data-profile-info]"')
       expect(response.body).to include('targets="[data-account-menu-plan-badge]"')
       expect(response.body).to include('role="alert"')
+      expect(response.body).to include("data-drawer-autofocus")
       expect(response.body).to include("O plano mudou enquanto você revisava")
       expect(response.body).to include(I18n.t("billing.errors.plan_changed_concurrently", locale: :"pt-BR"))
     end

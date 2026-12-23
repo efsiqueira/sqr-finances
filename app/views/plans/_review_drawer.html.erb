@@ -13,8 +13,9 @@
 
     <button type="button"
             data-action="click->drawer#close"
+            data-drawer-target="dismiss"
             aria-label="<%= t('common.close') %>"
-            class="w-11 h-11 sm:w-9 sm:h-9 rounded-full inline-flex items-center justify-center bg-surface-subtle border border-border-default text-fg-secondary hover:text-fg-primary transition-colors cursor-pointer shrink-0">
+            class="w-11 h-11 sm:w-9 sm:h-9 rounded-full inline-flex items-center justify-center bg-surface-subtle border border-border-default text-fg-secondary hover:text-fg-primary transition-colors cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
       <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
       </svg>
@@ -24,7 +25,7 @@
   <!-- Body -->
   <div class="px-5 sm:px-6 py-5 space-y-5 flex-1 overflow-y-auto min-h-0">
     <% if conflict_message.present? %>
-      <div role="alert" class="p-3.5 rounded-2xl bg-negative-bg border border-negative-fg/25 flex items-start gap-2.5">
+      <div role="alert" tabindex="-1" data-drawer-autofocus class="focus:outline-none focus-visible:ring-2 focus-visible:ring-negative-fg p-3.5 rounded-2xl bg-negative-bg border border-negative-fg/25 flex items-start gap-2.5">
         <svg class="w-4 h-4 text-negative-fg shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
         </svg>
@@ -167,21 +168,28 @@
   <div class="px-5 sm:px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-border-subtle bg-surface-card shrink-0">
     <%= form_with url: subscription_path,
                   method: :patch,
-                  data: { action: "turbo:submit-end->drawer#handleSubmitEnd" },
+                  data: { action: "turbo:submit-start->drawer#handleSubmitStart turbo:submit-end->drawer#handleSubmitEnd" },
                   class: "grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5" do %>
       <%= hidden_field_tag :target_plan_key, target_plan.key %>
       <%= hidden_field_tag :expected_from_plan_id, expected_from_plan_id %>
 
       <button type="button"
               data-action="click->drawer#close"
-              class="<%= ui_button_classes(variant: :secondary, size: :lg, extra: 'w-full sm:w-auto sm:px-5') %>">
+              data-drawer-target="dismiss"
+              class="<%= ui_button_classes(variant: :secondary, size: :lg, extra: 'w-full sm:w-auto sm:px-5 disabled:opacity-50 disabled:cursor-not-allowed') %>">
         <%= t("common.cancel") %>
       </button>
 
       <button type="submit"
-              data-turbo-submits-with="<%= t('plans.review.submitting') %>"
-              class="<%= ui_button_classes(variant: :primary, size: :lg, extra: 'w-full sm:w-auto sm:px-5') %>">
-        <%= t("plans.review.confirm_button") %>
+              class="<%= ui_button_classes(variant: :primary, size: :lg, extra: 'group w-full sm:w-auto sm:px-5 disabled:opacity-70 disabled:cursor-wait') %>">
+        <span class="group-disabled:hidden"><%= t("plans.review.confirm_button") %></span>
+        <span class="hidden group-disabled:inline-flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0 animate-spin motion-reduce:animate-none" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+            <circle class="opacity-25" cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" />
+            <path class="opacity-90" fill="currentColor" d="M12 1.5a10.5 10.5 0 0 1 10.5 10.5h-3A7.5 7.5 0 0 0 12 4.5v-3Z" />
+          </svg>
+          <%= t("plans.review.submitting") %>
+        </span>
       </button>
     <% end %>
   </div>

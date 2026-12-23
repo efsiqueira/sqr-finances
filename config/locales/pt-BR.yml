@@ -73,6 +73,7 @@ pt-BR:
     formats:
       default: "%d/%m/%Y %H:%M"
       short: "%d/%m %H:%M"
+      plan_history: "%d/%m/%Y · %H:%M"
       long: "%d de %B de %Y às %H:%M"
     am: "am"
     pm: "pm"

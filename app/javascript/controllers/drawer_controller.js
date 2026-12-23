@@ -11,13 +11,14 @@ const FOCUSABLE_SELECTOR = [
 ].join(', ')
 
 export default class extends Controller {
-  static targets = ["backdrop", "panel"]
+  static targets = ["backdrop", "panel", "dismiss"]
   static values = {
     id: String
   }
 
   connect() {
     this.isOpen = false
+    this.isSubmitting = false
     this.closeTimer = null
     this.returnFocusElement = null
     this.restoreFallbackOnClose = false
@@ -29,12 +30,17 @@ export default class extends Controller {
     document.addEventListener("drawer:open", this.handleOpenEvent)
     document.addEventListener("keydown", this.handleKeydown)
     this.element.addEventListener("turbo:frame-load", this.handleFrameLoad)
+
+    // Turbo Streams replace the drawer content without a frame load event
+    this.contentObserver = new MutationObserver((mutations) => this.focusAddedContent(mutations))
+    this.contentObserver.observe(this.element, { childList: true, subtree: true })
   }
 
   disconnect() {
     document.removeEventListener("drawer:open", this.handleOpenEvent)
     document.removeEventListener("keydown", this.handleKeydown)
     this.element.removeEventListener("turbo:frame-load", this.handleFrameLoad)
+    this.contentObserver?.disconnect()
 
     if (this.closeTimer) {
       clearTimeout(this.closeTimer)
@@ -81,7 +87,7 @@ export default class extends Controller {
   }
 
   close() {
-    if (!this.isOpen) return
+    if (!this.isOpen || this.isSubmitting) return
     this.isOpen = false
 
     const focusTarget = this.returnFocusElement
@@ -116,11 +122,60 @@ export default class extends Controller {
     }, 280)
   }
 
+  handleSubmitStart() {
+    this.setSubmitting(true)
+    // The focused button gets disabled: keep focus inside the dialog
+    this.focusPanel()
+  }
+
   handleSubmitEnd(event) {
+    this.setSubmitting(false)
+
     if (event.detail?.success) {
       this.restoreFallbackOnClose = true
       this.close()
+      return
     }
+
+    const submitter = event.detail?.formSubmission?.submitter
+    if (this.isOpen && submitter?.isConnected && this.isFocusAdrift()) {
+      submitter.focus({ preventScroll: true })
+    }
+  }
+
+  setSubmitting(value) {
+    this.isSubmitting = value
+    this.dismissTargets.forEach((button) => { button.disabled = value })
+  }
+
+  isFocusAdrift() {
+    const active = document.activeElement
+    return !this.element.contains(active) || (this.hasPanelTarget && active === this.panelTarget)
+  }
+
+  focusAddedContent(mutations) {
+    if (!this.isOpen) return
+
+    for (const mutation of mutations) {
+      for (const node of mutation.addedNodes) {
+        if (!(node instanceof Element)) continue
+
+        const target = node.matches("[data-drawer-autofocus]") ? node : node.querySelector("[data-drawer-autofocus]")
+        if (target) {
+          target.focus({ preventScroll: true })
+          return
+        }
+      }
+    }
+  }
+
+  focusPanel() {
+    if (!this.hasPanelTarget) return
+
+    if (!this.panelTarget.hasAttribute("tabindex")) {
+      this.panelTarget.setAttribute("tabindex", "-1")
+    }
+    this.panelTarget.focus({ preventScroll: true })
   }
 
   handleKeydown(event) {
@@ -168,12 +223,7 @@ export default class extends Controller {
       return
     }
 
-    if (this.hasPanelTarget) {
-      if (!this.panelTarget.hasAttribute("tabindex")) {
-        this.panelTarget.setAttribute("tabindex", "-1")
-      }
-      this.panelTarget.focus({ preventScroll: true })
-    }
+    this.focusPanel()
   }
 
   trapFocus(event) {

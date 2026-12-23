@@ -108,6 +108,20 @@ RSpec.describe "PlansController", type: :request do
       expect(history_html).not_to include("Enterprise")
     end
 
+    { "pt-BR" => "20/12/2026 · 11:05", "en" => "12/20/2026 · 11:05" }.each do |locale, expected|
+      it "shows the history date with year in #{locale}" do
+        PlanChangeLog.create!(
+          user: user, from_plan: free_plan, to_plan: pro_plan,
+          changed_by: user, source: "self_service", previous_price_cents: 0, new_price_cents: 2990,
+          created_at: Time.zone.local(2026, 12, 20, 11, 5)
+        )
+
+        get plans_path, params: { locale: locale }
+
+        expect(response.body[/<section id="plans_history".*?<\/section>/m]).to include(expected)
+      end
+    end
+
     it "supports English locale" do
       get plans_path, params: { locale: :en }
 
@@ -133,6 +147,16 @@ RSpec.describe "PlansController", type: :request do
       expect(response.body).to include("Sem cobrança agora")
       expect(response.body).not_to include("Seus dados continuam seguros")
       expect(response.body).not_to include("Suas personalizações serão removidas")
+    end
+
+    it "wires the submitting state to lock dismiss controls and show a spinner" do
+      get review_plan_path(enterprise_plan.key)
+
+      expect(response.body).to include("drawer#handleSubmitStart")
+      expect(response.body.scan('data-drawer-target="dismiss"').size).to eq(2)
+      expect(response.body).to include("animate-spin")
+      expect(response.body).to include("group-disabled:inline-flex")
+      expect(response.body).to include("Aplicando troca")
     end
 
     it "renders downgrade review drawer with data safety and custom_features warnings" do
