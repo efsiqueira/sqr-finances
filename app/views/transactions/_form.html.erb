@@ -5,20 +5,27 @@
 <div class="flex flex-col flex-1 min-h-0 bg-surface-card">
   <!-- Sheet Header -->
   <div class="px-5 py-4 border-b border-border-subtle flex items-center justify-between gap-3 shrink-0">
-    <div class="min-w-0">
-      <h2 id="transaction_drawer_title" class="font-display text-base font-bold text-fg-primary leading-tight truncate">
-        <%= is_editing ? t("transactions.form.edit_title") : t("transactions.form.new_title") %>
-      </h2>
-      <p class="text-xs text-fg-muted mt-0.5 truncate">
-        <%= is_editing ? t("transactions.form.edit_subtitle") : t("transactions.form.new_subtitle") %>
-      </p>
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-8 h-8 rounded-full bg-brand-soft-bg text-brand-soft-fg flex items-center justify-center shrink-0" aria-hidden="true">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <h2 id="transaction_drawer_title" class="font-display text-base font-bold text-fg-primary leading-tight truncate">
+          <%= is_editing ? t("transactions.form.edit_title") : t("transactions.form.new_title") %>
+        </h2>
+        <p class="text-xs text-fg-muted mt-0.5 truncate">
+          <%= is_editing ? t("transactions.form.edit_subtitle") : t("transactions.form.new_subtitle") %>
+        </p>
+      </div>
     </div>
 
     <button type="button"
             data-action="click->drawer#close"
             aria-label="<%= t('common.close') %>"
             title="<%= t('common.close') %>"
-            class="w-9 h-9 rounded-full inline-flex items-center justify-center text-fg-muted hover:text-fg-primary hover:bg-surface-subtle transition-colors cursor-pointer shrink-0">
+            class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-surface-subtle border border-border-default text-fg-secondary hover:text-fg-primary hover:border-border-strong transition-colors cursor-pointer shrink-0">
       <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
       </svg>
@@ -49,34 +56,23 @@
       <% end %>
 
       <!-- Segmented Type Selector (Saída / Entrada) -->
-      <div>
-        <span class="block text-xs font-semibold text-fg-secondary mb-1.5"><%= t("transactions.form.type_label") %></span>
-        <div class="grid grid-cols-2 p-1 bg-surface-subtle rounded-full gap-1" role="radiogroup" aria-label="<%= t('transactions.form.type_label') %>">
-          <label class="cursor-pointer">
-            <%= f.radio_button :transaction_type, "expense",
-                               checked: (current_type == "expense"),
-                               class: "sr-only peer",
-                               data: { transaction_type_target: "typeRadio", action: "change->transaction-type#toggle" } %>
-            <span class="h-9 rounded-full text-xs font-semibold flex items-center justify-center transition-colors text-fg-secondary peer-checked:bg-negative-bg peer-checked:text-negative-fg peer-checked:ring-1 peer-checked:ring-negative-fg/25">
-              <%= t("transactions.types.expense") %>
-            </span>
-          </label>
+      <%= render "shared/ui/transaction_type_toggle",
+                 form: f,
+                 current_type: current_type,
+                 label: t("transactions.form.type_label") %>
 
-          <label class="cursor-pointer">
-            <%= f.radio_button :transaction_type, "income",
-                               checked: (current_type == "income"),
-                               class: "sr-only peer",
-                               data: { transaction_type_target: "typeRadio", action: "change->transaction-type#toggle" } %>
-            <span class="h-9 rounded-full text-xs font-semibold flex items-center justify-center transition-colors text-fg-secondary peer-checked:bg-positive-bg peer-checked:text-positive-fg peer-checked:ring-1 peer-checked:ring-positive-fg/25">
-              <%= t("transactions.types.income") %>
-            </span>
-          </label>
-        </div>
-      </div>
+      <!-- Valor em destaque (Hero Input) -->
+      <%= render "shared/ui/amount_hero_input",
+                 form: f,
+                 label: t("transactions.form.amount_hero_label"),
+                 short_label: t("transactions.form.amount_hero_label_short") %>
 
       <!-- Título -->
       <div>
-        <%= f.label :title, t("transactions.form.title_label"), class: "block text-xs font-semibold text-fg-secondary mb-1.5" %>
+        <%= f.label :title, class: "block text-xs font-semibold text-fg-secondary mb-1.5" do %>
+          <span class="sm:hidden"><%= t("transactions.form.title_label_short") %></span>
+          <span class="hidden sm:inline"><%= t("transactions.form.title_label") %></span>
+        <% end %>
         <%= f.text_field :title,
                          required: true,
                          maxlength: 120,
@@ -84,53 +80,23 @@
                          class: ui_input_classes %>
       </div>
 
-      <!-- Valor e Data -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <div>
-          <%= f.label :amount, t("transactions.form.amount_label", currency: t("number.currency.format.unit").strip), class: "block text-xs font-semibold text-fg-secondary mb-1.5" %>
-          <div class="relative">
-            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-sm font-semibold text-fg-muted">
-              <%= t("number.currency.format.unit").strip %>
-            </span>
-            <%= f.number_field :amount,
-                               step: "0.01",
-                               min: "0.01",
-                               required: true,
-                               placeholder: "0,00",
-                               class: ui_input_classes("pl-10 font-semibold tabular-nums") %>
-          </div>
-        </div>
+      <!-- Forma de Pagamento Tátil 2x2 (Visível apenas para Saída — RF-003) -->
+      <%= render "shared/ui/payment_method_grid",
+                 form: f,
+                 selected_method: transaction.payment_method,
+                 current_type: current_type,
+                 label: t("transactions.form.payment_label") %>
 
-        <div>
-          <%= f.label :occurred_at, t("transactions.form.date_label"), class: "block text-xs font-semibold text-fg-secondary mb-1.5" %>
+      <!-- Data -->
+      <div>
+        <%= f.label :occurred_at, t("transactions.form.date_label"), class: "block text-xs font-semibold text-fg-secondary mb-1.5" %>
+        <div class="relative">
           <%= f.text_field :occurred_at,
                            value: (transaction.occurred_at&.to_date || Date.current).strftime("%Y-%m-%d"),
                            required: true,
                            data: { controller: "datepicker" },
-                           class: ui_input_classes("cursor-pointer tabular-nums") %>
-        </div>
-      </div>
-
-      <!-- Forma de Pagamento Tátil 2x2 (Visível apenas para Saída — RF-003) -->
-      <div data-transaction-type-target="paymentMethodWrapper" class="<%= 'hidden' if current_type == 'income' %>">
-        <span class="block text-xs font-semibold text-fg-secondary mb-1.5"><%= t("transactions.form.payment_label") %></span>
-        <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="<%= t('transactions.form.payment_label') %>">
-          <% [
-               [t("transactions.payment_methods.pix"), "pix"],
-               [t("transactions.payment_methods.debit"), "debit"],
-               [t("transactions.payment_methods.boleto"), "boleto"],
-               [t("transactions.payment_methods.cash"), "cash"]
-             ].each do |label, value| %>
-            <label class="cursor-pointer">
-              <%= f.radio_button :payment_method, value,
-                                 checked: (transaction.payment_method == value),
-                                 class: "sr-only peer",
-                                 data: { transaction_type_target: "paymentMethodInput" } %>
-              <span class="h-11 px-3 rounded-xl border border-border-default bg-surface-card text-xs font-semibold text-fg-secondary flex items-center justify-center text-center transition-colors hover:border-border-strong peer-checked:bg-brand-soft-bg peer-checked:text-brand-soft-fg peer-checked:border-brand-primary">
-                <%= label %>
-              </span>
-            </label>
-          <% end %>
+                           class: ui_input_classes("cursor-pointer tabular-nums pr-10") %>
+          <%= render "shared/ui/calendar_icon" %>
         </div>
       </div>
     </div>
@@ -139,16 +105,16 @@
     <div class="px-5 pt-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] border-t border-border-subtle bg-surface-card flex items-center justify-end gap-2.5 shrink-0">
       <button type="button"
               data-action="click->drawer#close"
-              class="<%= ui_button_classes(variant: :secondary, size: :md, extra: 'flex-1 sm:flex-none') %>">
+              class="<%= ui_button_classes(variant: :ghost, size: :md, extra: 'shrink-0 whitespace-nowrap') %>">
         <%= t("common.cancel") %>
       </button>
 
       <%= f.button type: :submit,
-                   class: ui_button_classes(variant: :primary, size: :md, extra: "flex-1 sm:flex-none px-5") do %>
+                   class: "inline-flex items-center justify-center gap-1.5 font-semibold rounded-full transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card bg-[#164EC4] hover:bg-[#1D56C8] text-white h-11 sm:h-10 px-3 sm:px-5 text-sm whitespace-nowrap flex-1 sm:flex-none" do %>
         <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
         </svg>
-        <span><%= is_editing ? t("transactions.form.save_button") : t("transactions.form.add_button") %></span>
+        <span><%= t("transactions.form.save_button") %></span>
       <% end %>
     </div>
   <% end %>

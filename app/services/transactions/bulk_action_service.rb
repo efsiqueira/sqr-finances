@@ -54,6 +54,7 @@ module Transactions
 
       affected_count = 0
       updated_fields = []
+      skipped_income_count = 0
       error_key = nil
 
       ActiveRecord::Base.transaction do
@@ -63,12 +64,17 @@ module Transactions
           next
         end
 
-        affected_count, updated_fields, error_key = apply_bulk_update(target_ids, attrs)
+        affected_count, updated_fields, skipped_income_count, error_key = apply_bulk_update(target_ids, attrs)
       end
 
       return failure(:update, error_key) if error_key.present?
 
-      success(:update, affected_count, updated_fields: updated_fields)
+      success(
+        :update,
+        affected_count,
+        updated_fields: updated_fields,
+        skipped_income_count: skipped_income_count
+      )
     end
 
     private
@@ -81,23 +87,24 @@ module Transactions
           payment_method: nil,
           updated_at: Time.current
         )
-        [ count, %w[transaction_type payment_method], nil ]
+        [ count, %w[transaction_type payment_method], 0, nil ]
       when "expense"
         count = scoped_transactions.where(id: target_ids).update_all(
           transaction_type: "expense",
           payment_method: attrs[:payment_method],
           updated_at: Time.current
         )
-        [ count, %w[transaction_type payment_method], nil ]
+        [ count, %w[transaction_type payment_method], 0, nil ]
       else
         expense_scope = scoped_transactions.where(id: target_ids, transaction_type: "expense")
         count = expense_scope.update_all(
           payment_method: attrs[:payment_method],
           updated_at: Time.current
         )
-        return [ 0, [], :no_eligible_expenses ] if count.zero?
+        return [ 0, [], 0, :no_eligible_expenses ] if count.zero?
 
-        [ count, %w[payment_method], nil ]
+        skipped_income_count = [ target_ids.size - count, 0 ].max
+        [ count, %w[payment_method], skipped_income_count, nil ]
       end
     end
 

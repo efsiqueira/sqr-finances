@@ -8,10 +8,13 @@ export default class extends Controller {
     "count",
     "total",
     "updateIds",
-    "destroyIds"
+    "destroyIds",
+    "typeSelect",
+    "paymentSelect"
   ]
 
   connect() {
+    this.syncPaymentMethodState()
     this.updateUI()
   }
 
@@ -31,6 +34,16 @@ export default class extends Controller {
     this.updateUI()
   }
 
+  syncPaymentMethodState() {
+    if (!this.hasTypeSelectTarget || !this.hasPaymentSelectTarget) return
+
+    const isIncome = this.typeSelectTarget.value === "income"
+    if (isIncome) {
+      this.paymentSelectTarget.value = ""
+    }
+    this.paymentSelectTarget.disabled = isIncome
+  }
+
   clear() {
     this.checkboxTargets.forEach((checkbox) => {
       checkbox.checked = false
@@ -38,6 +51,13 @@ export default class extends Controller {
     if (this.hasSelectAllTarget) {
       this.selectAllTarget.checked = false
       this.selectAllTarget.indeterminate = false
+    }
+    if (this.hasTypeSelectTarget) {
+      this.typeSelectTarget.value = ""
+    }
+    if (this.hasPaymentSelectTarget) {
+      this.paymentSelectTarget.value = ""
+      this.paymentSelectTarget.disabled = false
     }
     this.updateUI()
   }
@@ -121,8 +141,8 @@ export default class extends Controller {
       maximumFractionDigits: 2
     })
     const prefix = isEn ? "$ " : "R$ "
-    if (value < 0) return `-${prefix}${formatted}`
-    if (value > 0) return `+${prefix}${formatted}`
+    if (value < 0) return `- ${prefix}${formatted}`
+    if (value > 0) return `+ ${prefix}${formatted}`
     return `${prefix}${formatted}`
   }
 }

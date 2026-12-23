@@ -256,16 +256,18 @@ en:
       back_to_dashboard: "← Back to Dashboard"
     form:
       new_title: "New Transaction"
-      new_subtitle: "Manual financial entry"
+      new_subtitle: "Record income or an expense"
       edit_title: "Edit Transaction"
       edit_subtitle: "Transaction edit"
-      title_label: "Transaction Title"
+      title_label: "Transaction title"
+      title_label_short: "Title"
       title_placeholder: "E.g.: Rent, Groceries, Salary"
       amount_label: "Amount (%{currency})"
+      amount_hero_label: "Transaction amount"
+      amount_hero_label_short: "Amount"
       type_label: "Type"
-      payment_label: "Payment"
+      payment_label: "Payment method"
       date_label: "Date"
-      add_button: "Add Transaction"
       save_button: "Save Transaction"
       close_modal: "Close"
     filter:
@@ -280,12 +282,12 @@ en:
       active_filters: "Active filters"
       types:
         label: "Type"
-        all: "All types"
+        all: "Type: All"
         income: "Income"
         expense: "Expenses"
       payment_methods:
         label: "Payment method"
-        all: "All methods"
+        all: "Payment: All"
         pix: "Pix"
         debit: "Debit"
         boleto: "Boleto"
@@ -300,11 +302,11 @@ en:
         title_desc: "Title: Z-A"
       group:
         label: "Group by"
-        none: "No grouping"
+        none: "Group"
         day: "Group by day"
         month: "Group by month"
     list:
-      title: "Transaction Statement"
+      title: "Statement"
       records_count:
         one: "1 record"
         other: "%{count} records"
@@ -338,7 +340,9 @@ en:
       select_all: "Select all transactions"
       select_row: "Select %{title}"
       payment_label: "Change payment method"
-      change_payment_prompt: "Payment..."
+      change_payment_prompt: "Payment"
+      type_label: "Change type"
+      change_type_prompt: "Type"
       apply: "Apply"
       delete: "Delete"
       clear: "Clear selection"
@@ -380,8 +384,9 @@ en:
       title_label: "Rule Title"
       title_placeholder: "E.g.: Rent, Salary, Internet"
       amount_label: "Amount (%{currency})"
+      amount_hero_label: "Transaction amount"
       type_label: "Type"
-      payment_method_label: "Payment"
+      payment_method_label: "Payment method"
       frequency_label: "Frequency"
       start_date_label: "Start Date"
       end_date_label: "End Date (Optional)"
@@ -589,6 +594,9 @@ en:
       bulk_updated:
         one: "1 transaction updated."
         other: "%{count} transactions updated."
+      bulk_updated_skipped_incomes:
+        one: "1 income skipped (payment method applies only to expenses)."
+        other: "%{count} incomes skipped (payment method applies only to expenses)."
       bulk_errors:
         empty_selection: "Select at least one transaction."
         not_found_or_empty: "No valid transactions found for this action."

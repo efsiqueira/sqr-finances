@@ -1,0 +1,32 @@
+<%# locals: (form:, current_type:, label:) %>
+<div>
+  <div class="grid grid-cols-2 p-1 bg-surface-subtle rounded-full gap-1" role="radiogroup" aria-label="<%= label %>">
+    <label class="cursor-pointer">
+      <%= form.radio_button :transaction_type, "expense",
+                            checked: (current_type == "expense"),
+                            class: "sr-only peer",
+                            data: { transaction_type_target: "typeRadio", action: "change->transaction-type#toggle" } %>
+      <span class="h-9 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors text-fg-secondary peer-checked:bg-negative-bg peer-checked:text-negative-fg peer-checked:ring-1 peer-checked:ring-negative-fg/25">
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 4.5 15 15m0 0V8.25m0 11.25H8.25" />
+        </svg>
+        <span class="sm:hidden"><%= t("transactions.types.expense_badge") %></span>
+        <span class="hidden sm:inline"><%= t("transactions.types.expense") %></span>
+      </span>
+    </label>
+
+    <label class="cursor-pointer">
+      <%= form.radio_button :transaction_type, "income",
+                            checked: (current_type == "income"),
+                            class: "sr-only peer",
+                            data: { transaction_type_target: "typeRadio", action: "change->transaction-type#toggle" } %>
+      <span class="h-9 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors text-fg-secondary peer-checked:bg-positive-bg peer-checked:text-positive-fg peer-checked:ring-1 peer-checked:ring-positive-fg/25">
+        <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25" />
+        </svg>
+        <span class="sm:hidden"><%= t("transactions.types.income_badge") %></span>
+        <span class="hidden sm:inline"><%= t("transactions.types.income") %></span>
+      </span>
+    </label>
+  </div>
+</div>

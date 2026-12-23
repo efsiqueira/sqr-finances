@@ -91,6 +91,7 @@ RSpec.describe Transactions::BulkActionService, type: :service do
       expect(result.action).to eq(:update)
       expect(result.affected_count).to eq(2)
       expect(result.metadata[:updated_fields]).to eq(%w[transaction_type payment_method])
+      expect(result.metadata[:skipped_income_count]).to eq(0)
 
       expect(expense1.reload).to have_attributes(transaction_type: "income", payment_method: nil)
       expect(expense2.reload).to have_attributes(transaction_type: "income", payment_method: nil)
@@ -106,6 +107,7 @@ RSpec.describe Transactions::BulkActionService, type: :service do
       expect(result).to be_success
       expect(result.affected_count).to eq(2)
       expect(result.metadata[:updated_fields]).to eq(%w[transaction_type payment_method])
+      expect(result.metadata[:skipped_income_count]).to eq(0)
 
       expect(income1.reload).to have_attributes(transaction_type: "expense", payment_method: "boleto")
       expect(expense1.reload).to have_attributes(transaction_type: "expense", payment_method: "boleto")
@@ -123,19 +125,38 @@ RSpec.describe Transactions::BulkActionService, type: :service do
       expect(income1.reload.transaction_type).to eq("income")
     end
 
-    it "updates payment_method only on eligible expenses in a mixed selection" do
+    it "updates payment_method only on eligible expenses in a mixed selection and reports skipped_income_count" do
+      income2 = create(:transaction, :income, user: user, title: "Freela", amount: 800)
+
       result = described_class.update(
         user: user,
-        transaction_ids: [ expense1.id, income1.id ],
+        transaction_ids: [ expense1.id, income1.id, income2.id ],
         attributes: { payment_method: "debit" }
       )
 
       expect(result).to be_success
       expect(result.affected_count).to eq(1)
       expect(result.metadata[:updated_fields]).to eq(%w[payment_method])
+      expect(result.metadata[:skipped_income_count]).to eq(2)
 
       expect(expense1.reload.payment_method).to eq("debit")
       expect(income1.reload).to have_attributes(transaction_type: "income", payment_method: nil)
+      expect(income2.reload).to have_attributes(transaction_type: "income", payment_method: nil)
+    end
+
+    it "reports skipped_income_count as 0 when updating payment_method on expenses only" do
+      result = described_class.update(
+        user: user,
+        transaction_ids: [ expense1.id, expense2.id ],
+        attributes: { payment_method: "boleto" }
+      )
+
+      expect(result).to be_success
+      expect(result.affected_count).to eq(2)
+      expect(result.metadata[:updated_fields]).to eq(%w[payment_method])
+      expect(result.metadata[:skipped_income_count]).to eq(0)
+      expect(expense1.reload.payment_method).to eq("boleto")
+      expect(expense2.reload.payment_method).to eq("boleto")
     end
 
     it "returns :no_eligible_expenses when updating payment_method with only income records selected" do
@@ -185,6 +206,7 @@ RSpec.describe Transactions::BulkActionService, type: :service do
 
       expect(mixed_result).to be_success
       expect(mixed_result.affected_count).to eq(1)
+      expect(mixed_result.metadata[:skipped_income_count]).to eq(0)
       expect(expense1.reload.payment_method).to eq("boleto")
       expect(other_expense.reload.payment_method).to eq("pix")
 
