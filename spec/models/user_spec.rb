@@ -389,4 +389,35 @@ RSpec.describe User, type: :model do
       end
     end
   end
+
+describe "Billing Subscriptions & Plan Change Logs" do
+  let!(:free_plan) { Plan.find_by(key: "free") || create(:plan, :free) }
+  let!(:pro_plan) { Plan.find_by(key: "pro") || create(:plan, :pro) }
+
+  it "automatically creates an active manual initial subscription on create" do
+    created = create(:user, plan: pro_plan)
+
+    expect(created.active_subscription).to be_present
+    expect(created.active_subscription.plan).to eq(pro_plan)
+    expect(created.active_subscription.status).to eq("active")
+    expect(created.active_subscription.provider).to eq("manual")
+  end
+
+  it "destroys user cleanly even when user has subscriptions and readonly plan_change_logs" do
+    target = create(:user, plan: free_plan)
+    admin = create(:user, :admin, plan: free_plan)
+
+    Billing::ChangePlanService.call(
+      user: target,
+      target_plan: pro_plan,
+      actor: admin,
+      source: "admin",
+      reason: "Teste de remoção de conta"
+    )
+
+    expect { target.destroy! }.not_to raise_error
+    expect(Subscription.where(user_id: target.id)).to be_empty
+    expect(PlanChangeLog.where(user_id: target.id)).to be_empty
+  end
+end
 end

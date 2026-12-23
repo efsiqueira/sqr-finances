@@ -1,87 +1,56 @@
-# Relatório de Code Review — Modernização UI/UX (`PRD-002` / `TS-002`)
+# Relatório de Code Review: PR-1 — Fundação de Billing, Assinaturas e `ManualGateway` (`TS-003`)
 
-- **Veredito Final:** **APROVADO COM SUGESTÕES NÃO-BLOQUEANTES** *(apto para merge após correção validada de `BLOQ-01` e do bug visual de `SUG-01` no commit `7ab55d2`)*
-- **Data:** 2026-12-22 *(Re-auditoria final pós-correção)*
-- **Auditor:** Code Reviewer (Staff Engineer)
-- **Repositório / Branch:** `sqr-finances` · `feat/ui-ux-modernization-prd-002` contra `master`
-- **Commits Auditados:** `aeb0d51`, `08d2744`, `b6245c6`, `e6acad9`, `7ff494e`, `a21022e`, `601de1a`, `7ab55d2`
-- **Referência no Artia:** Épico `6859370` (`[Épico] Modernização UI/UX — SQR Finances (Desktop & Mobile)` · Tasks `34307232`–`34307238`)
-- **Base de Referência:** `PRD-002`, `TS-002`, `docs/ui-spec.md`, `docs/api-contract.md`, `docs/qa-report.md`
-
----
-
-## 1. Resumo Executivo
-
-A re-auditoria do commit `7ab55d2` (`3 files changed, +7 / -2`) confirma a resolução limpa do único bloqueio anterior (**`BLOQ-01`**) e do defeito visual de entidade HTML literal em `/admin/users/:id` (**`SUG-01`**), sem introdução de regressões.
-
-A entrega completa está aderente ao `TS-002` (`ADR-013`, `ADR-014`, `ADR-015`), segura sob isolamento multi-tenant (`ADR-008`), livre de vazamentos de listeners em Stimulus e validada localmente pela auditoria com **`bundle exec rspec`: 473 examples, 0 failures** e **`bundle exec rubocop`: 100 files inspected, no offenses detected**. **Branch liberada para merge.**
+- **Veredito:** **APROVADO** *(0 bloqueios; liberação de push/PR condicionada ao encerramento do QA funcional em paralelo)*
+- **Data:** 2026-12-23
+- **Branch / Principal:** `feat/billing-foundation-manual-gateway` (`dd0732c`) -> `origin/master` (`4e2190a`) (sincronizada: sim; sem empilhamento: sim)
+- **Spec de referência:** `docs/tech-specs/TS-003-tela-planos-troca-plano-billing.md` (Seções 3, 5 e 6)
+- **Arquivos de código de produção no diff:** **13** (13/13 previstos na `TS-003` para o PR-1; exclui 12 arquivos de `spec/`)
+- **Gates prévios:** QA funcional (`em andamento em paralelo` conforme Orquestrador) | Design QA (`N/A` — entrega backend sem telas novas; apenas tokens semânticos em `plan_badge`)
 
 ---
 
-## 2. Resultado por Critério de Auditoria
+## 1. Critérios Auditados
 
 | Critério | Status | Síntese |
-|---|---|---|
-| **1. Escopo & Higiene Git** | **Aprovado** *(com alerta de working tree)* | Zero migrations, zero novas gems, zero bundlers externos e PR #57 corretamente não mesclada (`ADR-015`). Manter o arquivo não rastreado `public/prototype.html` (126 KB) fora do Git antes de qualquer merge/deploy. |
-| **2. Segurança & Multi-Tenancy (`ADR-008`)** | **Aprovado** | Isolamento `Current.user` + HTTP `404` preservado em `TransactionsController`, `RecurrencesController` e `Admin::BaseController`. Strong parameters estritos; CSRF ativo em todas as mutações; zero XSS nos usos de `html_safe` e substituição segura de `&larr;` por `←` Unicode sem `.html_safe`. |
-| **3. Performance & Lifecycle Stimulus** | **Aprovado** | Eliminação de 3N queries em `Admin::UsersController#index` (`includes(:plan)` + contagens agrupadas). Turbo Streams enxutos preservando `<turbo-frame>` após fix de `BUG-01` (`7ff494e`). Todos os listeners, timers e `MutationObserver` limpos em `disconnect()`. CSS Tailwind v4 modularizado. |
-| **4. Aderência Arquitetural & Funcional (`PRD-002` / `TS-002`)** | **Aprovado** | Partials strict-locals, `UiHelper`, `DashboardHelper`, Single-DOM Responsive Grid (`ADR-014`), Smart Flip em `inline_badge_controller.js` e navegação multi-mês do Flatpickr no popover `Personalizado` (`US-03`) corrigida no commit `7ab55d2`. |
+| :--- | :--- | :--- |
+| Escopo, Tamanho do PR e Higiene Git | **Aprovado** | Exatamente 13 arquivos de produção (100% aderente à Seção 5 da `TS-003`) + 12 specs/factories; 0 arquivos fora de escopo; 0 sobreposição com PR-2/PR-3; direto sobre `origin/master` (`4e2190a`); sem segredos. |
+| Segurança e Permissões/Isolamento | **Aprovado** | `Billing::ChangePlanService` valida ator por origem (`self_service` exige `actor == user` + `target_plan.active?`; `admin` exige `actor.admin?` + `reason` obrigatório <= 500 chars); `TelemetryService.capture` roda pós-commit sem `reason`/PII; `plan_badge` sem `.html_safe` e com contraste WCAG AA em Light/Dark; Brakeman `0 warnings`, `importmap audit` `0 vulns`. |
+| Integridade, Concorrência e Migrations | **Aprovado** | Índice parcial único `uq_subscriptions_user_active` + `CHECK` constraints em `subscriptions` e `plan_change_logs`; `PlanChangeLog#readonly?` garante append-only sem quebrar `user.destroy!` (`dependent: :delete_all` / `:nullify`); `user.with_lock` + `expected_from_plan_id` garantem atomicidade, detecção de conflito (`:conflict`) e idempotência (`:noop`); migration aditiva com backfill idempotente (inclusive fallback `plan_id IS NULL -> free`) e `down` reversível validada em banco isolado. |
+| Arquitetura (Troca de Gateway), Contratos e CI | **Aprovado** | Port & Adapter (`Billing::Gateway`, `Billing::Gateway::Response`, `Billing::Gateways::ManualGateway`, `Billing::Result`, `Billing::PlanDiff`) alinhado à `TS-003` / ADRs `016`–`019`; CI verde em ambiente isolado (Ruby `3.3.14`, RuboCop `127/0`, Tailwind `99ms`, RSpec `627 examples, 0 failures`). Notas arquiteturais para a Fase 2 (gateways pagos) registradas na Seção 3. |
 
 ---
 
-## 3. Verificação da Re-auditoria (Commit `7ab55d2`)
+## 2. Achados Bloqueantes
 
-### BLOQ-01 — Resolvido (`app/javascript/controllers/dropdown_controller.js`)
-- **Correção verificada:** `handleOutsideClick(event)` agora inclui `if (event.target.closest(".flatpickr-calendar")) return`, impedindo que cliques nos controles de navegação de mês/ano do Flatpickr montados em `document.body` fechem o popover `Personalizado` (`US-03`).
-- **Ausência de regressões:** Cliques fora do popover e do calendário continuam fechando ambos (Flatpickr fecha no `mousedown` via `documentClick`, e o popover fecha no `click`), e alternância entre dropdowns (`dropdown:open`) continua funcionando normalmente.
-- **Status:** **ENCERRADO / APROVADO** *(ver nota técnica menor não-bloqueante em `SUG-05`)*.
-
-### SUG-01 (Bug visual em `/admin/users/:id`) — Resolvido (`config/locales/pt-BR.yml`, `config/locales/en.yml`)
-- **Correção verificada:** `admin.users.back_to_users` foi atualizado de `"&larr; ..."` para `"← Voltar para Usuários"` (`pt-BR.yml`) e `"← Back to Users"` (`en.yml`), corrigindo a renderização literal de `&larr;` em `app/views/admin/users/show.html.erb:5` sem necessidade de `.html_safe`.
-- **Status:** **ENCERRADO** *(limpeza opcional de `.html_safe` redundantes em outras views mantida como backlog em `SUG-01`)*.
+- **Nenhum.**
 
 ---
 
-## 4. Sugestões Não-Bloqueantes (Melhorias Opcionais / Backlog)
+## 3. Sugestões Não-Bloqueantes (Melhorias & Preparação para Fase 2)
 
-### SUG-01 — Limpeza opcional de `.html_safe` redundantes em chaves i18n (Frontend / i18n)
-- **Arquivos:** `app/views/transactions/new.html.erb:8`, `config/locales/pt-BR.yml:289`, `config/locales/en.yml:239`, `app/views/shared/_pagination.html.erb`, `app/views/admin/dashboard/index.html.erb:86`.
-- **Detalhe:** O bug visual de `admin.users.back_to_users` já foi corrigido em `7ab55d2`. Como refinamento futuro, substituir `&larr;` por `←` também em `transactions.new.back_to_dashboard` permite remover o `.html_safe` em `transactions/new.html.erb:8`; nas chaves `*_html` (`previous_html`, `next_html`, `showing_html`, `view_all_html`), o `.html_safe` explícito é redundante porque `t()` já retorna `ActiveSupport::SafeBuffer`.
-
-### SUG-02 — Nome e `@username` no corpo do Menu de Conta ficam desatualizados após `PATCH /profile` via Turbo Stream (Frontend)
-- **Arquivos:** `app/views/shared/_header_account_menu.html.erb:23-27`, `app/views/profiles/update.turbo_stream.erb`.
-- **Detalhe:** `profiles/update.turbo_stream.erb` atualiza `#header_user_avatar` e `#header_user_info` (resolvendo a paridade do `plan_badge`), mas o cabeçalho interno do popover (`Conectado como` → nome e `@username`) não possui alvo de Turbo Stream e só reflete a alteração após reload completo.
-
-### SUG-03 — Convergência final de componentes residuais para tokens semânticos e Smart Flip em `custom_select` (Frontend)
-- **Arquivos:** `app/views/shared/_custom_select.html.erb`, `app/javascript/controllers/custom_select_controller.js`, `app/views/shared/ui/_flash_toast.html.erb`, `app/views/shared/ui/_empty_state.html.erb`, `app/views/transactions/new.html.erb`, `app/helpers/application_helper.rb#plan_badge`.
-- **Detalhe:** Consistente com `OBS-01` e `OBS-02` do QA, esses arquivos ainda misturam classes Tailwind legadas (`slate-*`, `blue-*`, `emerald-*`, `rose-*`, `amber-*`) em vez dos tokens semânticos de `tokens.css`, e `custom_select_controller.js` (campo `Frequência` no Drawer de Recorrências) ainda não aplica Smart Flip vertical.
-
-### SUG-04 — Refinos pontuais de acessibilidade (ARIA e i18n) (Frontend)
-- **Arquivos:**
-  - `app/views/recurrences/_recurrence.html.erb:100,136`: adicionar `aria-haspopup="true"` e `aria-expanded="false"` nos botões inline de Frequência e Pagamento (paridade com Tipo e `transactions/_row.html.erb`).
-  - `app/views/layouts/application.html.erb:55`, `app/views/shared/_bottom_nav.html.erb:1`, `app/views/admin/shared/_subnav.html.erb:21`: internacionalizar os `aria-label` fixos em inglês (`"Main navigation"`, `"Mobile navigation"`, `"Admin navigation"`).
-  - `app/views/dashboard/index.html.erb:17-40`: o container `role="tablist"` envolve diretamente um `<div data-controller="dropdown">` (para rigor WAI-ARIA, filhos diretos de `tablist` devem ser `role="tab"`, ou usar `role="group"` no segmented control).
-
-### SUG-05 — Micro-otimizações e refinamentos em Stimulus (`dropdown_controller.js`, `chart_controller.js`, `drawer_controller.js`) (Frontend)
-- **Arquivos:**
-  - `app/javascript/controllers/dropdown_controller.js:42-44,68`: no Flatpickr (`vendor/javascript/flatpickr.js`), a referência `_flatpickr` é anexada ao `<input>` (`.flatpickr-input`) e não ao container `.flatpickr-calendar` (logo `cal._flatpickr?.close()` é um no-op seguro; interações de mouse já fecham o calendário via `mousedown` do próprio Flatpickr). Caso se queira suportar fechamento programático e `Escape` fechando o calendário com foco no input (`allowInput: true`), iterar `this.element.querySelectorAll(".flatpickr-input")` e chamar `el._flatpickr?.close()` resolve ambos os casos.
-  - `app/javascript/controllers/chart_controller.js:96-116`: chamar `getComputedStyle(document.documentElement)` uma única vez em `getThemePalette()` em vez de 10 vezes via `readToken()`.
-  - `app/javascript/controllers/drawer_controller.js:55,68`: guardar o retorno de `requestAnimationFrame` em `this.openFrameId` e cancelá-lo em `close()`/`disconnect()` com `cancelAnimationFrame` para blindar contra `open()` seguido de `close()` dentro do mesmo frame (`< 16ms`).
-
-### SUG-06 — Sincronização de `docs/api-contract.md`, micro-otimização em `Admin::UsersController` e higiene do working tree (Backend / Repo)
-- **Arquivos / Itens:**
-  - `docs/api-contract.md` (linhas 59, 89, 91): atualizar a documentação de `replace #transaction_form_container` / `replace #recurrence_form_container` para `update`, refletindo o fix de `BUG-01` (`7ff494e`).
-  - `app/controllers/admin/users_controller.rb:23-24`: curto-circuitar `@transactions_counts = user_ids.any? ? ... : {}` (e idem para `@recurrences_counts`) evitando duas queries `WHERE user_id IN (NULL)` quando a busca retornar vazia.
-  - **Higiene do Working Tree:** remover ou manter fora do Git o arquivo não rastreado `public/prototype.html` (126 KB) para evitar exposição pública acidental em `/prototype.html`. Avaliar também o versionamento dos documentos de spec atualmente não rastreados em `docs/`.
-  - **Specs legados:** migrar os 6 `have_http_status(:unprocessable_entity)` remanescentes na suíte antiga para `:unprocessable_content` para zerar os warnings de depreciação do Rack.
+- **SUG-01 — Transição de contas `manual` ao ativar gateway pago (`app/models/user.rb:128-133`, `app/services/billing/change_plan_service.rb:46,174`):**
+  - `User#ensure_initial_subscription` grava `provider: Subscription::DEFAULT_PROVIDER` (`"manual"`), e `ChangePlanService` resolve sempre `Billing::Gateway.for(active_subscription.provider)`.
+  - Embora aderente ao desenho da Fase 1 na `TS-003`, na Fase 2 (ao definir `BILLING_PROVIDER=asaas` ou `stripe`) usuários novos e existentes continuariam roteados para `ManualGateway` em upgrades pagos.
+  - **Recomendação para Fase 2:** centralizar resolução do provider padrão em `Billing::Gateway.default_provider` e permitir transição explícita `manual -> <gateway_pago>` (ou injeção opcional `gateway:` em `ChangePlanService`) ao migrar para planos pagos.
+- **SUG-02 — Fluxos assíncronos de checkout, `idempotency_key` e lock durante I/O (`app/services/billing/change_plan_service.rb:25-98`):**
+  - `ChangePlanService` ainda não aceita/repassa `idempotency_key:` para `gateway.change_plan`, executa a chamada do gateway dentro de `user.with_lock` (sem impacto no `ManualGateway`, mas manteria lock/conexão abertos durante chamadas HTTP na Fase 2) e efetiva `user.plan = target_plan`, reset de `custom_features` e `PlanChangeLog` independentemente de `gateway_response.status` (ex.: `"pending_payment"` com `checkout_url`).
+  - **Recomendação para Fase 2:** ao plugar gateway real, propagar `idempotency_key`, evitar HTTP externo dentro do lock de banco e só efetivar troca de plano/log quando o status for confirmado (`active` ou via webhook).
+- **SUG-03 — Normalização e unicidade em `Subscription` (`app/models/subscription.rb:18-24`):**
+  - A tabela possui índice único parcial `uq_subscriptions_provider_external_id` (`WHERE external_subscription_id IS NOT NULL`), mas o model não normaliza `external_subscription_id` (`strip.presence`) nem `provider` (`strip.downcase`) e não valida `uniqueness: { scope: :provider }, allow_nil: true`. Um adapter futuro passando string vazia `""` em `external_subscription_id` causaria `RecordNotUnique` no PostgreSQL.
+  - Para `source` em `%w[webhook system]` em `app/services/billing/change_plan_service.rb:119-135`, vale também validar defensivamente `actor.nil? || actor.is_a?(User)`.
+- **SUG-04 — Indentação de blocos `describe` em specs (`spec/models/plan_spec.rb:138-187`, `spec/models/user_spec.rb:393-422`):**
+  - Os novos blocos `describe` adicionados ao fim desses dois arquivos ficaram no nível 0 de indentação dentro de `RSpec.describe`. O RuboCop Omakase não acusa ofensa, mas indentar 2 espaços melhora a consistência e legibilidade.
 
 ---
 
-## 5. Checklist de Segurança & Integridade Verificado
+## 4. Evidências de Validação (Worktree + Banco Isolados — Sem Impacto no QA nem na Porta 3002)
 
-- [x] **Multi-tenancy (`ADR-008`):** `TransactionsController#set_transaction` (`Current.user.transactions.find`) e `RecurrencesController#set_recurrence` (`Current.user.recurrences.not_deleted.find`) garantem HTTP `404`.
-- [x] **Autorização Admin:** `Admin::BaseController#require_admin!` lança `ActionController::RoutingError` (`404`); `toggle_admin` bloqueia auto-revogação.
-- [x] **Strong Parameters:** `transaction_params`, `recurrence_params`, `user_params` (Profile e Admin) permitem estritamente campos autorizados.
-- [x] **XSS & CSRF:** Zero uso inseguro de `html_safe`/`raw`/`innerHTML`; `csrf_meta_tags`, `csp_meta_tag` e tokens de autenticidade preservados em todos os `form_with` e `button_to`. (Nota futura: se CSP estrito sem `unsafe-inline` for ativado, adicionar `nonce: true` ao `<script>` anti-FOUC em `layouts/application.html.erb`).
-- [x] **Zero alteração de banco / regras contábeis:** Nenhuma migration, nenhum cálculo financeiro migrado ao cliente, `MAX_CUSTOM_DAYS = 365` preservado em `PeriodFilterable`.
-- [x] **Evidências automatizadas reexecutadas na re-auditoria (`7ab55d2`):** `bundle exec rspec` (`473 examples, 0 failures`) e `bundle exec rubocop` (`100 files inspected, no offenses detected`).
+- **Ambiente:** `git worktree` temporário em `dd0732c` + banco PostgreSQL isolado `sqr_finances_cr_billing_pr1` + Redis DB `2`, imagem `sqr-finances-web` (Ruby `3.3.14`, Rails `8.1.4.1`). Worktree e banco temporários removidos ao final; árvore principal (`master`) e contêiner `sqr_finances_web` (`:3002`) preservados intactos.
+- **Brakeman (`bin/brakeman --no-pager`):** `0 errors, 0 security warnings`.
+- **Importmap (`bin/importmap audit`):** `No vulnerable packages found`.
+- **RuboCop (`bin/rubocop`):** `127 files inspected, no offenses detected`.
+- **Tailwind CSS (`bundle exec rails tailwindcss:build`):** `tailwindcss v4.3.5`, `Done in 99ms`; classes `border-brand-primary/25`, `border-warning-fg/25` e `bg-brand-soft-bg` presentes no bundle compilado.
+- **Migration + Backfill + Rollback + Seeds:**
+  - `db:migrate` a partir de `20261107011630` com dados legados: `plans` ordenados (`free: 10`, `pro: 20`, `enterprise: 30`) e backfill validado para usuário com `plan_id` (`pro`) e usuário com `plan_id = NULL` (fallback `free`).
+  - `db:rollback STEP=1` (`0.0254s`) + re-`db:migrate` (`0.0890s`) + `db:seed` (2x idempotente) + `db:schema:load`: todos OK.
+- **RSpec (`bundle exec rspec`):** **`627 examples, 0 failures`** (`12.38s`).

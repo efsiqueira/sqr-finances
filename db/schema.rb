@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_07_011630) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_165000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -30,6 +30,30 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_07_011630) do
     t.index ["feature_key", "key", "value"], name: "index_flipper_gates_on_feature_key_and_key_and_value", unique: true
   end
 
+  create_table "plan_change_logs", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "subscription_id"
+    t.bigint "from_plan_id", null: false
+    t.bigint "to_plan_id", null: false
+    t.bigint "changed_by_id"
+    t.string "source", limit: 20, null: false
+    t.text "reason"
+    t.boolean "custom_features_cleared", default: false, null: false
+    t.integer "previous_price_cents", default: 0, null: false
+    t.integer "new_price_cents", default: 0, null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.datetime "created_at", default: -> { "now()" }, null: false
+    t.index ["changed_by_id"], name: "index_plan_change_logs_on_changed_by_id"
+    t.index ["from_plan_id"], name: "index_plan_change_logs_on_from_plan_id"
+    t.index ["subscription_id"], name: "index_plan_change_logs_on_subscription_id"
+    t.index ["to_plan_id"], name: "index_plan_change_logs_on_to_plan_id"
+    t.index ["user_id", "created_at"], name: "idx_plan_change_logs_user_created_at", order: { created_at: :desc }
+    t.index ["user_id"], name: "index_plan_change_logs_on_user_id"
+    t.check_constraint "previous_price_cents >= 0 AND new_price_cents >= 0", name: "chk_plan_change_logs_prices"
+    t.check_constraint "reason IS NULL OR char_length(reason) <= 500", name: "chk_plan_change_logs_reason_length"
+    t.check_constraint "source::text = ANY (ARRAY['self_service'::character varying, 'admin'::character varying, 'webhook'::character varying, 'system'::character varying]::text[])", name: "chk_plan_change_logs_source"
+  end
+
   create_table "plans", force: :cascade do |t|
     t.string "name", null: false
     t.string "key", null: false
@@ -38,6 +62,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_07_011630) do
     t.jsonb "features", default: [], null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "active", default: true, null: false
+    t.integer "sort_order", default: 0, null: false
+    t.jsonb "limits", default: {}, null: false
+    t.index ["active", "sort_order"], name: "index_plans_on_active_and_sort_order"
     t.index ["key"], name: "index_plans_on_key", unique: true
     t.check_constraint "price_cents >= 0", name: "chk_plans_price_cents"
   end
@@ -69,9 +97,27 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_07_011630) do
     t.index ["user_id"], name: "index_recurrences_on_user_id"
     t.check_constraint "amount > 0::numeric", name: "chk_rec_amount"
     t.check_constraint "end_date IS NULL OR end_date >= start_date", name: "chk_rec_dates"
-    t.check_constraint "frequency::text = ANY (ARRAY['weekly'::character varying, 'monthly'::character varying, 'yearly'::character varying]::text[])", name: "chk_rec_frequency"
-    t.check_constraint "transaction_type::text = 'income'::text AND payment_method IS NULL OR transaction_type::text = 'expense'::text AND payment_method IS NOT NULL AND (payment_method::text = ANY (ARRAY['pix'::character varying, 'debit'::character varying, 'boleto'::character varying, 'cash'::character varying]::text[]))", name: "chk_rec_payment_method"
-    t.check_constraint "transaction_type::text = ANY (ARRAY['income'::character varying, 'expense'::character varying]::text[])", name: "chk_rec_transaction_type"
+    t.check_constraint "frequency::text = ANY (ARRAY['weekly'::character varying::text, 'monthly'::character varying::text, 'yearly'::character varying::text])", name: "chk_rec_frequency"
+    t.check_constraint "transaction_type::text = 'income'::text AND payment_method IS NULL OR transaction_type::text = 'expense'::text AND payment_method IS NOT NULL AND (payment_method::text = ANY (ARRAY['pix'::character varying::text, 'debit'::character varying::text, 'boleto'::character varying::text, 'cash'::character varying::text]))", name: "chk_rec_payment_method"
+    t.check_constraint "transaction_type::text = ANY (ARRAY['income'::character varying::text, 'expense'::character varying::text])", name: "chk_rec_transaction_type"
+  end
+
+  create_table "subscriptions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "plan_id", null: false
+    t.string "status", limit: 30, default: "active", null: false
+    t.string "provider", limit: 50, default: "manual", null: false
+    t.string "external_subscription_id", limit: 120
+    t.datetime "current_period_starts_at", null: false
+    t.datetime "current_period_ends_at"
+    t.datetime "canceled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["plan_id"], name: "index_subscriptions_on_plan_id"
+    t.index ["provider", "external_subscription_id"], name: "uq_subscriptions_provider_external_id", unique: true, where: "(external_subscription_id IS NOT NULL)"
+    t.index ["user_id"], name: "index_subscriptions_on_user_id"
+    t.index ["user_id"], name: "uq_subscriptions_user_active", unique: true, where: "((status)::text = ANY ((ARRAY['active'::character varying, 'trialing'::character varying, 'pending_payment'::character varying, 'past_due'::character varying])::text[]))"
+    t.check_constraint "status::text = ANY (ARRAY['active'::character varying, 'trialing'::character varying, 'pending_payment'::character varying, 'past_due'::character varying, 'canceled'::character varying]::text[])", name: "chk_subscriptions_status"
   end
 
   create_table "transactions", force: :cascade do |t|
@@ -86,8 +132,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_07_011630) do
     t.index ["user_id", "occurred_at"], name: "idx_transactions_user_date", order: { occurred_at: :desc }
     t.index ["user_id"], name: "index_transactions_on_user_id"
     t.check_constraint "amount > 0::numeric", name: "chk_positive_amount"
-    t.check_constraint "transaction_type::text = 'income'::text AND payment_method IS NULL OR transaction_type::text = 'expense'::text AND payment_method IS NOT NULL AND (payment_method::text = ANY (ARRAY['pix'::character varying, 'debit'::character varying, 'boleto'::character varying, 'cash'::character varying]::text[]))", name: "chk_payment_method"
-    t.check_constraint "transaction_type::text = ANY (ARRAY['income'::character varying, 'expense'::character varying]::text[])", name: "chk_transaction_type"
+    t.check_constraint "transaction_type::text = 'income'::text AND payment_method IS NULL OR transaction_type::text = 'expense'::text AND payment_method IS NOT NULL AND (payment_method::text = ANY (ARRAY['pix'::character varying::text, 'debit'::character varying::text, 'boleto'::character varying::text, 'cash'::character varying::text]))", name: "chk_payment_method"
+    t.check_constraint "transaction_type::text = ANY (ARRAY['income'::character varying::text, 'expense'::character varying::text])", name: "chk_transaction_type"
   end
 
   create_table "users", force: :cascade do |t|
@@ -106,9 +152,16 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_07_011630) do
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 
+  add_foreign_key "plan_change_logs", "plans", column: "from_plan_id", on_delete: :restrict
+  add_foreign_key "plan_change_logs", "plans", column: "to_plan_id", on_delete: :restrict
+  add_foreign_key "plan_change_logs", "subscriptions", on_delete: :nullify
+  add_foreign_key "plan_change_logs", "users", column: "changed_by_id", on_delete: :nullify
+  add_foreign_key "plan_change_logs", "users", on_delete: :cascade
   add_foreign_key "recurrence_executions", "recurrences", on_delete: :restrict
   add_foreign_key "recurrence_executions", "transactions", on_delete: :nullify
   add_foreign_key "recurrences", "users", on_delete: :cascade
+  add_foreign_key "subscriptions", "plans", on_delete: :restrict
+  add_foreign_key "subscriptions", "users", on_delete: :cascade
   add_foreign_key "transactions", "users", on_delete: :cascade
   add_foreign_key "users", "plans"
 end
