@@ -1,0 +1,8 @@
+<%= turbo_frame_tag "plan_change_drawer_frame", class: "flex flex-col flex-1 min-h-0" do %>
+  <%= render "plans/review_drawer",
+             current_plan: @current_plan,
+             target_plan: @target_plan,
+             plan_diff: @plan_diff,
+             expected_from_plan_id: @expected_from_plan_id,
+             conflict_message: @conflict_message %>
+<% end %>

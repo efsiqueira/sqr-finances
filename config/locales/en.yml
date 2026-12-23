@@ -136,6 +136,7 @@ en:
     nav:
       dashboard: "Dashboard"
       recurrences: "Recurrences"
+      plans: "Plans"
       admin_panel: "Admin Panel"
       admin: "Admin"
     theme_toggle_aria: "Toggle dark/light mode"
@@ -413,8 +414,9 @@ en:
 
   profiles:
     plan:
-      title: "Subscription Plan"
+      title: "Current plan"
       features_included: "Enabled features"
+      change_plan_cta: "Change plan"
     edit:
       title: "My Profile"
       subtitle: "Update your account details and access"
@@ -632,15 +634,94 @@ en:
         not_found: "Feature flag not found."
 
   plans:
+    page:
+      title: "Plans"
+      subtitle: "Compare available features and change your plan whenever you need."
     names:
       free: "Free"
       pro: "Pro"
       enterprise: "Enterprise"
+    names_short:
+      free: "Free"
+      pro: "Pro"
+      enterprise: "Enterp."
     descriptions:
       free: "Essential plan for daily personal finances"
       pro: "Advanced features for complete financial management"
       enterprise: "Maximum power with analytics and customization tools"
+    price:
+      free_label: "Free"
+      no_cost_caption: "no cost"
+      registered_caption: "listed price"
+    badges:
+      current_plan: "Current plan"
+      current_short: "Current"
+      coming_soon: "Coming soon"
+      customized: "Customized"
+      off_grid: "Off public grid"
+    current:
+      eyebrow: "Your current plan"
+      status_active: "Active"
+      active_since: "Active since"
+      plan_since: "Plan since"
+      features_label: "Included features"
+      features_ratio: "%{included} of %{total}"
+      features_defined_by_admin: "Set by admin"
+      registered_price: "Listed price"
+      custom_override_title: "Customized by administrator"
+      custom_override_body: "Your individual features override the plan defaults. When you switch plans, they reset to the new plan defaults."
+      off_grid_title: "This plan is not available for self-service"
+      off_grid_body: "If you switch to another plan, you may not be able to return on your own. Contact support before deciding."
+    cards:
+      section_aria: "Available plans"
+      essential_heading: "Essential"
+      everything_in_plus: "Everything in %{plan}, plus:"
+      current_button: "Current plan"
+      upgrade_to: "Upgrade to %{plan}"
+      change_to: "Switch to %{plan}"
+    comparison:
+      title: "Compare features"
+      subtitle: "Items marked \"Coming soon\" are not yet available in the app."
+      feature_column: "Feature"
+      included: "Included"
+      not_included: "Not included"
+      sr_hint: "Screen readers announce \"Included\" or \"Not included\" for each cell."
+    history:
+      title: "Change history"
+      subtitle: "Only for your account. Records cannot be edited or deleted."
+      order_hint: "Newest first"
+      empty_title: "No plan changes recorded yet."
+      empty_body: "When you switch plans, the entry will appear here with date, source, and what changed."
+      source_self: "You"
+      source_admin: "Administrator"
+      source_system: "System"
+      custom_features_cleared: "Customizations restored to plan defaults"
+      to_sr: "to"
+    review:
+      title: "Review plan change"
+      subtitle: "Check what changes before confirming."
+      from_label: "Current plan"
+      to_label: "New plan"
+      changes_heading: "What changes"
+      no_changes: "No feature changes."
+      same_features_note: "Included features remain the same."
+      gained_sr: "Added feature:"
+      lost_sr: "Removed feature:"
+      no_charge_title: "No charge now"
+      no_charge_body: "The change takes effect immediately. No payment is requested at this stage."
+      custom_features_title: "Your customizations will be removed"
+      custom_features_body: "You have individual features set by an administrator. Confirming resets them to the %{plan} plan defaults."
+      data_safe_title: "Your data stays safe"
+      data_safe_body: "No transactions or recurrences are deleted. If limits are enabled in the future, excess data remains preserved in read-only mode."
+      conflict_title: "Your plan changed while you were reviewing"
+      confirm_button: "Confirm change"
+      submitting: "Applying change..."
+    toast:
+      changed: "Plan updated. Your plan is now %{plan}. No charge was made."
+      noop: "Nothing changed. You are already on the %{plan} plan."
     features:
+      transactions_and_dashboard: "Transactions & Dashboard"
+      transactions_and_dashboard_desc: "Income and expense tracking with a period overview"
       recurrences: "Automatic Recurrences"
       recurrences_desc: "Automatic creation and scheduling of recurring income and expenses"
       advanced_charts: "Advanced Charts"

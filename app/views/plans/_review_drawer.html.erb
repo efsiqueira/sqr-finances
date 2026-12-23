@@ -1,0 +1,188 @@
+<%# locals: (current_plan:, target_plan:, plan_diff:, expected_from_plan_id:, conflict_message: nil) %>
+<div class="flex flex-col flex-1 min-h-0">
+  <!-- Header -->
+  <div class="px-5 sm:px-6 pt-5 pb-4 flex items-start justify-between gap-4 border-b border-border-subtle shrink-0">
+    <div class="min-w-0">
+      <h2 id="plan_change_drawer_title" class="font-display text-lg font-extrabold tracking-tight text-fg-primary">
+        <%= t("plans.review.title") %>
+      </h2>
+      <p class="text-xs sm:text-sm text-fg-secondary mt-0.5">
+        <%= t("plans.review.subtitle") %>
+      </p>
+    </div>
+
+    <button type="button"
+            data-action="click->drawer#close"
+            aria-label="<%= t('common.close') %>"
+            class="w-9 h-9 rounded-full inline-flex items-center justify-center bg-surface-subtle border border-border-default text-fg-secondary hover:text-fg-primary transition-colors cursor-pointer shrink-0">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Body -->
+  <div class="px-5 sm:px-6 py-5 space-y-5 flex-1 overflow-y-auto min-h-0">
+    <% if conflict_message.present? %>
+      <div role="alert" class="p-3.5 rounded-2xl bg-negative-bg border border-negative-fg/25 flex items-start gap-2.5">
+        <svg class="w-4 h-4 text-negative-fg shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+        </svg>
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-negative-fg"><%= t("plans.review.conflict_title") %></p>
+          <p class="text-xs text-negative-fg/90 mt-0.5 leading-relaxed"><%= conflict_message %></p>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Plan Transition Comparison -->
+    <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2.5">
+      <div class="p-3.5 rounded-2xl bg-surface-subtle border border-border-default min-w-0">
+        <p class="text-[11px] font-semibold text-fg-muted truncate"><%= t("plans.review.from_label") %></p>
+        <p class="font-display text-base sm:text-lg font-extrabold text-fg-primary truncate mt-0.5">
+          <%= plan_display_name(current_plan) %>
+        </p>
+        <p class="text-xs font-medium text-fg-secondary tabular-nums mt-0.5">
+          <%= plan_formatted_price(current_plan) %>
+        </p>
+      </div>
+
+      <span class="w-7 h-7 rounded-full bg-brand-soft-bg text-brand-soft-fg inline-flex items-center justify-center shrink-0" aria-hidden="true">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+        </svg>
+      </span>
+
+      <div class="p-3.5 rounded-2xl bg-brand-soft-bg/60 border-2 border-brand-primary min-w-0">
+        <p class="text-[11px] font-semibold text-fg-secondary truncate"><%= t("plans.review.to_label") %></p>
+        <p class="font-display text-base sm:text-lg font-extrabold text-fg-primary truncate mt-0.5">
+          <%= plan_display_name(target_plan) %>
+        </p>
+        <p class="text-xs font-medium text-fg-secondary tabular-nums mt-0.5">
+          <%= plan_formatted_price(target_plan) %>
+        </p>
+      </div>
+    </div>
+
+    <!-- What Changes (Delta) -->
+    <div class="space-y-2.5">
+      <h3 class="text-[11px] font-bold uppercase tracking-wider text-fg-muted">
+        <%= t("plans.review.changes_heading") %>
+      </h3>
+
+      <% if plan_diff.same? %>
+        <p class="text-sm text-fg-secondary"><%= t("plans.review.no_changes") %></p>
+      <% elsif plan_diff.gained_feature_items.empty? && plan_diff.lost_feature_items.empty? %>
+        <p class="text-sm text-fg-secondary"><%= t("plans.review.same_features_note") %></p>
+      <% else %>
+        <ul class="space-y-2">
+          <% plan_diff.gained_feature_items.each do |item| %>
+            <li class="flex items-center gap-2.5 text-sm font-medium text-fg-primary">
+              <span class="w-5 h-5 rounded-full bg-positive-bg text-positive-fg inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke-width="2.6" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+              </span>
+              <span class="sr-only"><%= t("plans.review.gained_sr") %></span>
+              <span class="min-w-0">
+                <span><%= plan_feature_label(item.key) %></span>
+                <% if item.coming_soon? %>
+                  <span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-surface-subtle text-fg-muted border border-border-default">
+                    <%= t("plans.badges.coming_soon") %>
+                  </span>
+                <% end %>
+              </span>
+            </li>
+          <% end %>
+
+          <% plan_diff.lost_feature_items.each do |item| %>
+            <li class="flex items-center gap-2.5 text-sm font-medium text-fg-primary">
+              <span class="w-5 h-5 rounded-full bg-negative-bg text-negative-fg inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke-width="2.6" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14" />
+                </svg>
+              </span>
+              <span class="sr-only"><%= t("plans.review.lost_sr") %></span>
+              <span class="min-w-0">
+                <span><%= plan_feature_label(item.key) %></span>
+                <% if item.coming_soon? %>
+                  <span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-surface-subtle text-fg-muted border border-border-default">
+                    <%= t("plans.badges.coming_soon") %>
+                  </span>
+                <% end %>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </div>
+
+    <!-- No Charge Notice -->
+    <div class="p-3.5 rounded-2xl bg-brand-soft-bg border border-brand-primary/20 flex items-start gap-3">
+      <span class="w-7 h-7 rounded-full bg-surface-card text-brand-soft-fg inline-flex items-center justify-center shrink-0">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 14.25l6-6m4.5-3.493V21.75l-3.75-1.5-3.75 1.5-3.75-1.5-3.75 1.5V4.757c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0c1.1.128 1.907 1.077 1.907 2.185ZM9.75 9h.008v.008H9.75V9Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm4.125 4.5h.008v.008h-.008V13.5Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+        </svg>
+      </span>
+      <div class="min-w-0">
+        <p class="text-xs font-bold text-fg-primary"><%= t("plans.review.no_charge_title") %></p>
+        <p class="text-xs text-fg-secondary mt-0.5 leading-relaxed"><%= t("plans.review.no_charge_body") %></p>
+      </div>
+    </div>
+
+    <!-- Conditional Custom Features Removal Warning -->
+    <% if plan_diff.clears_custom_features? %>
+      <div class="p-3.5 rounded-2xl bg-warning-bg border border-warning-fg/25 flex items-start gap-3">
+        <span class="w-7 h-7 rounded-full bg-surface-card text-warning-fg inline-flex items-center justify-center shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-warning-fg"><%= t("plans.review.custom_features_title") %></p>
+          <p class="text-xs text-warning-fg/90 mt-0.5 leading-relaxed">
+            <%= t("plans.review.custom_features_body", plan: plan_display_name(target_plan)) %>
+          </p>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Conditional Data Preservation Notice (Downgrade) -->
+    <% if plan_diff.downgrade? %>
+      <div class="p-3.5 rounded-2xl bg-positive-bg border border-positive-fg/20 flex items-start gap-3">
+        <span class="w-7 h-7 rounded-full bg-surface-card text-positive-fg inline-flex items-center justify-center shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+          </svg>
+        </span>
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-positive-fg"><%= t("plans.review.data_safe_title") %></p>
+          <p class="text-xs text-positive-fg/90 mt-0.5 leading-relaxed"><%= t("plans.review.data_safe_body") %></p>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Footer -->
+  <div class="px-5 sm:px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-border-subtle bg-surface-card shrink-0">
+    <%= form_with url: subscription_path,
+                  method: :patch,
+                  data: { action: "turbo:submit-end->drawer#handleSubmitEnd" },
+                  class: "grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5" do %>
+      <%= hidden_field_tag :target_plan_key, target_plan.key %>
+      <%= hidden_field_tag :expected_from_plan_id, expected_from_plan_id %>
+
+      <button type="button"
+              data-action="click->drawer#close"
+              class="<%= ui_button_classes(variant: :secondary, size: :lg, extra: 'w-full sm:w-auto sm:px-5') %>">
+        <%= t("common.cancel") %>
+      </button>
+
+      <button type="submit"
+              data-turbo-submits-with="<%= t('plans.review.submitting') %>"
+              class="<%= ui_button_classes(variant: :primary, size: :lg, extra: 'w-full sm:w-auto sm:px-5') %>">
+        <%= t("plans.review.confirm_button") %>
+      </button>
+    <% end %>
+  </div>
+</div>

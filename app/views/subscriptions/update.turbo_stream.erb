@@ -1,0 +1,44 @@
+<%= turbo_stream.replace "current_plan_card",
+                         partial: "plans/current_plan_card",
+                         locals: {
+                           current_plan: @current_plan,
+                           active_subscription: @active_subscription,
+                           user: Current.user
+                         } %>
+
+<%= turbo_stream.replace "plans_grid",
+                         partial: "plans/plan_cards",
+                         locals: {
+                           plans: @plans,
+                           current_plan: @current_plan
+                         } %>
+
+<%= turbo_stream.replace "plans_comparison",
+                         partial: "plans/comparison_table",
+                         locals: {
+                           plans: @plans,
+                           current_plan: @current_plan
+                         } %>
+
+<%= turbo_stream.replace "plans_history",
+                         partial: "plans/history",
+                         locals: {
+                           plan_change_logs: @plan_change_logs,
+                           viewer: Current.user
+                         } %>
+
+<%= turbo_stream.update "header_user_info",
+                        partial: "shared/header_user_info",
+                        locals: { user: Current.user, stacked: true } %>
+
+<%= turbo_stream.update_all "[data-profile-info]",
+                            partial: "shared/header_user_info",
+                            locals: { user: Current.user, stacked: false } %>
+
+<%= turbo_stream.update_all "[data-account-menu-plan-badge]" do %>
+  <%= plan_badge(@current_plan, size: :xs) %>
+<% end %>
+
+<%= turbo_stream.prepend "flash_messages",
+                         partial: "shared/ui/flash_toast",
+                         locals: { type: @toast_type, message: @toast_message } %>

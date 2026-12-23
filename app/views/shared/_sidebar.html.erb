@@ -46,6 +46,18 @@
       </span>
     <% end %>
 
+    <% plans_active = controller_name == 'plans' %>
+    <%= link_to plans_path,
+                aria: { current: (plans_active ? "page" : nil) },
+                class: "h-10 w-full flex items-center gap-3 px-3.5 text-sm rounded-full transition-colors #{ plans_active ? 'bg-brand-soft-bg text-brand-soft-fg font-semibold' : 'text-fg-secondary hover:text-fg-primary hover:bg-surface-subtle font-medium' }" do %>
+      <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="m3 12 9 4.5 9-4.5" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="m3 16.5 9 4.5 9-4.5" />
+      </svg>
+      <span class="truncate"><%= t("layout.nav.plans", default: "Planos") %></span>
+    <% end %>
+
     <% if Current.user.admin? %>
       <% admin_active = request.path.start_with?('/admin') %>
       <%= link_to admin_root_path,

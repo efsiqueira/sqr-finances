@@ -1,0 +1,40 @@
+<% content_for :title, "#{t('plans.page.title')} — Sqr Finance" %>
+
+<div class="space-y-6">
+  <!-- Header -->
+  <header class="space-y-1">
+    <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-fg-primary">
+      <%= t("plans.page.title") %>
+    </h1>
+    <p class="text-sm text-fg-secondary">
+      <%= t("plans.page.subtitle") %>
+    </p>
+  </header>
+
+  <!-- Current Plan Summary Card -->
+  <%= render "plans/current_plan_card",
+             current_plan: @current_plan,
+             active_subscription: @active_subscription,
+             user: Current.user %>
+
+  <!-- Plan Cards Grid -->
+  <%= render "plans/plan_cards",
+             plans: @plans,
+             current_plan: @current_plan %>
+
+  <!-- Accessible Feature Comparison Matrix -->
+  <%= render "plans/comparison_table",
+             plans: @plans,
+             current_plan: @current_plan %>
+
+  <!-- Account Plan Change History -->
+  <%= render "plans/history",
+             plan_change_logs: @plan_change_logs,
+             viewer: Current.user %>
+</div>
+
+<!-- Plan Change Review Drawer (Desktop Floating Sheet / Mobile Bottom Sheet) -->
+<%= render "shared/ui/drawer",
+           id: "plan_change_drawer",
+           frame_id: "plan_change_drawer_frame",
+           labelled_by: "plan_change_drawer_title" %>

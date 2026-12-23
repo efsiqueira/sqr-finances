@@ -1,0 +1,132 @@
+<%# locals: (plans:, current_plan:) %>
+<% all_features = Plan.all_feature_keys %>
+<section id="plans_comparison" class="ui-card overflow-hidden">
+  <div class="px-5 sm:px-6 pt-5 pb-4 border-b border-border-subtle">
+    <h2 class="font-display text-lg font-extrabold tracking-tight text-fg-primary">
+      <%= t("plans.comparison.title") %>
+    </h2>
+    <p class="text-xs sm:text-sm text-fg-secondary mt-0.5">
+      <%= t("plans.comparison.subtitle") %>
+    </p>
+  </div>
+
+  <!-- Desktop & Tablet Semantic Table (md+) -->
+  <div class="hidden md:block overflow-x-auto">
+    <table class="w-full border-collapse text-left">
+      <thead>
+        <tr class="border-b border-border-subtle bg-surface-subtle/40">
+          <th scope="col" class="px-6 py-3.5 text-[11px] font-bold uppercase tracking-wider text-fg-muted w-[44%]">
+            <%= t("plans.comparison.feature_column") %>
+          </th>
+          <% plans.each do |plan| %>
+            <% is_current = plan.id == current_plan.id %>
+            <th scope="col" class="px-4 py-3.5 text-center text-sm font-bold text-fg-primary whitespace-nowrap <%= 'bg-brand-soft-bg/50' if is_current %>">
+              <span class="inline-flex items-center justify-center gap-1.5">
+                <span><%= plan_display_name(plan) %></span>
+                <% if is_current %>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-cta-bg text-white">
+                    <%= t("plans.badges.current_short") %>
+                  </span>
+                <% end %>
+              </span>
+            </th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-border-subtle">
+        <% all_features.each do |feature_key| %>
+          <tr>
+            <th scope="row" class="px-6 py-4 font-normal align-middle">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-semibold text-fg-primary"><%= plan_feature_label(feature_key) %></span>
+                <% if Plan.coming_soon_feature?(feature_key) %>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-surface-subtle text-fg-muted border border-border-default">
+                    <%= t("plans.badges.coming_soon") %>
+                  </span>
+                <% end %>
+              </div>
+              <p class="text-xs text-fg-secondary mt-0.5 leading-snug"><%= plan_feature_description(feature_key) %></p>
+            </th>
+            <% plans.each do |plan| %>
+              <%
+                is_current = plan.id == current_plan.id
+                included = plan_feature_included?(plan, feature_key)
+              %>
+              <td class="px-4 py-4 text-center align-middle <%= 'bg-brand-soft-bg/40' if is_current %>">
+                <% if included %>
+                  <span class="w-6 h-6 rounded-full bg-positive-bg text-positive-fg inline-flex items-center justify-center" aria-hidden="true">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.6" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                    </svg>
+                  </span>
+                  <span class="sr-only"><%= t("plans.comparison.included") %></span>
+                <% else %>
+                  <span class="text-sm font-medium text-fg-muted" aria-hidden="true">&mdash;</span>
+                  <span class="sr-only"><%= t("plans.comparison.not_included") %></span>
+                <% end %>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <!-- Table Legend -->
+    <div class="px-6 py-3 border-t border-border-subtle bg-surface-subtle/30 flex flex-wrap items-center gap-4 text-xs text-fg-muted">
+      <span class="inline-flex items-center gap-1.5">
+        <span class="w-4 h-4 rounded-full bg-positive-bg text-positive-fg inline-flex items-center justify-center" aria-hidden="true">
+          <svg class="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+          </svg>
+        </span>
+        <span class="text-fg-secondary font-medium"><%= t("plans.comparison.included") %></span>
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="text-fg-muted font-bold" aria-hidden="true">&mdash;</span>
+        <span class="text-fg-secondary font-medium"><%= t("plans.comparison.not_included") %></span>
+      </span>
+      <span><%= t("plans.comparison.sr_hint") %></span>
+    </div>
+  </div>
+
+  <!-- Mobile Stacked Cards (< md, zero horizontal scroll) -->
+  <ul class="md:hidden divide-y divide-border-subtle">
+    <% all_features.each do |feature_key| %>
+      <li class="p-4 space-y-2.5">
+        <div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <h3 class="text-sm font-semibold text-fg-primary"><%= plan_feature_label(feature_key) %></h3>
+            <% if Plan.coming_soon_feature?(feature_key) %>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-surface-subtle text-fg-muted border border-border-default">
+                <%= t("plans.badges.coming_soon") %>
+              </span>
+            <% end %>
+          </div>
+          <p class="text-xs text-fg-secondary mt-0.5 leading-snug"><%= plan_feature_description(feature_key) %></p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <% plans.each do |plan| %>
+            <%
+              is_current = plan.id == current_plan.id
+              included = plan_feature_included?(plan, feature_key)
+              short_label = t("plans.names_short.#{plan.key}", default: plan_display_name(plan))
+            %>
+            <div class="h-9 px-2 rounded-full border inline-flex items-center justify-center gap-1 text-xs font-semibold min-w-0 <%= is_current ? 'bg-brand-soft-bg border-brand-primary/30 text-brand-soft-fg' : 'bg-surface-subtle/60 border-border-subtle text-fg-secondary' %>">
+              <span class="truncate"><%= short_label %></span>
+              <% if included %>
+                <svg class="w-3.5 h-3.5 text-positive-fg shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2.6" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                </svg>
+                <span class="sr-only"><%= t("plans.comparison.included") %></span>
+              <% else %>
+                <span class="text-fg-muted shrink-0" aria-hidden="true">&mdash;</span>
+                <span class="sr-only"><%= t("plans.comparison.not_included") %></span>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      </li>
+    <% end %>
+  </ul>
+</section>

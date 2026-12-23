@@ -38,7 +38,9 @@ RSpec.describe "ProfilesController", type: :request do
         expect(response.body).to include("ada@sqrfinance.dev")
         expect(response.body).to include("A senha deve conter no mínimo 8 caracteres (ambiente local).")
         expect(response.body).to include("Gratuito")
-        expect(response.body).to include("Plano de Assinatura")
+        expect(response.body).to include("Plano atual")
+        expect(response.body).to include("Alterar plano")
+        expect(response.body).to include(plans_path)
       end
 
       it "displays strong password hint in production environment" do
