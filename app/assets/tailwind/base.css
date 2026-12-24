@@ -6,6 +6,8 @@
   html {
     background-color: var(--surface-canvas);
     color: var(--fg-primary);
+    /* Reserva a barra de rolagem: travar o scroll (drawer/modal) não desloca a tela */
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -94,4 +96,10 @@
 
 .fab-bottom-offset {
   bottom: calc(4.75rem + env(safe-area-inset-bottom));
+}
+
+/* O scrim (fixed) não cobre o espaço reservado da barra de rolagem: o canvas assume a mesma cor.
+   Fora de @layer para vencer a utilidade bg-surface-canvas do <html>. */
+html:has(> body.overflow-hidden) {
+  background-color: var(--scrim-gutter);
 }

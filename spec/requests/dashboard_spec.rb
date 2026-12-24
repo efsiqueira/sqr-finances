@@ -149,6 +149,40 @@ RSpec.describe "DashboardController", type: :request do
       )
     end
 
+    describe "stable toolbar layout" do
+      def page_for(params)
+        get dashboard_path, params: params
+        Nokogiri::HTML(response.body)
+      end
+
+      it "keeps the Today slot in the current period, invisible and out of the tab order" do
+        slot = page_for(period: "month", date: Date.current.iso8601).at_css("[data-today-slot]")
+
+        expect(slot.at_css("a")).to be_nil
+        expect(slot.at_css("span.invisible[aria-hidden='true']").text).to eq("Hoje")
+      end
+
+      it "renders Today as a link outside the current period" do
+        slot = page_for(period: "month", date: "2026-05-15").at_css("[data-today-slot]")
+
+        expect(slot.at_css("a").text).to eq("Hoje")
+        expect(slot.at_css(".invisible")).to be_nil
+      end
+
+      it "uses the same box classes for menu, navigator and Today slot in every period" do
+        boxes = %w[day month year custom].map do |period|
+          page = page_for(period: period, date: "2026-05-15", start_date: "2026-05-01", end_date: "2026-05-18")
+          slot = page.at_css("[data-today-slot]")
+          navigator = slot.previous_element
+          width_classes = navigator["class"].split.grep(/\A(sm:)?(flex-1|flex-none|w-)/)
+
+          [ page.at_css("[role='tablist']")["class"], width_classes, slot["class"] ]
+        end
+
+        expect(boxes.uniq.size).to eq(1)
+      end
+    end
+
     it "filters transactions accurately for period=day and captures dashboard_filtered telemetry" do
       expect(TelemetryService).to receive(:capture).with(
         "dashboard_filtered",

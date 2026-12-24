@@ -19,9 +19,9 @@
   </div>
 
   <!-- Single-DOM Responsive Grid (Zero scroll duplo no desktop, zero scroll horizontal no mobile) -->
-  <div role="table" aria-label="<%= t('transactions.list.title') %>" class="w-full">
+  <div role="table" aria-label="<%= t('transactions.list.title') %>" class="w-full @container">
     <!-- Subtle Desktop Select-All Row (no heavy uppercase column header) -->
-    <div role="rowgroup" class="hidden md:block">
+    <div role="rowgroup" class="hidden @min-[57rem]:block">
       <div role="row" class="grid grid-cols-[32px_104px_minmax(180px,1fr)_116px_124px_136px_96px] items-center gap-3 px-5 py-2 border-b border-border-subtle bg-surface-card text-[11px] font-medium text-fg-muted">
         <div role="columnheader" class="flex items-center justify-center">
           <input type="checkbox"

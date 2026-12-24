@@ -1,8 +1,8 @@
 <div id="<%= dom_id(transaction) %>"
      role="row"
-     class="flex flex-col gap-2 px-4 py-3 md:grid md:grid-cols-[32px_104px_minmax(180px,1fr)_116px_124px_136px_96px] md:items-center md:gap-3 md:px-5 md:py-2.5 hover:bg-surface-subtle/50 has-[input[type=checkbox]:checked]:bg-brand-soft-bg has-[input[type=checkbox]:checked]:hover:bg-brand-soft-bg transition-colors group">
+     class="flex flex-col gap-2 px-4 py-3 @min-[57rem]:grid @min-[57rem]:grid-cols-[32px_104px_minmax(180px,1fr)_116px_124px_136px_96px] @min-[57rem]:items-center @min-[57rem]:gap-3 @min-[57rem]:px-5 @min-[57rem]:py-2.5 hover:bg-surface-subtle/50 has-[input[type=checkbox]:checked]:bg-brand-soft-bg has-[input[type=checkbox]:checked]:hover:bg-brand-soft-bg transition-colors group">
   <!-- Mobile Line 1 (Checkbox + Title + Amount) / Desktop Grid Cells -->
-  <div class="flex items-center justify-between gap-2.5 md:contents">
+  <div class="flex items-center justify-between gap-2.5 @min-[57rem]:contents">
     <!-- Checkbox de seleção (Mobile inline esquerda / Desktop col 1) -->
     <div role="cell" class="flex items-center justify-center shrink-0">
       <input type="checkbox"
@@ -16,7 +16,7 @@
     </div>
 
     <!-- Data (Desktop col 2, hidden in mobile line 1) -->
-    <div role="cell" class="hidden md:block text-xs font-medium text-fg-secondary tabular-nums whitespace-nowrap">
+    <div role="cell" class="hidden @min-[57rem]:block text-xs font-medium text-fg-secondary tabular-nums whitespace-nowrap">
       <%= l(transaction.occurred_at.to_date) %>
     </div>
 
@@ -53,16 +53,16 @@
     </div>
 
     <!-- Valor Mobile (Linha 1 direita — cor semântica verde/vermelho) -->
-    <div class="md:hidden text-sm font-bold tabular-nums whitespace-nowrap shrink-0 <%= transaction.income? ? 'text-positive-fg' : 'text-negative-fg' %>">
+    <div class="@min-[57rem]:hidden text-sm font-bold tabular-nums whitespace-nowrap shrink-0 <%= transaction.income? ? 'text-positive-fg' : 'text-negative-fg' %>">
       <%= transaction.income? ? "+" : "-" %> <%= format_currency(transaction.amount) %>
     </div>
   </div>
 
-  <!-- Mobile Line 2 (Date + Badges + Icon Actions) / Desktop Grid Cells via md:contents -->
-  <div class="flex items-center justify-between gap-2 md:contents">
-    <div class="flex items-center flex-wrap gap-1.5 min-w-0 md:contents">
+  <!-- Mobile Line 2 (Date + Badges + Icon Actions) / Desktop Grid Cells via @min-[57rem]:contents -->
+  <div class="flex items-center justify-between gap-2 @min-[57rem]:contents">
+    <div class="flex items-center flex-wrap gap-1.5 min-w-0 @min-[57rem]:contents">
       <!-- Data Mobile -->
-      <span class="md:hidden text-xs font-medium text-fg-muted tabular-nums whitespace-nowrap">
+      <span class="@min-[57rem]:hidden text-xs font-medium text-fg-muted tabular-nums whitespace-nowrap">
         <%= l(transaction.occurred_at.to_date) %>
       </span>
 
@@ -171,13 +171,13 @@
             </div>
           </div>
         <% else %>
-          <span class="hidden md:inline text-fg-muted text-xs select-none" title="<%= t('transactions.row.income_no_payment') %>">&mdash;</span>
+          <span class="hidden @min-[57rem]:inline text-fg-muted text-xs select-none" title="<%= t('transactions.row.income_no_payment') %>">&mdash;</span>
         <% end %>
       </div>
     </div>
 
     <!-- Valor Desktop (Col 6 — cor semântica verde/vermelho) -->
-    <div role="cell" class="hidden md:block text-right text-sm font-bold tabular-nums whitespace-nowrap <%= transaction.income? ? 'text-positive-fg' : 'text-negative-fg' %>">
+    <div role="cell" class="hidden @min-[57rem]:block text-right text-sm font-bold tabular-nums whitespace-nowrap <%= transaction.income? ? 'text-positive-fg' : 'text-negative-fg' %>">
       <%= transaction.income? ? "+" : "-" %> <%= format_currency(transaction.amount) %>
     </div>
 
