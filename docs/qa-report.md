@@ -1,3 +1,117 @@
+# Reteste de QA: PR-2 em `014cf67`
+
+- **Veredito:** APROVADO (nenhum bloqueio; 2 observações baixas)
+- **Data:** 2026-12-23
+- **Ambiente:** cópia temporária, porta 3031, banco próprio. Porta 3002 não foi tocada.
+
+| Verificação | Resultado |
+| :--- | :--- |
+| `rspec`, `rubocop`, `brakeman`, `importmap audit` | PASS (655 exemplos, 0 falhas; 133 arquivos sem ofensas; 0 alertas; sem vulnerabilidades) |
+| Data no histórico | PASS: `20/12/2026 · 11:05` (pt-BR) e `12/20/2026 · 11:05` (en) |
+| Envio em andamento, 1440 e 390 | PASS: spinner; Confirmar, Cancelar e × travados; Cancelar, ×, Esc e fundo não fecham; 1 único envio |
+| Fim do envio | PASS: painel fecha, plano atualizado, foco no título "Planos" |
+| Conflito 422, 1440 e 390 | PASS: foco no alerta, botões liberados, Tab segue no painel |
+| Falha de rede (1440) | PASS: botões liberados, foco em "Confirmar troca", Esc volta ao botão de origem |
+
+**Nota:** o navegador de teste atrasa os quadros; o foco foi medido simulando quadros de 16 ms. Spinner e travamento foram testados segurando a resposta no navegador. Não há teste automatizado de navegador no projeto.
+
+## Observações baixas (não bloqueiam)
+- **Esc após conflito 422:** abrir revisão, mudar o plano em outra sessão, confirmar, apertar Esc. Esperado: foco num controle útil. Atual: foco em `body` (o botão de origem foi substituído). Suspeito: `drawer_controller.js`, `restoreFocus`.
+- **Falha de rede sem aviso:** com o envio falhando por rede, o painel só volta ao estado inicial, sem mensagem de erro. Suspeito: `drawer_controller.js`, `handleSubmitEnd`.
+
+---
+
+# Reteste de QA: PR-2 em `5b9637a` (BUG-01 a BUG-05)
+
+- **Veredito:** APROVADO (2 resíduos baixos, não bloqueiam)
+- **Data:** 2026-12-23
+- **Ambiente:** cópia temporária, porta 3028, banco próprio. Porta 3002 não foi tocada.
+
+## Evidências
+
+| Verificação | Resultado |
+| :--- | :--- |
+| `rspec` | PASS (652 exemplos, 0 falhas) |
+| `rubocop`, `brakeman`, `importmap audit` | PASS (133 arquivos sem ofensas; 0 alertas; sem vulnerabilidades) |
+| BUG-01 foco no painel | **Corrigido**: foco entra em "Fechar", Tab e Shift+Tab ficam presos, Escape devolve ao botão de origem |
+| BUG-02 foco após confirmar | **Corrigido**: foco vai para o título "Planos" e o Tab segue para os cartões (ver nota) |
+| BUG-03 fundo após conflito 422 | **Corrigido**: cartão atual, grade, comparação, histórico e selo da conta atualizados, sem IDs duplicados |
+| BUG-04 telas 360/390/768/1024 | **Corrigido**: sem sobreposição nem rolagem horizontal; CTAs centralizados (em 1024, o de Enterprise usa 2 linhas) |
+| BUG-05 fechar / texto do conflito | **Corrigido**: 44x44 no celular; título e texto diferentes, em PT e EN |
+
+**Nota (BUG-02):** o navegador de teste atrasa cada quadro em cerca de 1 s; o foco foi validado simulando quadros de 16 ms. A correção depende de a tela atualizar em menos de 280 ms.
+
+**Cobertura:** specs cobrem atualização do fundo no 422, mensagens PT/EN e o atributo de retorno do foco. Foco no navegador e layout não têm teste automatizado (o projeto não tem testes de sistema).
+
+## Resíduos
+
+- **[Baixa, Frontend] Foco após conflito 422:** abrir a revisão, mudar o plano em outra sessão e confirmar. Esperado: foco continua no painel e Escape volta à página num controle útil. Atual: foco cai em `body` nos dois momentos (Tab recupera o painel). Suspeito: `app/javascript/controllers/drawer_controller.js` (atualização por stream não passa por `handleFrameLoad`).
+- **[Baixa, Frontend] Envio sem indicador giratório:** o botão só troca o texto para "Aplicando troca..." (verificado no código). Suspeito: `app/views/plans/_review_drawer.html.erb`.
+
+---
+
+# QA — PR-2: self-service de planos (`/plans`), TS-003
+
+**Veredito: REPROVADO** (1 bug alto de acessibilidade e 3 médios).
+**Branch/commit:** `feat/plans-self-service-ui` @ `95a5077` (1 commit sobre `origin/master` 4456c78).
+Ambiente isolado: banco próprio, porta 3028.
+
+## Evidências
+| Verificação | Resultado |
+|---|---|
+| RSpec | 650 exemplos, 0 falhas |
+| RuboCop / Brakeman / importmap audit / Tailwind build | sem ofensas, sem alertas, sem vulnerabilidades, build OK |
+| Sondas de request (temporárias, não commitadas) | anônimo 302; chave inexistente/inativa 404; `user_id` ignorado; `expected_from_plan_id` inválido 422 |
+| Paridade i18n pt-BR/en | nenhuma chave de app faltando |
+| E2E no navegador | upgrade, downgrade, reabertura, Cancelar, Escape, backdrop, conflito, noop, personalizado, fora da grade, menu mobile, link no perfil |
+| Larguras / temas / idiomas | 360, 390, 768, 1024, 1440; claro e escuro; PT e EN (por amostragem, não a matriz completa); sem rolagem horizontal |
+
+## Matriz de critérios
+| Critério | Status |
+|---|---|
+| Plano atual, grade, comparação, histórico (só da própria conta) | ✓ |
+| Revisão antes de confirmar, sem cobrança, avisos de downgrade e personalização | ✓ |
+| Troca atualiza card, grade, badges, histórico e toast | ✓ |
+| Conflito e mesmo plano não geram log indevido | ✓ (ver BUG-03) |
+| Gestão de foco do drawer | ✗ BUG-01, BUG-02 |
+| Layout responsivo | ✗ BUG-04 |
+
+## Bugs
+### BUG-01 [Alta — Frontend] Foco não entra no drawer de revisão e não fica preso nele
+- Passos: `/plans`, abrir "Fazer upgrade para Pro" pelo teclado/clique; pressionar Tab várias vezes.
+- Esperado: foco vai para o diálogo e circula dentro dele.
+- Atual: foco fica no link de origem; Tab percorre a página atrás do diálogo (ex.: "Dashboard" da sidebar). Escape e Cancelar devolvem o foco corretamente.
+- Suspeitos: `app/javascript/controllers/drawer_controller.js` (`handleFrameLoad` só foca input; a revisão não tem), `app/views/shared/ui/_drawer.html.erb`.
+
+### BUG-02 [Média — Frontend] Foco se perde após confirmar a troca
+- Passos: confirmar uma troca.
+- Esperado: foco volta a um elemento útil (card atual ou novo botão).
+- Atual: foco em `body`, porque o botão acionador é substituído pelo Turbo Stream.
+- Suspeitos: `drawer_controller.js`, `app/views/subscriptions/update.turbo_stream.erb`.
+
+### BUG-03 [Média — Backend/Frontend] Após conflito (422) a página de fundo fica desatualizada
+- Passos: abrir revisão Gratuito → Pro; mudar o plano para Enterprise por fora; Confirmar; Cancelar.
+- Esperado: card, grade e badges mostram Enterprise.
+- Atual: seguem em Gratuito e oferecem "Fazer upgrade para Enterprise", que abre "Enterprise → Enterprise / Nenhuma alteração". Confirmar resulta em "Nada mudou" e só então a página atualiza.
+- Suspeito: `app/controllers/subscriptions_controller.rb` (ramo de conflito atualiza só o frame).
+
+### BUG-04 [Média — Frontend] Quebras de layout
+- 360/390px: "Recursos incluídos" e "Valor cadastrado" (EN "Included features"/"Listed price") encostam/sobrepõem no card atual (`_current_plan_card.html.erb`, `grid-cols-3` + `whitespace-nowrap`).
+- 1024px: CTAs "Mudar para Gratuito" e "Fazer upgrade para Enterprise" quebram em 2 linhas, alinhados à esquerda dentro do botão.
+- 768px: título/descrição do Enterprise espremidos numa coluna estreita (`_plan_cards.html.erb`; a sidebar aqui é larga, o protótipo 13 usa recolhida).
+
+### BUG-05 [Baixa — Frontend] Divergências de spec
+- Botão fechar do drawer com 36×36px (spec: alvo ≥ 44px no mobile).
+- Envio mostra só o texto "Aplicando troca...", sem spinner (verificado no código, não visualmente).
+- Aviso de conflito repete a mesma frase no título e no corpo; o protótipo 04 explica que os dados foram atualizados.
+
+## Observações
+- Em EN o preço aparece como "$ 29.90" embora seja em reais; é o formato de moeda já usado no app inteiro em EN.
+- Itens do menu de conta têm 36px de altura (padrão anterior do menu).
+- Mudanças de plano feitas pelo admin ainda não entram no histórico (PEND-01, escopo do PR-3).
+
+---
+
 # Relatório de QA: PR-3, admin com impacto/histórico e reconciliação PEND-01
 
 - **Veredito:** APROVADO (BUG-01 corrigido em `b4b37ab`, ver Reteste)

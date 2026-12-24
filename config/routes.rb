@@ -35,6 +35,12 @@ Rails.application.routes.draw do
 
   resource :profile, only: %i[edit update]
 
+  resources :plans, only: %i[index], param: :key do
+    get :review, on: :member
+  end
+
+  resource :subscription, only: %i[update]
+
   constraints AdminConstraint.new do
     namespace :admin do
       root to: "dashboard#index"

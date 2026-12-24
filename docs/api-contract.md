@@ -209,3 +209,25 @@ Este documento especifica as rotas, parâmetros, Turbo Frames, Turbo Streams, c�
 | **Helpers** | `app/helpers/dashboard_helper.rb`, `app/helpers/ui_helper.rb`, `app/helpers/application_helper.rb` | `DashboardHelper` (navegação temporal e contagem de filtros secundários), `UiHelper` (`ui_card_classes`, `ui_button_classes`, `ui_input_classes`), `ApplicationHelper#plan_badge` (piso mínimo `text-xs` / `12px`). |
 | **Sidebar Recurrences Badge Helper** | `app/controllers/application_controller.rb` | `helper_method :active_recurrences_count` memoizado por request (`Current.user.recurrences.not_deleted.where(active: true).count`, retorna `0` sem usuário autenticado). Disponível em todas as rotas autenticadas (`/`, `/recurrences`, `/admin/*`) para alimentar `#sidebar_active_recurrences_count` (atualizável via Turbo Stream em Recorrências). |
 | **Locales** | `config/locales/pt-BR.yml`, `config/locales/en.yml` | 100% de paridade PT-BR/EN para períodos (`dashboard.periods.*`), ações (`dashboard.actions.*`), menu de conta (`layout.account_menu.*`), filtros mobile (`transactions.filter.toggle_button`, `active_count`), recorrências (`recurrences.index.*`), estados vazios (`empty_cta`) e admin (`admin.users.*`). |
+
+---
+
+## 7. Planos & Troca de Plano Self-Service (`/plans`, `/subscription`)
+
+### Rotas (sempre autenticadas; escopo exclusivo em `Current.user`)
+- `GET /plans` (`plans_path`) → página completa com `#current_plan_card`, `#plans_grid`, `#plans_comparison`, `#plans_history` e `shared/ui/drawer` (`#plan_change_drawer` / `turbo-frame#plan_change_drawer_frame`).
+- `GET /plans/:key/review` (`review_plan_path(key)`) → retorna `turbo-frame#plan_change_drawer_frame` com delta (`Billing::PlanDiff`), aviso **"Sem cobrança agora"**, alertas condicionais de `custom_features` e preservação de dados em downgrade, além de `expected_from_plan_id`. Retorna `404` se `:key` não existir ou não estiver ativo.
+- `PATCH /subscription` (`subscription_path`) → parâmetros `target_plan_key` e `expected_from_plan_id` (nunca aceita `user_id`).
+
+### Respostas Turbo Stream (`PATCH /subscription`)
+- **Sucesso (`:ok`, `200 OK`) e Mesmo plano (`:noop`, `200 OK`):**
+  - `replace #current_plan_card`, `replace #plans_grid`, `replace #plans_comparison`, `replace #plans_history`
+  - `update #header_user_info`, `update_all [data-profile-info]`, `update_all [data-account-menu-plan-badge]`
+  - `prepend #flash_messages` (`shared/ui/flash_toast` — `:notice` em `:ok`, `:warning` em `:noop`)
+  - O Drawer fecha automaticamente via `drawer#handleSubmitEnd`.
+- **Conflito concorrente (`:conflict`, `422 Unprocessable Content`):**
+  - `update #plan_change_drawer_frame` com `plans/_review_drawer` recarregado (novo `expected_from_plan_id` + alerta inline `role="alert"`).
+  - O Drawer permanece aberto (`event.detail.success === false`).
+- **Inválido (`:invalid`, `422 Unprocessable Content`):**
+  - `prepend #flash_messages` com `shared/ui/flash_toast` `:alert`.
+

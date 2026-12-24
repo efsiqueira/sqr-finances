@@ -73,6 +73,7 @@ pt-BR:
     formats:
       default: "%d/%m/%Y %H:%M"
       short: "%d/%m %H:%M"
+      plan_history: "%d/%m/%Y · %H:%M"
       long: "%d de %B de %Y às %H:%M"
     am: "am"
     pm: "pm"
@@ -186,6 +187,7 @@ pt-BR:
     nav:
       dashboard: "Dashboard"
       recurrences: "Recorrências"
+      plans: "Planos"
       admin_panel: "Painel Admin"
       admin: "Admin"
     theme_toggle_aria: "Alternar modo claro/escuro"
@@ -463,8 +465,9 @@ pt-BR:
 
   profiles:
     plan:
-      title: "Plano de Assinatura"
+      title: "Plano atual"
       features_included: "Funcionalidades habilitadas"
+      change_plan_cta: "Alterar plano"
     edit:
       title: "Meu Perfil"
       subtitle: "Atualize seus dados de cadastro e acesso"
@@ -726,15 +729,94 @@ pt-BR:
         not_found: "Feature flag não encontrada."
 
   plans:
+    page:
+      title: "Planos"
+      subtitle: "Compare os recursos disponíveis e altere seu plano quando precisar."
     names:
       free: "Gratuito"
       pro: "Pro"
       enterprise: "Enterprise"
+    names_short:
+      free: "Gratuito"
+      pro: "Pro"
+      enterprise: "Enterp."
     descriptions:
       free: "Plano essencial para controle financeiro diário"
       pro: "Recursos avançados para gestão financeira completa"
       enterprise: "Poder total com ferramentas analíticas e personalização"
+    price:
+      free_label: "Gratuito"
+      no_cost_caption: "sem custo"
+      registered_caption: "valor cadastrado"
+    badges:
+      current_plan: "Plano atual"
+      current_short: "Atual"
+      coming_soon: "Em breve"
+      customized: "Personalizado"
+      off_grid: "Fora da grade pública"
+    current:
+      eyebrow: "Seu plano atual"
+      status_active: "Ativo"
+      active_since: "Ativo desde"
+      plan_since: "Plano desde"
+      features_label: "Recursos incluídos"
+      features_ratio: "%{included} de %{total}"
+      features_defined_by_admin: "Definidos pelo admin"
+      registered_price: "Valor cadastrado"
+      custom_override_title: "Personalizado pelo administrador"
+      custom_override_body: "Seus recursos individuais prevalecem sobre o plano. Ao trocar de plano, eles voltam ao padrão do novo plano."
+      off_grid_title: "Este plano não está disponível para autoatendimento"
+      off_grid_body: "Se você trocar para outro plano, talvez não consiga voltar sozinho. Fale com o suporte antes de decidir."
+    cards:
+      section_aria: "Planos disponíveis"
+      essential_heading: "Essencial"
+      everything_in_plus: "Tudo do %{plan}, mais:"
+      current_button: "Plano atual"
+      upgrade_to: "Fazer upgrade para %{plan}"
+      change_to: "Mudar para %{plan}"
+    comparison:
+      title: "Compare os recursos"
+      subtitle: "Itens marcados com \"Em breve\" ainda não estão disponíveis no app."
+      feature_column: "Recurso"
+      included: "Incluso"
+      not_included: "Não incluso"
+      sr_hint: "Leitores de tela anunciam \"Incluso\" ou \"Não incluso\" em cada célula."
+    history:
+      title: "Histórico de alterações"
+      subtitle: "Apenas da sua conta. Os registros não podem ser editados nem apagados."
+      order_hint: "Mais recentes primeiro"
+      empty_title: "Nenhuma troca de plano registrada ainda."
+      empty_body: "Quando você trocar de plano, o registro aparece aqui com data, origem e o que mudou."
+      source_self: "Você"
+      source_admin: "Administrador"
+      source_system: "Sistema"
+      custom_features_cleared: "Personalizações restauradas ao padrão do plano"
+      to_sr: "para"
+    review:
+      title: "Revisar troca de plano"
+      subtitle: "Confira o que muda antes de confirmar."
+      from_label: "Plano atual"
+      to_label: "Novo plano"
+      changes_heading: "O que muda"
+      no_changes: "Nenhuma alteração de recursos."
+      same_features_note: "Os recursos incluídos permanecem os mesmos."
+      gained_sr: "Recurso adicionado:"
+      lost_sr: "Recurso removido:"
+      no_charge_title: "Sem cobrança agora"
+      no_charge_body: "A alteração entra em vigor imediatamente. Nenhum pagamento é solicitado nesta etapa."
+      custom_features_title: "Suas personalizações serão removidas"
+      custom_features_body: "Você tem recursos individuais definidos pelo administrador. Ao confirmar, eles voltam ao padrão do plano %{plan}."
+      data_safe_title: "Seus dados continuam seguros"
+      data_safe_body: "Nenhuma movimentação ou recorrência é apagada. Se limites forem ativados no futuro, o que passar do limite fica salvo em modo somente leitura."
+      conflict_title: "O plano mudou enquanto você revisava"
+      confirm_button: "Confirmar troca"
+      submitting: "Aplicando troca..."
+    toast:
+      changed: "Plano alterado. Seu plano agora é %{plan}. Nenhuma cobrança foi feita."
+      noop: "Nada mudou. Você já está no plano %{plan}."
     features:
+      transactions_and_dashboard: "Movimentações e Dashboard"
+      transactions_and_dashboard_desc: "Registro de entradas e saídas com visão geral do período"
       recurrences: "Recorrências Automáticas"
       recurrences_desc: "Criação e agendamento automático de despesas e receitas periódicas"
       advanced_charts: "Gráficos Avançados"
@@ -745,6 +827,17 @@ pt-BR:
       unlimited_transactions_desc: "Lançamentos e movimentações sem restrições ou cotas mensais"
       custom_categories: "Categorias Personalizadas"
       custom_categories_desc: "Criação de categorias e tags sob medida para o orçamento"
+
+  billing:
+    errors:
+      plan_changed_concurrently: "Atualizamos as informações abaixo. Confira de novo e confirme se quiser continuar."
+      invalid_user: "Usuário inválido para alteração de plano."
+      invalid_target_plan: "Plano de destino inválido."
+      invalid_source: "Origem da alteração de plano inválida."
+      reason_too_long: "O motivo deve ter no máximo 500 caracteres."
+      unauthorized_actor: "Você não tem permissão para realizar esta alteração de plano."
+      inactive_target_plan: "O plano selecionado não está disponível para autoatendimento."
+      reason_required: "Informe o motivo da alteração de plano."
 
   pagination:
     showing_html: "Exibindo %{from} a %{to} de %{total} registros"

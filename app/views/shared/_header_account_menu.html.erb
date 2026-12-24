@@ -56,11 +56,36 @@
     <div data-dropdown-target="menu"
          role="menu"
          class="hidden ui-popover absolute <%= popover_position %> p-2 z-50 space-y-1">
-      <div class="px-2.5 py-2 border-b border-border-subtle">
-        <p class="text-xs font-medium text-fg-muted"><%= t("layout.account_menu.signed_in_as") %></p>
-        <p class="text-sm font-semibold text-fg-primary truncate mt-0.5"><%= user.name %></p>
-        <p class="text-xs text-fg-secondary truncate">@<%= user.username %></p>
+      <div class="px-2.5 py-2 border-b border-border-subtle flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-full bg-brand-primary dark:bg-[#1D56C8] text-white font-display font-bold text-xs flex items-center justify-center shrink-0">
+          <%= user.initials %>
+        </span>
+        <div class="min-w-0">
+          <p class="text-sm font-semibold text-fg-primary truncate leading-tight"><%= user.name %></p>
+          <span data-account-menu-plan-badge class="inline-flex mt-1">
+            <%= plan_badge(user.plan, size: :xs) %>
+          </span>
+        </div>
       </div>
+
+      <% plans_active = controller_name == 'plans' %>
+      <%= link_to plans_path,
+                  role: "menuitem",
+                  data: { action: "click->dropdown#close" },
+                  aria: { current: (plans_active ? "page" : nil) },
+                  class: "w-full flex items-center justify-between gap-2 px-2.5 py-2 text-sm rounded-lg transition-colors cursor-pointer #{ plans_active ? 'bg-brand-soft-bg text-brand-soft-fg font-semibold' : 'text-fg-primary hover:bg-surface-subtle font-medium' }" do %>
+        <span class="flex items-center gap-2.5 min-w-0">
+          <svg class="w-4 h-4 shrink-0 <%= plans_active ? 'text-brand-soft-fg' : 'text-fg-muted' %>" fill="none" viewBox="0 0 24 24" stroke-width="1.9" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="m3 12 9 4.5 9-4.5" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="m3 16.5 9 4.5 9-4.5" />
+          </svg>
+          <span class="truncate"><%= t("layout.nav.plans", default: "Planos") %></span>
+        </span>
+        <svg class="w-4 h-4 shrink-0 <%= plans_active ? 'text-brand-soft-fg' : 'text-fg-muted' %>" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
+        </svg>
+      <% end %>
 
       <%= link_to edit_profile_path,
                   role: "menuitem",
