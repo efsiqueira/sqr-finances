@@ -176,6 +176,15 @@ RSpec.describe "DashboardController", type: :request do
         expect(subtitle.at_css("[aria-hidden='true']")["class"]).to include("min-[90rem]:hidden")
       end
 
+      it "offers select-all both in the table header and, from md up, in the card layout" do
+        page = page_for(period: "month", date: Date.current.iso8601)
+        controls = page.css("input[data-bulk-selection-target='selectAll']")
+
+        expect(controls.size).to eq(2)
+        expect(controls.first.ancestors("[role='row']").first["class"]).to include("hidden md:flex")
+        expect(controls.first.ancestors("[role='rowgroup']").first["class"]).to include("@min-[57rem]:hidden")
+      end
+
       it "uses the same box classes for menu, navigator and Today slot in every period" do
         boxes = %w[day month year custom].map do |period|
           page = page_for(period: period, date: "2026-05-15", start_date: "2026-05-01", end_date: "2026-05-18")

@@ -48,10 +48,10 @@ export default class extends Controller {
     this.checkboxTargets.forEach((checkbox) => {
       checkbox.checked = false
     })
-    if (this.hasSelectAllTarget) {
-      this.selectAllTarget.checked = false
-      this.selectAllTarget.indeterminate = false
-    }
+    this.selectAllTargets.forEach((selectAll) => {
+      selectAll.checked = false
+      selectAll.indeterminate = false
+    })
     if (this.hasTypeSelectTarget) {
       this.typeSelectTarget.value = ""
     }
@@ -73,10 +73,10 @@ export default class extends Controller {
     const selected = this.checkboxTargets.filter((checkbox) => checkbox.checked)
     const count = selected.length
 
-    if (this.hasSelectAllTarget) {
-      this.selectAllTarget.checked = totalBoxes > 0 && count === totalBoxes
-      this.selectAllTarget.indeterminate = count > 0 && count < totalBoxes
-    }
+    this.selectAllTargets.forEach((selectAll) => {
+      selectAll.checked = totalBoxes > 0 && count === totalBoxes
+      selectAll.indeterminate = count > 0 && count < totalBoxes
+    })
 
     if (this.hasDockTarget) {
       this.dockTarget.classList.toggle("hidden", count === 0)

@@ -20,6 +20,21 @@
 
   <!-- Single-DOM Responsive Grid (Zero scroll duplo no desktop, zero scroll horizontal no mobile) -->
   <div role="table" aria-label="<%= t('transactions.list.title') %>" class="w-full @container">
+    <!-- Select-all compacto: tela md+ enquanto o card ainda mostra cartões -->
+    <div role="rowgroup" class="@min-[57rem]:hidden">
+      <div role="row" class="hidden md:flex items-center px-4 py-2 border-b border-border-subtle bg-surface-card">
+        <div role="columnheader">
+          <label class="inline-flex items-center gap-3 text-xs font-medium text-fg-muted cursor-pointer">
+            <input type="checkbox"
+                   data-bulk-selection-target="selectAll"
+                   data-action="change->bulk-selection#toggleAll"
+                   class="w-4 h-4 rounded border-border-strong text-brand-primary accent-brand-primary cursor-pointer focus:ring-2 focus:ring-brand-primary/30">
+            <span><%= t('transactions.bulk.select_all') %></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
     <!-- Subtle Desktop Select-All Row (no heavy uppercase column header) -->
     <div role="rowgroup" class="hidden @min-[57rem]:block">
       <div role="row" class="grid grid-cols-[32px_104px_minmax(180px,1fr)_116px_124px_136px_96px] items-center gap-3 px-5 py-2 border-b border-border-subtle bg-surface-card text-[11px] font-medium text-fg-muted">
