@@ -1,3 +1,68 @@
+# Reteste de QA: TS-004 (Artia 34311734) em `eb1c6e3`
+
+**Veredito: APROVADO.** Nenhum bug bloqueante. Ambiente Docker isolado, com banco e portas próprios.
+
+| Item | Resultado | Cobertura |
+|------|-----------|-----------|
+| BUG-1: subtítulo em 1440px ou mais (`707d566`) | Corrigido | 26 combinações (`pt-BR` e `en`; dia, mês, ano, personalizado) em 360, 390, 768, 1024, 1280, 1439, 1440 e 1920px: 0 estouros, 0 sobreposições, 0 rolagem horizontal; bloco, abas e altura do texto iguais entre períodos |
+| "Selecionar todas" de 768 a 1920px (`eb1c6e3`) | Passou | Um só controle visível em 768, 1023, 1024, 1280, 1439, 1440 e 1920px: marca 25 de 25, estado parcial com 24, desmarca, "Limpar seleção" zera; seleção mantida de 768 para 1440px |
+| Abaixo de 768px | Sem regressão | Oculto em 360, 390 e 767px; na base `f4cc344` o cabeçalho também era `hidden md:block` |
+| Suíte | Passou | `rspec`: 672 exemplos, 0 falhas; `rubocop`: 135 arquivos, sem ofensas |
+
+A seleção vale para a página atual (25 registros), como antes.
+
+**Observação (não bloqueia):** a nova linha "Selecionar todas" não depende de haver registros (`app/views/transactions/_list.html.erb`), então tende a aparecer também com o extrato vazio. Visto no código, não testado na tela.
+
+**Não coberto:** navegadores além do Chromium e aparelhos físicos (larguras simuladas). Drawers e demais critérios não foram retestados; valem os resultados de `c797ce5` abaixo.
+
+---
+
+# QA: layout estável do Dashboard (TS-004, Artia 34311734) em `c797ce5`
+
+**Veredito: REPROVADO** (1 bug bloqueante). Base de comparação: `f4cc344`. Ambiente Docker isolado, com banco e portas próprios.
+
+## BUG-1 (bloqueante, CA-03/CA-05): texto do cabeçalho invade o seletor de período em 1440px ou mais
+
+**Passos**
+1. Usuário com 3 recorrências ativas, `pt-BR`, janela de 1440px (a coluna do título segue fixa em 18rem em 1920px).
+2. Abrir `/dashboard?period=day&date=2026-09-28&locale=pt-BR`, ou um intervalo personalizado 01/09/2026 a 28/09/2026.
+
+**Esperado:** o texto abaixo de "Visão Geral" fica dentro do bloco de largura fixa, inteiro e sem sobrepor controles.
+
+**Atual:** "N contas automáticas ativas" estoura o bloco em até 44px e passa por baixo das abas. Sobreposição em 5 de 26 combinações testadas a 1440px (até 32px no personalizado; 8px em 28/09/2026; 10px em 24/12/2026). Em `en` estoura 9px, sem atingir as abas. Mais recorrências (10+) tendem a piorar.
+
+**Arquivo suspeito:** `app/views/dashboard/index.html.erb`: `<p class="flex flex-col lg:flex-row ...">` com dois `span.whitespace-nowrap` dentro de `min-[90rem]:grid-cols-[18rem_...]`. Sugestão: manter duas linhas também em 1440px ou mais, ou alargar a coluna.
+
+## Critérios de aceite
+
+| CA | Resultado | Cobertura |
+|----|-----------|-----------|
+| 01 | Passou | Dia, Mês, Ano e Personalizado em 360, 390, 639, 640, 768, 1024, 1280, 1439, 1440 e 1920px: nenhuma diferença acima de 1px |
+| 02 | Passou | 12 meses, ano e personalizado em 390, 768, 1280 e 1440px, `pt-BR` e `en` |
+| 03 | **Falhou** | BUG-1 |
+| 04 | Passou | Espaço do "Hoje" estável |
+| 05 | **Falhou** | BUG-1; ver também observação sobre totais muito altos |
+| 06 | Passou | Cards com mesmo topo, x e largura |
+| 07 | Passou | Criar, editar e perfil a 1280px: 0px de deslocamento; fundo não rola |
+| 08 | Passou | 0px de deslocamento horizontal |
+| 09 | Passou | Sem faixa clara à direita do fundo, nos temas claro e escuro |
+| 10 | Passou, parcial | Dashboard: criar (Esc e envio) e editar (Esc e clique no fundo). Recorrências: Esc, clique no fundo e envio. Planos: Esc e clique no fundo; envio da troca de plano não executado |
+| 11 | Passou | `rspec`: 670 exemplos, 0 falhas; `rubocop`: 135 arquivos, sem ofensas |
+
+Popover "Personalizado": dentro da tela em todas as larguras testadas.
+
+## Observações (não bloqueiam)
+
+- Totais de dezenas de milhões: 26px de rolagem horizontal em 1024px (confirma o aviso do Frontend); em 360px o terceiro card estoura 8px por dentro, como na base. A base era pior (98, 392 e 160px em 640, 768 e 1024px).
+- Em 1024px os rótulos "Entradas" e "Saídas" dos cards somem ou ficam cortados mesmo com valores comuns. Igual na base, fora do escopo da TS-004.
+- Extrato: vira tabela só quando o card tem 912px ou mais (1280px de janela ou mais); abaixo disso usa cartões, sem estouro. A base estourava em 768 e 1024px.
+
+## Não coberto
+
+Navegadores além do Chromium, aparelhos físicos e troca de plano de ponta a ponta.
+
+---
+
 # Reteste de QA: PR-2 em `014cf67`
 
 - **Veredito:** APROVADO (nenhum bloqueio; 2 observações baixas)

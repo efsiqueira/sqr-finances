@@ -10,52 +10,56 @@
 
   <!-- Toolbar Temporal Integrada (sem card retangular ao redor) -->
   <section class="space-y-3" aria-label="<%= t('dashboard.periods.navigator_aria') %>">
-    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-      <div class="flex flex-col sm:flex-row sm:items-center gap-3 min-w-0">
-        <div class="min-w-0 shrink-0">
-          <h1 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-fg-primary leading-tight whitespace-nowrap">
-            <%= t("dashboard.overview.title") %>
-          </h1>
-          <p class="text-xs text-fg-muted mt-0.5 tabular-nums whitespace-nowrap">
-            <%= period_display_label(@period, @ref_date, start_date: @start_date, end_date: @end_date) %>
-            <span class="mx-1" aria-hidden="true">•</span>
-            <%= t("dashboard.overview.active_recurrences", count: @metrics.active_recurrences_count) %>
-          </p>
-        </div>
+    <!--
+      Layout estável (TS-004): larguras dependem só da tela, nunca do período, data ou idioma.
+      < 640px: empilhado | 640-1439px: título + CTA / controles | >= 1440px: uma linha
+    -->
+    <div class="flex flex-col gap-3 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center min-[90rem]:grid-cols-[18rem_minmax(0,1fr)_auto]">
+      <div class="min-w-0 sm:col-start-1 sm:row-start-1">
+        <h1 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-fg-primary leading-tight whitespace-nowrap">
+          <%= t("dashboard.overview.title") %>
+        </h1>
+        <%# Uma linha só entre lg e 90rem; nas demais são duas: a altura e o bloco de 18rem não dependem do texto %>
+        <p class="flex flex-col lg:flex-row min-[90rem]:flex-col text-xs text-fg-muted mt-0.5 tabular-nums">
+          <span class="whitespace-nowrap"><%= period_display_label(@period, @ref_date, start_date: @start_date, end_date: @end_date) %></span>
+          <span class="hidden lg:inline min-[90rem]:hidden mx-1" aria-hidden="true">•</span>
+          <span class="whitespace-nowrap"><%= t("dashboard.overview.active_recurrences", count: @metrics.active_recurrences_count) %></span>
+        </p>
+      </div>
 
-        <!-- Segmented Control + Period Navigator -->
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 min-w-0">
+      <!-- Segmented Control + Period Navigator -->
+      <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 min-w-0 sm:col-span-2 sm:row-start-2 min-[90rem]:col-span-1 min-[90rem]:col-start-2 min-[90rem]:row-start-1">
         <!-- Segmented Control: Dia | Mês | Ano | Personalizado (Popover sob demanda) -->
-        <div class="inline-flex items-center p-1 bg-surface-subtle rounded-full w-full sm:w-auto shrink-0" role="tablist">
+        <div class="flex items-center p-1 bg-surface-subtle rounded-full w-full sm:w-[17rem] shrink-0" role="tablist">
           <%= link_to t("dashboard.periods.day"),
                       dashboard_path(period: "day", date: @ref_date.iso8601),
                       role: "tab",
                       aria: { selected: (@period == "day").to_s },
                       data: { turbo_action: "advance" },
-                      class: "flex-1 sm:flex-none h-8 px-3 sm:px-3.5 text-xs font-semibold rounded-full inline-flex items-center justify-center whitespace-nowrap transition-colors #{ @period == 'day' ? 'bg-brand-cta-bg text-white' : 'text-fg-secondary hover:text-fg-primary' }" %>
+                      class: "flex-1 sm:flex-auto h-8 px-3 sm:px-2 text-xs font-semibold rounded-full inline-flex items-center justify-center whitespace-nowrap transition-colors #{ @period == 'day' ? 'bg-brand-cta-bg text-white' : 'text-fg-secondary hover:text-fg-primary' }" %>
 
           <%= link_to t("dashboard.periods.month"),
                       dashboard_path(period: "month", date: @ref_date.iso8601),
                       role: "tab",
                       aria: { selected: (@period == "month").to_s },
                       data: { turbo_action: "advance" },
-                      class: "flex-1 sm:flex-none h-8 px-3 sm:px-3.5 text-xs font-semibold rounded-full inline-flex items-center justify-center whitespace-nowrap transition-colors #{ @period == 'month' ? 'bg-brand-cta-bg text-white' : 'text-fg-secondary hover:text-fg-primary' }" %>
+                      class: "flex-1 sm:flex-auto h-8 px-3 sm:px-2 text-xs font-semibold rounded-full inline-flex items-center justify-center whitespace-nowrap transition-colors #{ @period == 'month' ? 'bg-brand-cta-bg text-white' : 'text-fg-secondary hover:text-fg-primary' }" %>
 
           <%= link_to t("dashboard.periods.year"),
                       dashboard_path(period: "year", date: @ref_date.iso8601),
                       role: "tab",
                       aria: { selected: (@period == "year").to_s },
                       data: { turbo_action: "advance" },
-                      class: "flex-1 sm:flex-none h-8 px-3 sm:px-3.5 text-xs font-semibold rounded-full inline-flex items-center justify-center whitespace-nowrap transition-colors #{ @period == 'year' ? 'bg-brand-cta-bg text-white' : 'text-fg-secondary hover:text-fg-primary' }" %>
+                      class: "flex-1 sm:flex-auto h-8 px-3 sm:px-2 text-xs font-semibold rounded-full inline-flex items-center justify-center whitespace-nowrap transition-colors #{ @period == 'year' ? 'bg-brand-cta-bg text-white' : 'text-fg-secondary hover:text-fg-primary' }" %>
 
           <!-- Personalizado Popover Trigger -->
-          <div class="relative flex-[1.3] sm:flex-none" data-controller="dropdown">
+          <div class="relative flex-[1.3] sm:flex-auto" data-controller="dropdown">
             <button type="button"
                     data-dropdown-target="button"
                     data-action="click->dropdown#toggle"
                     aria-haspopup="dialog"
                     aria-expanded="false"
-                    class="w-full h-8 px-3 sm:px-3.5 text-xs font-semibold rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors cursor-pointer <%= @period == 'custom' ? 'bg-brand-cta-bg text-white' : 'text-fg-secondary hover:text-fg-primary' %>">
+                    class="w-full h-8 px-3 sm:px-2 text-xs font-semibold rounded-full inline-flex items-center justify-center gap-1 whitespace-nowrap transition-colors cursor-pointer <%= @period == 'custom' ? 'bg-brand-cta-bg text-white' : 'text-fg-secondary hover:text-fg-primary' %>">
               <span><%= t("dashboard.periods.custom") %></span>
               <svg class="w-3.5 h-3.5 opacity-80 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
@@ -65,7 +69,7 @@
             <div data-dropdown-target="menu"
                  role="dialog"
                  aria-label="<%= t('dashboard.periods.custom') %>"
-                 class="hidden ui-popover fixed sm:absolute inset-x-4 sm:inset-x-auto sm:left-0 lg:left-auto lg:right-0 top-auto sm:top-full mt-2 w-auto sm:w-80 p-4 z-40">
+                 class="hidden ui-popover fixed sm:absolute inset-x-4 sm:inset-x-auto sm:left-0 md:left-1/2 md:-translate-x-1/2 top-auto sm:top-full mt-2 w-auto sm:w-80 p-4 z-40">
               <%= form_with url: dashboard_path, method: :get, class: "space-y-3", data: { turbo_action: "advance" } do |f| %>
                 <%= f.hidden_field :period, value: "custom" %>
 
@@ -106,27 +110,27 @@
         </div>
 
         <!-- Period Navigator: < | Rótulo | > + Atalho Hoje -->
-        <div class="flex items-center justify-between sm:justify-start gap-2 min-w-0">
+        <div class="flex items-center gap-2 min-w-0 w-full sm:w-auto">
           <% if @period == "custom" %>
-            <div class="inline-flex items-center gap-2 h-9 px-3 rounded-full bg-surface-subtle border border-border-default text-xs font-semibold text-fg-primary tabular-nums whitespace-nowrap">
+            <div class="flex flex-1 sm:flex-none sm:w-[14rem] min-w-0 items-center justify-center gap-2 h-9 px-3 rounded-full bg-surface-subtle border border-border-default text-xs font-semibold text-fg-primary tabular-nums whitespace-nowrap">
               <svg class="w-3.5 h-3.5 text-fg-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 1 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
               </svg>
               <span><%= period_display_label(@period, @ref_date, start_date: @start_date, end_date: @end_date) %></span>
             </div>
           <% else %>
-            <div class="inline-flex items-center h-9 rounded-full bg-surface-subtle border border-border-default px-1 gap-0.5 shrink-0">
+            <div class="flex flex-1 sm:flex-none sm:w-[14rem] min-w-0 items-center h-9 rounded-full bg-surface-subtle border border-border-default px-1 gap-0.5">
               <%= link_to dashboard_path(period: @period, date: prev_period_date(@period, @ref_date).iso8601),
                           title: t("dashboard.periods.prev"),
                           aria: { label: t("dashboard.periods.prev") },
                           data: { turbo_action: "advance" },
-                          class: "w-7 h-7 rounded-full inline-flex items-center justify-center text-fg-secondary hover:text-fg-primary hover:bg-surface-card transition-colors" do %>
+                          class: "w-7 h-7 shrink-0 rounded-full inline-flex items-center justify-center text-fg-secondary hover:text-fg-primary hover:bg-surface-card transition-colors" do %>
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
                 </svg>
               <% end %>
 
-              <span class="px-2.5 text-xs font-semibold text-fg-primary tabular-nums whitespace-nowrap min-w-[116px] text-center">
+              <span class="flex-1 min-w-0 truncate px-1 text-xs font-semibold text-fg-primary tabular-nums text-center">
                 <%= period_display_label(@period, @ref_date, start_date: @start_date, end_date: @end_date) %>
               </span>
 
@@ -134,7 +138,7 @@
                           title: t("dashboard.periods.next"),
                           aria: { label: t("dashboard.periods.next") },
                           data: { turbo_action: "advance" },
-                          class: "w-7 h-7 rounded-full inline-flex items-center justify-center text-fg-secondary hover:text-fg-primary hover:bg-surface-card transition-colors" do %>
+                          class: "w-7 h-7 shrink-0 rounded-full inline-flex items-center justify-center text-fg-secondary hover:text-fg-primary hover:bg-surface-card transition-colors" do %>
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
                 </svg>
@@ -142,18 +146,22 @@
             </div>
           <% end %>
 
-          <% unless current_period?(@period, @ref_date) %>
-            <%= link_to t("dashboard.periods.today"),
-                        dashboard_path(period: (@period == "custom" ? "month" : @period), date: Date.current.iso8601),
-                        data: { turbo_action: "advance" },
-                        class: "h-9 px-3 rounded-full text-xs font-semibold text-brand-soft-fg bg-brand-soft-bg hover:opacity-90 inline-flex items-center justify-center whitespace-nowrap transition-opacity shrink-0" %>
-          <% end %>
+          <%# Espaço de "Hoje" sempre reservado; no período atual fica invisível e fora do teclado %>
+          <div class="w-14 shrink-0" data-today-slot>
+            <% if current_period?(@period, @ref_date) %>
+              <span class="invisible flex h-9 items-center justify-center text-xs font-semibold" aria-hidden="true"><%= t("dashboard.periods.today") %></span>
+            <% else %>
+              <%= link_to t("dashboard.periods.today"),
+                          dashboard_path(period: (@period == "custom" ? "month" : @period), date: Date.current.iso8601),
+                          data: { turbo_action: "advance" },
+                          class: "w-full h-9 rounded-full text-xs font-semibold text-brand-soft-fg bg-brand-soft-bg hover:opacity-90 inline-flex items-center justify-center whitespace-nowrap transition-opacity" %>
+            <% end %>
+          </div>
         </div>
-      </div>
       </div>
 
       <!-- Primary Desktop CTA (+ Nova Movimentação) -->
-      <div class="hidden sm:flex items-center justify-end shrink-0">
+      <div class="hidden sm:flex items-center justify-end sm:col-start-2 sm:row-start-1 min-[90rem]:col-start-3">
         <%= link_to new_transaction_path,
                     data: {
                       turbo_frame: "transaction_form_container",

@@ -50,6 +50,7 @@
 
   /* Backdrop Scrim */
   --scrim-bg: rgba(15, 23, 42, 0.16);
+  --scrim-gutter: color-mix(in srgb, rgb(15, 23, 42) 16%, var(--surface-canvas));
 
   /* Fonts */
   --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -113,6 +114,7 @@
 
   /* Backdrop Scrim */
   --scrim-bg: rgba(4, 7, 13, 0.60);
+  --scrim-gutter: color-mix(in srgb, rgb(4, 7, 13) 60%, var(--surface-canvas));
 
   /* Shadows */
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
