@@ -19,10 +19,10 @@
         <h1 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-fg-primary leading-tight whitespace-nowrap">
           <%= t("dashboard.overview.title") %>
         </h1>
-        <%# Abaixo de lg são sempre duas linhas: a altura não pode depender do tamanho da data %>
-        <p class="flex flex-col lg:flex-row text-xs text-fg-muted mt-0.5 tabular-nums">
+        <%# Uma linha só entre lg e 90rem; nas demais são duas: a altura e o bloco de 18rem não dependem do texto %>
+        <p class="flex flex-col lg:flex-row min-[90rem]:flex-col text-xs text-fg-muted mt-0.5 tabular-nums">
           <span class="whitespace-nowrap"><%= period_display_label(@period, @ref_date, start_date: @start_date, end_date: @end_date) %></span>
-          <span class="hidden lg:inline mx-1" aria-hidden="true">•</span>
+          <span class="hidden lg:inline min-[90rem]:hidden mx-1" aria-hidden="true">•</span>
           <span class="whitespace-nowrap"><%= t("dashboard.overview.active_recurrences", count: @metrics.active_recurrences_count) %></span>
         </p>
       </div>

@@ -169,6 +169,13 @@ RSpec.describe "DashboardController", type: :request do
         expect(slot.at_css(".invisible")).to be_nil
       end
 
+      it "stacks the subtitle inside the fixed-width title column from 90rem up" do
+        subtitle = page_for(period: "custom", start_date: "2026-09-01", end_date: "2026-09-28").at_css("h1 + p")
+
+        expect(subtitle["class"]).to include("min-[90rem]:flex-col")
+        expect(subtitle.at_css("[aria-hidden='true']")["class"]).to include("min-[90rem]:hidden")
+      end
+
       it "uses the same box classes for menu, navigator and Today slot in every period" do
         boxes = %w[day month year custom].map do |period|
           page = page_for(period: period, date: "2026-05-15", start_date: "2026-05-01", end_date: "2026-05-18")
