@@ -1,3 +1,22 @@
+# Reteste de QA: TS-004 (Artia 34311734) em `eb1c6e3`
+
+**Veredito: APROVADO.** Nenhum bug bloqueante. Ambiente Docker isolado, com banco e portas próprios.
+
+| Item | Resultado | Cobertura |
+|------|-----------|-----------|
+| BUG-1: subtítulo em 1440px ou mais (`707d566`) | Corrigido | 26 combinações (`pt-BR` e `en`; dia, mês, ano, personalizado) em 360, 390, 768, 1024, 1280, 1439, 1440 e 1920px: 0 estouros, 0 sobreposições, 0 rolagem horizontal; bloco, abas e altura do texto iguais entre períodos |
+| "Selecionar todas" de 768 a 1920px (`eb1c6e3`) | Passou | Um só controle visível em 768, 1023, 1024, 1280, 1439, 1440 e 1920px: marca 25 de 25, estado parcial com 24, desmarca, "Limpar seleção" zera; seleção mantida de 768 para 1440px |
+| Abaixo de 768px | Sem regressão | Oculto em 360, 390 e 767px; na base `f4cc344` o cabeçalho também era `hidden md:block` |
+| Suíte | Passou | `rspec`: 672 exemplos, 0 falhas; `rubocop`: 135 arquivos, sem ofensas |
+
+A seleção vale para a página atual (25 registros), como antes.
+
+**Observação (não bloqueia):** a nova linha "Selecionar todas" não depende de haver registros (`app/views/transactions/_list.html.erb`), então tende a aparecer também com o extrato vazio. Visto no código, não testado na tela.
+
+**Não coberto:** navegadores além do Chromium e aparelhos físicos (larguras simuladas). Drawers e demais critérios não foram retestados; valem os resultados de `c797ce5` abaixo.
+
+---
+
 # QA: layout estável do Dashboard (TS-004, Artia 34311734) em `c797ce5`
 
 **Veredito: REPROVADO** (1 bug bloqueante). Base de comparação: `f4cc344`. Ambiente Docker isolado, com banco e portas próprios.
