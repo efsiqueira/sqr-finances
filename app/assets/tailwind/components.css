@@ -292,9 +292,27 @@
     z-index: 40;
   }
 
+  /* Tecla sobre o fundo escuro da dica (imagem 07) */
+  .ui-key-tip .ui-kbd {
+    border-color: color-mix(in srgb, currentColor 30%, transparent);
+    background-color: color-mix(in srgb, currentColor 12%, transparent);
+    color: inherit;
+  }
+
   @media (any-hover: hover) and (any-pointer: fine) {
     :hover > .ui-key-tip,
     :focus-visible + .ui-key-tip {
+      display: inline-flex;
+    }
+  }
+
+  /* Na busca, a dica some enquanto se usa o campo, salvo ao chegar por Tab */
+  .ui-search:focus-within > .ui-key-tip {
+    display: none;
+  }
+
+  @media (any-hover: hover) and (any-pointer: fine) {
+    .ui-search[data-key-tip="visible"] > .ui-key-tip {
       display: inline-flex;
     }
   }

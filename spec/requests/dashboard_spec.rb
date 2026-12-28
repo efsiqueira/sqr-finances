@@ -37,7 +37,7 @@ RSpec.describe "DashboardController", type: :request do
       expect(response.body).to include('<turbo-frame id="dashboard_metrics">')
       expect(response.body).to include('<turbo-frame id="dashboard_charts">')
       expect(response.body).to include('id="transaction_form_container"')
-      expect(response.body).to include('<turbo-frame id="transactions_list">')
+      expect(response.body).to match(/<turbo-frame [^>]*id="transactions_list"/)
       expect(response.body).to include('id="transactions_table_body"')
       expect(response.body).to include('id="transactions_count"')
       expect(response.body).to include("Personalizado")
@@ -477,7 +477,7 @@ RSpec.describe "DashboardController", type: :request do
         get dashboard_path, params: { query: "Energia" }, headers: { "Turbo-Frame" => "transactions_list" }
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include('<turbo-frame id="transactions_list">')
+        expect(response.body).to match(/<turbo-frame [^>]*id="transactions_list"/)
         expect(response.body).to include("Energia Elétrica")
         expect(response.body).not_to include("Supermercado Semanal")
       end
