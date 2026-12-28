@@ -105,19 +105,14 @@ RSpec.describe "Atalhos: ir para a busca com / (US-06)", type: :system do
     expect(rows).to eq([ "Aluguel" ])
   end
 
-  it "não corrompe o acento pendente quando a lista atualiza" do
-    create(:transaction, :expense, user: user, title: "Café", occurred_at: Time.current.beginning_of_month + 1.day)
-    delay_responses(600)
-    press "/"
-    press "C", "a", "f"
-    sleep 0.5
-    page.driver.browser.execute_cdp("Input.imeSetComposition", text: "´", selectionStart: 1, selectionEnd: 1)
-    sleep 1
-    page.driver.browser.execute_cdp("Input.insertText", text: "é")
+  # Sem ponteiro, como no celular: o Gboard compõe a palavra inteira até o espaço
+  it "filtra enquanto a palavra ainda está em composição no toque" do
+    search.click
+    page.driver.browser.execute_cdp("Input.imeSetComposition", text: "Merc", selectionStart: 4, selectionEnd: 4)
 
-    expect(page).to have_current_path(/query=Caf%C3%A9/, wait: 5)
-    expect(page).to have_css("[data-range-title]", text: "Café", wait: 5)
-    expect(state).to include("name" => "query", "value" => "Café", "start" => 4)
+    expect(page).to have_current_path(/query=Merc/, wait: 5)
+    expect(page).to have_css("[data-range-title]", count: 1, wait: 5)
+    expect(state).to include("name" => "query", "value" => "Merc", "start" => 4)
   end
 
   { "Esc" => :escape, "Tab" => :tab }.each do |name, key|
@@ -216,6 +211,21 @@ RSpec.describe "Atalhos: ir para a busca com / (US-06)", type: :system do
 
       press "a"
       expect(page).to have_no_css(tip)
+    end
+
+    it "não corrompe o acento pendente quando a lista atualiza" do
+      create(:transaction, :expense, user: user, title: "Café", occurred_at: Time.current.beginning_of_month + 1.day)
+      delay_responses(600)
+      press "/"
+      press "C", "a", "f"
+      sleep 0.5
+      page.driver.browser.execute_cdp("Input.imeSetComposition", text: "´", selectionStart: 1, selectionEnd: 1)
+      sleep 1
+      page.driver.browser.execute_cdp("Input.insertText", text: "é")
+
+      expect(page).to have_current_path(/query=Caf%C3%A9/, wait: 5)
+      expect(page).to have_css("[data-range-title]", text: "Café", wait: 5)
+      expect(state).to include("name" => "query", "value" => "Café", "start" => 4)
     end
 
     it "mostra a dica ao chegar por Shift+Tab, soltando Tab antes de Shift" do

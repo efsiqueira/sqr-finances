@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { holdsComposition } from "keyboard/composition"
 import { openLayer } from "keyboard/layers"
 
 // Busca do Extrato (US-06). Fica no turbo-frame, que sobrevive à recarga da
@@ -31,7 +32,7 @@ export default class extends Controller {
     }
 
     // Trocar o campo no meio de um acento o corromperia: a troca espera a composição
-    if (!this.composing) return
+    if (!this.composing || !holdsComposition()) return
 
     event.preventDefault()
     const { resume } = event.detail
