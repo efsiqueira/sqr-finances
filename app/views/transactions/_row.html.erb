@@ -3,7 +3,8 @@
      data-action="mousedown->bulk-selection#prepareRangeClick click->bulk-selection#selectFromRow"
      class="flex flex-col gap-2 px-4 py-3 @min-[57rem]:grid @min-[57rem]:grid-cols-[32px_104px_minmax(180px,1fr)_116px_124px_136px_96px] @min-[57rem]:items-center @min-[57rem]:gap-3 @min-[57rem]:px-5 @min-[57rem]:py-2.5 hover:bg-surface-subtle/50 has-[input[type=checkbox]:checked]:bg-brand-soft-bg has-[input[type=checkbox]:checked]:hover:bg-brand-soft-bg transition-colors group">
   <!-- Mobile Line 1 (Checkbox + Title + Amount) / Desktop Grid Cells -->
-  <div class="flex items-center justify-between gap-2.5 @min-[57rem]:contents">
+  <!-- gap-3.5: o anel de foco do título avança 12px para os lados -->
+  <div class="flex items-center justify-between gap-3.5 @min-[57rem]:contents">
     <!-- Checkbox de seleção (Mobile inline esquerda / Desktop col 1) -->
     <div role="cell" class="flex items-center justify-center shrink-0">
       <input type="checkbox"
@@ -45,7 +46,7 @@
                       inline_edit_target: "form",
                       action: "turbo:before-fetch-response->inline-edit#handleResponse turbo:submit-end->inline-edit#handleSubmitEnd"
                     },
-                    class: "hidden h-8 items-center w-full max-w-[280px]") do |f| %>
+                    class: "hidden h-8 -mx-2 items-center w-full max-w-[280px]") do |f| %>
         <%= f.text_field :title,
                          value: transaction.title,
                          data: {

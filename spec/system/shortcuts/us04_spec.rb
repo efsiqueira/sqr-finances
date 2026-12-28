@@ -89,6 +89,23 @@ RSpec.describe "Atalhos: renomear o título pelo teclado (US-04)", type: :system
     expect(page).to have_css("button:focus svg") { |icon| icon.style("opacity")["opacity"] == "1" }
   end
 
+  # DQA-09 e DQA-10: o anel (4px) não encosta na caixa e o campo não pula
+  [ 320, 390, 768, 1100, 1440 ].each do |width|
+    it "em #{width}px o foco não cobre a caixa e o campo abre alinhado ao título" do
+      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: width, height: 900, deviceScaleFactor: 1, mobile: false)
+      expect(page.evaluate_script("window.innerWidth")).to eq(width)
+      rect = ->(element) { page.evaluate_script("arguments[0].getBoundingClientRect().toJSON()", element.native) }
+
+      button = rect.call(title("Item 1"))
+      expect(button["left"] - 4).to be >= rect.call(box("Item 1"))["right"]
+
+      open_editor("Item 1")
+      expect(rect.call(field)["left"]).to be_within(0.5).of(button["left"])
+    ensure
+      page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+    end
+  end
+
   it "abre com Enter ou Espaço, com o texto selecionado" do
     [ :enter, :space ].each do |key|
       focus_element(title("Item 1"))
