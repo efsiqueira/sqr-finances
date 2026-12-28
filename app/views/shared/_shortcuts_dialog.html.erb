@@ -38,7 +38,7 @@
     <div class="ui-shortcuts-grid mt-4">
       <% shortcut_groups.each do |group, rows| %>
         <section class="ui-shortcuts-group" data-shortcut-group="<%= group %>" aria-labelledby="shortcuts_group_<%= group %>">
-          <h3 id="shortcuts_group_<%= group %>" class="pb-1 text-[11px] font-bold uppercase tracking-wider text-fg-muted"><%= t("shortcuts.groups.#{group}") %></h3>
+          <h3 id="shortcuts_group_<%= group %>" class="pb-1 text-[11px] font-extrabold uppercase tracking-[0.8px] text-fg-muted"><%= t("shortcuts.groups.#{group}") %></h3>
           <ul>
             <% rows.each do |row| %>
               <li class="ui-shortcut-row<%= " ui-shortcut-row-single" if row.single_key %>">

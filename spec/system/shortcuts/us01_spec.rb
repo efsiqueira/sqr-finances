@@ -157,6 +157,19 @@ RSpec.describe "Atalhos: ajuda e opção de desligar (US-01)", type: :system do
     end
   end
 
+  it "não corta o rótulo em inglês na barra lateral estreita" do
+    page.current_window.resize_to(768, 900)
+    visit root_path(locale: "en")
+    expect(page).to have_button("Keyboard shortcuts")
+
+    fits = page.evaluate_script(
+      "(() => { const l = document.querySelector('aside .ui-shortcuts-entry span'); return l.scrollWidth <= l.clientWidth })()"
+    )
+    expect(fits).to be(true)
+  ensure
+    page.current_window.resize_to(1440, 900)
+  end
+
   it "mostra os textos em inglês" do
     visit root_path(locale: "en")
     press "?"
