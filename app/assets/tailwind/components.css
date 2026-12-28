@@ -75,7 +75,7 @@
   }
 
   .ui-checkbox:focus-visible {
-    outline: none;
+    outline: 2px solid transparent;
     box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--brand-primary);
   }
 

@@ -77,13 +77,13 @@ RSpec.describe "Atalhos: intervalo com Shift (US-02)", type: :system do
     box(2).click
     shift_click(box(4))
     outline, shadow = ring.call
-    expect(outline).to eq("none")
+    expect(outline).to eq("solid")
     expect(shadow).to include("0px 0px 0px 2px", "0px 0px 0px 4px")
 
     select_all = find("input[aria-label='Selecionar todas as movimentações']")
     page.execute_script("arguments[0].focus({ focusVisible: true })", select_all.native)
     outline, shadow = ring.call
-    expect(outline).to eq("none")
+    expect(outline).to eq("solid")
     expect(shadow).to include("0px 0px 0px 2px", "0px 0px 0px 4px")
   end
 
