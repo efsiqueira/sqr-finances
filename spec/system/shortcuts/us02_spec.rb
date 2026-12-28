@@ -69,6 +69,24 @@ RSpec.describe "Atalhos: intervalo com Shift (US-02)", type: :system do
     expect(focused_label).to eq("Selecionar Item 6")
   end
 
+  it "mostra o anel de foco duplo na linha e no selecionar todos" do
+    ring = lambda do
+      page.evaluate_script("(() => { const s = getComputedStyle(document.activeElement); return [s.outlineStyle, s.boxShadow] })()")
+    end
+
+    box(2).click
+    shift_click(box(4))
+    outline, shadow = ring.call
+    expect(outline).to eq("none")
+    expect(shadow).to include("0px 0px 0px 2px", "0px 0px 0px 4px")
+
+    select_all = find("input[aria-label='Selecionar todas as movimentações']")
+    page.execute_script("arguments[0].focus({ focusVisible: true })", select_all.native)
+    outline, shadow = ring.call
+    expect(outline).to eq("none")
+    expect(shadow).to include("0px 0px 0px 2px", "0px 0px 0px 4px")
+  end
+
   it "vale na área livre e no título, sem editar nem selecionar texto" do
     box(2).click
     shift_click(title(6))

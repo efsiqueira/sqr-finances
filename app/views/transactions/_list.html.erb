@@ -28,7 +28,7 @@
             <input type="checkbox"
                    data-bulk-selection-target="selectAll"
                    data-action="change->bulk-selection#toggleAll"
-                   class="w-4 h-4 rounded border-border-strong text-brand-primary accent-brand-primary cursor-pointer focus:ring-2 focus:ring-brand-primary/30">
+                   class="w-4 h-4 rounded border-border-strong text-brand-primary accent-brand-primary cursor-pointer ui-checkbox">
             <span><%= t('transactions.bulk.select_all') %></span>
           </label>
         </div>
@@ -43,7 +43,7 @@
                  data-bulk-selection-target="selectAll"
                  data-action="change->bulk-selection#toggleAll"
                  aria-label="<%= t('transactions.bulk.select_all') %>"
-                 class="w-4 h-4 rounded border-border-strong text-brand-primary accent-brand-primary cursor-pointer focus:ring-2 focus:ring-brand-primary/30">
+                 class="w-4 h-4 rounded border-border-strong text-brand-primary accent-brand-primary cursor-pointer ui-checkbox">
         </div>
         <div role="columnheader"><%= t("transactions.list.headers.date") %></div>
         <div role="columnheader"><%= t("transactions.list.headers.title") %></div>
