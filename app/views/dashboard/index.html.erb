@@ -186,7 +186,7 @@
   <%= render "dashboard/charts", metrics: @metrics %>
 
   <!-- Turbo Frame 3: transactions_list (Extrato em Largura Total) -->
-  <%= turbo_frame_tag "transactions_list" do %>
+  <%= turbo_frame_tag "transactions_list", data: { controller: "search-focus" } do %>
     <%= render "transactions/list", pagination: @pagination %>
   <% end %>
 </div>

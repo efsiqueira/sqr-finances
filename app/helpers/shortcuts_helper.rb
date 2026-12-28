@@ -23,6 +23,7 @@ module ShortcutsHelper
       # US-05
 
       # US-06
+      shortcut_row(:dashboard, "search_title", "/", single_key: true),
 
       # US-02
       shortcut_row(:dashboard, "range", "Shift", t("shortcuts.keys.click"), joiner: :plus),

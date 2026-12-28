@@ -25,7 +25,7 @@
   <div class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-end gap-2">
     <!-- Linha Principal: Busca sempre visível + Botão Filtros (Mobile) -->
     <div class="flex items-center gap-2 lg:flex-1 min-w-0 lg:min-w-48 lg:max-w-xs">
-      <div class="relative flex-1 min-w-0">
+      <div class="ui-search relative flex-1 min-w-0" data-search-focus-target="field">
         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-fg-muted">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
@@ -34,8 +34,16 @@
         <%= f.text_field :query,
                          value: @query,
                          placeholder: t("transactions.filter.search_placeholder"),
-                         data: { action: "input->filter-form#debounceSubmit" },
+                         aria: { keyshortcuts: "/" },
+                         data: {
+                           shortcut_key: "/",
+                           search_focus_target: "input",
+                           action: "input->filter-form#debounceSubmit compositionend->filter-form#debounceSubmit input->search-focus#typed compositionstart->search-focus#startComposition compositionend->search-focus#endComposition blur->search-focus#hideTip keyup.tab->search-focus#showTip keyup.shift+tab->search-focus#showTip keydown.esc->search-focus#leave"
+                         },
                          class: ui_input_classes("pl-9 h-9 md:h-8 rounded-full text-xs md:text-xs") %>
+        <span class="ui-key-tip ui-key-tip-single left-0 top-full mt-1.5" aria-hidden="true">
+          <%= t("shortcuts.rows.search") %> <kbd class="ui-kbd">/</kbd>
+        </span>
       </div>
 
       <!-- Mobile Collapsible Secondary Filters Trigger -->
