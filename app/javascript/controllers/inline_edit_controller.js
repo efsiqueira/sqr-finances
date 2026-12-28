@@ -10,6 +10,9 @@ export default class extends Controller {
   }
 
   start(event) {
+    // Em linha selecionável, Shift + Clique seleciona intervalo (bulk-selection)
+    if (event?.shiftKey && this.element.closest('[role="row"]')?.querySelector('input[type="checkbox"]')) return
+
     event?.preventDefault()
     event?.stopPropagation()
     this.cancelled = false

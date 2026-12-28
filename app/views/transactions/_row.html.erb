@@ -1,5 +1,6 @@
 <div id="<%= dom_id(transaction) %>"
      role="row"
+     data-action="mousedown->bulk-selection#prepareRangeClick click->bulk-selection#selectFromRow"
      class="flex flex-col gap-2 px-4 py-3 @min-[57rem]:grid @min-[57rem]:grid-cols-[32px_104px_minmax(180px,1fr)_116px_124px_136px_96px] @min-[57rem]:items-center @min-[57rem]:gap-3 @min-[57rem]:px-5 @min-[57rem]:py-2.5 hover:bg-surface-subtle/50 has-[input[type=checkbox]:checked]:bg-brand-soft-bg has-[input[type=checkbox]:checked]:hover:bg-brand-soft-bg transition-colors group">
   <!-- Mobile Line 1 (Checkbox + Title + Amount) / Desktop Grid Cells -->
   <div class="flex items-center justify-between gap-2.5 @min-[57rem]:contents">
@@ -8,7 +9,7 @@
       <input type="checkbox"
              value="<%= transaction.id %>"
              data-bulk-selection-target="checkbox"
-             data-action="change->bulk-selection#toggleOne"
+             data-action="click->bulk-selection#toggleOne keydown->bulk-selection#toggleWithKeyboard keyup->bulk-selection#releaseSpace"
              data-amount="<%= transaction.amount.to_f %>"
              data-transaction-type="<%= transaction.transaction_type %>"
              aria-label="<%= t('transactions.bulk.select_row', title: transaction.title) %>"
@@ -24,6 +25,7 @@
     <div role="cell" class="min-w-0 flex-1" data-controller="inline-edit">
       <div data-inline-edit-target="display"
            data-action="click->inline-edit#start"
+           data-range-title
            class="group/edit h-8 inline-flex items-center gap-1.5 cursor-pointer rounded-lg px-2 -mx-2 hover:bg-surface-subtle transition-colors max-w-full"
            title="<%= t('transactions.row.edit_title_tooltip') %>">
         <span data-inline-edit-target="text" class="text-sm font-semibold text-fg-primary truncate block">

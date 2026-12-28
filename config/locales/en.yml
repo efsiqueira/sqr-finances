@@ -823,5 +823,7 @@ en:
       then: "then"
     edit_title: "Edit title %{name}"
     selected_total: "%{count} selected, total %{amount}"
+    selected_total_one: "1 selected, total %{amount}"
+    minus: "minus"
     selection_cleared: "Selection cleared"
     title_save_error: "Couldn't save the title. Nothing changed."
