@@ -1,0 +1,66 @@
+<dialog class="ui-shortcuts-dialog"
+        aria-modal="true"
+        aria-labelledby="shortcuts_dialog_title"
+        data-shortcuts-target="dialog"
+        data-action="close->shortcuts#closed click->shortcuts#closeOnBackdrop keydown->shortcuts#keepFocus">
+  <div class="p-6">
+    <div class="flex items-center justify-between gap-4">
+      <h2 id="shortcuts_dialog_title" class="text-xl font-extrabold tracking-tight text-fg-primary"><%= t("shortcuts.title") %></h2>
+      <button type="button"
+              autofocus
+              class="ui-pill-btn w-9 h-9 shrink-0 bg-surface-card border border-border-default text-fg-primary hover:bg-surface-subtle"
+              aria-label="<%= t("common.close", default: "Fechar") %>"
+              data-action="shortcuts#close">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="mt-4 flex items-center justify-between gap-4 px-3.5 py-3 rounded-2xl bg-surface-elevated border border-border-default">
+      <div class="min-w-0">
+        <p id="shortcuts_single_key_label" class="text-sm font-bold text-fg-primary"><%= t("shortcuts.single_key.label") %></p>
+        <p id="shortcuts_single_key_description" class="mt-0.5 text-xs text-fg-secondary">
+          <span class="ui-shortcuts-when-on"><%= t("shortcuts.single_key.on_description") %></span>
+          <span class="ui-shortcuts-when-off"><%= t("shortcuts.single_key.off_description") %></span>
+        </p>
+      </div>
+      <button type="button"
+              role="switch"
+              aria-checked="true"
+              aria-labelledby="shortcuts_single_key_label"
+              aria-describedby="shortcuts_single_key_description"
+              class="ui-switch"
+              data-shortcuts-target="toggle"
+              data-action="shortcuts#toggleSingleKey"></button>
+    </div>
+
+    <div class="ui-shortcuts-grid mt-4">
+      <% shortcut_groups.each do |group, rows| %>
+        <section class="ui-shortcuts-group" data-shortcut-group="<%= group %>" aria-labelledby="shortcuts_group_<%= group %>">
+          <h3 id="shortcuts_group_<%= group %>" class="pb-1 text-[11px] font-extrabold uppercase tracking-[0.8px] text-fg-muted"><%= t("shortcuts.groups.#{group}") %></h3>
+          <ul>
+            <% rows.each do |row| %>
+              <li class="ui-shortcut-row<%= " ui-shortcut-row-single" if row.single_key %>">
+                <span class="ui-shortcut-label"><%= row.label %></span>
+                <span class="flex items-center gap-1.5 shrink-0">
+                  <% if row.single_key %>
+                    <span class="ui-shortcut-off-badge"><%= t("shortcuts.off") %></span>
+                  <% end %>
+                  <% row.keys.each_with_index do |key, index| %>
+                    <% if index.positive? && row.joiner %>
+                      <span class="text-xs text-fg-muted"><%= row.joiner == :then ? t("shortcuts.keys.then") : "+" %></span>
+                    <% end %>
+                    <kbd class="ui-kbd"><%= key %></kbd>
+                  <% end %>
+                </span>
+              </li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+    </div>
+
+    <p class="ui-shortcuts-when-off mt-4 text-xs text-fg-secondary"><%= t("shortcuts.menu_hint") %></p>
+  </div>
+</dialog>

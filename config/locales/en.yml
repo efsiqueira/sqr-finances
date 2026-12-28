@@ -793,3 +793,35 @@ en:
     showing_html: "Showing %{from} to %{to} of %{total} records"
     previous_html: "&larr; Previous"
     next_html: "Next &rarr;"
+
+  shortcuts:
+    title: "Keyboard shortcuts"
+    single_key:
+      label: "Single-key shortcuts"
+      on_description: "N, / and ?. Esc, Shift and Tab keep working when this is off."
+      off_description: "Off: N, / and ? do nothing. The others still work."
+    "off": "Off"
+    menu_hint: "You can also open this from the menu: \"Keyboard shortcuts\"."
+    groups:
+      anywhere: "Anywhere"
+      dashboard: "Dashboard"
+      recurrences: "Recurrences"
+    rows:
+      open_help: "Open this help"
+      close: "Close what is open"
+      new_transaction: "New transaction"
+      new_rule: "New rule"
+      search_title: "Search by title"
+      search: "Search"
+      range: "Select a range"
+      range_keyboard: "Range with the keyboard"
+      clear_selection: "Clear selection"
+      rename: "Rename"
+    keys:
+      click: "Click"
+      space: "Space"
+      then: "then"
+    edit_title: "Edit title %{name}"
+    selected_total: "%{count} selected, total %{amount}"
+    selection_cleared: "Selection cleared"
+    title_save_error: "Couldn't save the title. Nothing changed."
