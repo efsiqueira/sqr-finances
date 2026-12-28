@@ -18,13 +18,15 @@ module ShortcutsHelper
     [
       # US-01
       shortcut_row(:anywhere, "open_help", "?", single_key: true),
-      shortcut_row(:anywhere, "close", "Esc")
+      shortcut_row(:anywhere, "close", "Esc"),
 
       # US-05
 
       # US-06
 
       # US-02
+      shortcut_row(:dashboard, "range", "Shift", t("shortcuts.keys.click"), joiner: :plus),
+      shortcut_row(:dashboard, "range_keyboard", "Shift", t("shortcuts.keys.space"), joiner: :plus)
 
       # US-03
 

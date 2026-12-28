@@ -74,6 +74,11 @@
     cursor: pointer;
   }
 
+  .ui-checkbox:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--brand-primary);
+  }
+
   .ui-pill-btn:focus-visible {
     outline: none;
     box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--brand-primary);

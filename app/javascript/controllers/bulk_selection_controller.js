@@ -10,10 +10,14 @@ export default class extends Controller {
     "updateIds",
     "destroyIds",
     "typeSelect",
-    "paymentSelect"
+    "paymentSelect",
+    "announcer"
   ]
 
   connect() {
+    // Ponto de partida do intervalo (Shift). Filtro, página e período recriam
+    // a lista, então ele zera junto com o controller.
+    this.anchorId = null
     this.syncPaymentMethodState()
     this.updateUI()
   }
@@ -24,14 +28,94 @@ export default class extends Controller {
 
   toggleAll(event) {
     const checked = event.target.checked
+    this.anchorId = null
     this.checkboxTargets.forEach((checkbox) => {
       checkbox.checked = checked
     })
     this.updateUI()
   }
 
-  toggleOne() {
+  toggleOne(event) {
+    this.applySelection(event.currentTarget, event.shiftKey)
+  }
+
+  // Shift + Espaço é tratado aqui: o clique gerado pelo teclado não garante shiftKey
+  toggleWithKeyboard(event) {
+    if (event.key !== " " || !event.shiftKey) return
+
+    event.preventDefault()
+    this.spaceHandled = true
+    if (event.repeat) return
+
+    const checkbox = event.currentTarget
+    checkbox.checked = !checkbox.checked
+    this.applySelection(checkbox, true)
+  }
+
+  // O Firefox dispara o clique da barra de espaço no keyup
+  releaseSpace(event) {
+    if (event.key !== " " || !this.spaceHandled) return
+
+    event.preventDefault()
+    this.spaceHandled = false
+  }
+
+  // Shift + Clique na área livre ou no título da linha
+  selectFromRow(event) {
+    const checkbox = this.rangeCheckboxFor(event)
+    if (!checkbox) return
+
+    checkbox.checked = !checkbox.checked
+    this.applySelection(checkbox, true)
+  }
+
+  // Impede que o Shift + Clique selecione texto e leva o foco à caixa da linha
+  prepareRangeClick(event) {
+    if (event.button !== 0 || !event.shiftKey) return
+
+    const onCheckbox = event.target.matches('input[type="checkbox"]')
+    const checkbox = onCheckbox ? event.target : this.rangeCheckboxFor(event)
+    if (!checkbox) return
+
+    event.preventDefault()
+    checkbox.focus({ preventScroll: true })
+  }
+
+  rangeCheckboxFor(event) {
+    if (!event.shiftKey) return null
+
+    const isTitle = event.target.closest("[data-range-title]")
+    if (!isTitle && event.target.closest("a, button, input, select, textarea, label, form, .ui-popover")) return null
+
+    return this.checkboxTargets.find((checkbox) => event.currentTarget.contains(checkbox))
+  }
+
+  // O intervalo segue a ordem do DOM e assume o estado do item clicado
+  applySelection(clicked, extend) {
+    const boxes = this.checkboxTargets
+    const anchor = extend ? boxes.findIndex((checkbox) => checkbox.value === this.anchorId) : -1
+
+    if (anchor >= 0) {
+      const end = boxes.indexOf(clicked)
+      boxes.slice(Math.min(anchor, end), Math.max(anchor, end) + 1).forEach((checkbox) => {
+        checkbox.checked = clicked.checked
+      })
+    }
+
+    this.anchorId = clicked.value
     this.updateUI()
+    if (anchor >= 0) this.announceSelection()
+  }
+
+  announceSelection() {
+    if (!this.hasAnnouncerTarget) return
+
+    const region = this.announcerTarget
+    const selected = this.checkboxTargets.filter((checkbox) => checkbox.checked)
+    const template = selected.length === 1 ? region.dataset.one : region.dataset.other
+    const amount = this.formatSignedCurrency(this.netTotal(selected)).replace(/^- /, `${region.dataset.minus} `)
+
+    region.textContent = template.replace("{count}", selected.length).replace("{amount}", amount)
   }
 
   syncPaymentMethodState() {
@@ -45,6 +129,7 @@ export default class extends Controller {
   }
 
   clear() {
+    this.anchorId = null
     this.checkboxTargets.forEach((checkbox) => {
       checkbox.checked = false
     })
@@ -83,12 +168,6 @@ export default class extends Controller {
     }
     this.toggleFabVisibility(count > 0)
 
-    const netTotal = selected.reduce((sum, checkbox) => {
-      const amount = Number.parseFloat(checkbox.dataset.amount || "0")
-      const isIncome = checkbox.dataset.transactionType === "income"
-      return sum + (isIncome ? amount : -amount)
-    }, 0)
-
     if (this.hasCountTarget) {
       const isEn = document.documentElement.lang === "en"
       if (isEn) {
@@ -99,12 +178,20 @@ export default class extends Controller {
     }
 
     if (this.hasTotalTarget) {
-      this.totalTarget.textContent = this.formatSignedCurrency(netTotal)
+      this.totalTarget.textContent = this.formatSignedCurrency(this.netTotal(selected))
     }
 
     const ids = selected.map((checkbox) => checkbox.value)
     this.syncHiddenIds(this.hasUpdateIdsTarget ? this.updateIdsTarget : null, ids)
     this.syncHiddenIds(this.hasDestroyIdsTarget ? this.destroyIdsTarget : null, ids)
+  }
+
+  netTotal(selected) {
+    return selected.reduce((sum, checkbox) => {
+      const amount = Number.parseFloat(checkbox.dataset.amount || "0")
+      const isIncome = checkbox.dataset.transactionType === "income"
+      return sum + (isIncome ? amount : -amount)
+    }, 0)
   }
 
   toggleFabVisibility(hidden) {
