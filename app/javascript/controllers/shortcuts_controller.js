@@ -96,8 +96,10 @@ export default class extends Controller {
 
     event.preventDefault()
     if (target.matches("input, textarea")) {
-      target.focus()
+      target.focus({ preventScroll: true })
       target.select()
+      // Em tela estreita o campo pode estar "visível" atrás do topo ou do menu inferior
+      target.scrollIntoView({ block: "center" })
     } else {
       target.focus()
       target.click()

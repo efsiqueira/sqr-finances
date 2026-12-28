@@ -5,8 +5,11 @@ export default class extends Controller {
     this.element.requestSubmit()
   }
 
-  debounceSubmit() {
+  debounceSubmit(event) {
     clearTimeout(this.timeout)
+    // Acento ou IME pendente: o compositionend envia o texto pronto
+    if (event?.isComposing) return
+
     this.timeout = setTimeout(() => {
       this.element.requestSubmit()
     }, 350)

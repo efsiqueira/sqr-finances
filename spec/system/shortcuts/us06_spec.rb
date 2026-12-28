@@ -105,6 +105,64 @@ RSpec.describe "Atalhos: ir para a busca com / (US-06)", type: :system do
     expect(rows).to eq([ "Aluguel" ])
   end
 
+  it "não corrompe o acento pendente quando a lista atualiza" do
+    create(:transaction, :expense, user: user, title: "Café", occurred_at: Time.current.beginning_of_month + 1.day)
+    delay_responses(600)
+    press "/"
+    press "C", "a", "f"
+    sleep 0.5
+    page.driver.browser.execute_cdp("Input.imeSetComposition", text: "´", selectionStart: 1, selectionEnd: 1)
+    sleep 1
+    page.driver.browser.execute_cdp("Input.insertText", text: "é")
+
+    expect(page).to have_current_path(/query=Caf%C3%A9/, wait: 5)
+    expect(page).to have_css("[data-range-title]", text: "Café", wait: 5)
+    expect(state).to include("name" => "query", "value" => "Café", "start" => 4)
+  end
+
+  { "Esc" => :escape, "Tab" => :tab }.each do |name, key|
+    it "não perde a última letra ao sair com #{name} antes da resposta" do
+      delay_responses(1000)
+      press "/"
+      press "a"
+      sleep 1.15
+      press "l"
+      press key
+
+      expect(page).to have_current_path(/query=al/, wait: 5)
+      expect(page).to have_css("[data-range-title]", count: 1, wait: 5)
+      expect(search.value).to eq("al")
+    end
+  end
+
+  it "limpar filtros não devolve o texto digitado" do
+    press "/"
+    press "a", "l"
+    expect(page).to have_css("[data-range-title]", count: 1)
+    click_link "Limpar filtros"
+
+    expect(page).to have_css("[data-range-title]", count: 3)
+    expect(search.value).to eq("")
+  end
+
+  it "traz a busca para o meio da tela estreita" do
+    page.current_window.resize_to(500, 844)
+    page.execute_script(<<~JS)
+      const input = document.querySelector("input[name=query]")
+      document.body.style.paddingBottom = "900px"
+      window.scrollBy(0, input.getBoundingClientRect().bottom - window.innerHeight + 4)
+    JS
+    press "/"
+
+    offset = page.evaluate_script(<<~JS)
+      (() => {
+        const box = document.activeElement.getBoundingClientRect()
+        return Math.abs(box.top + box.height / 2 - window.innerHeight / 2)
+      })()
+    JS
+    expect(offset).to be < 60
+  end
+
   it "deixa a barra entrar em um campo" do
     search.click
     press "a/"
@@ -158,6 +216,15 @@ RSpec.describe "Atalhos: ir para a busca com / (US-06)", type: :system do
 
       press "a"
       expect(page).to have_no_css(tip)
+    end
+
+    it "mostra a dica ao chegar por Shift+Tab, soltando Tab antes de Shift" do
+      search.click
+      press :tab
+      page.driver.browser.action.key_down(:shift).send_keys(:tab).key_up(:shift).perform
+
+      expect(state["name"]).to eq("query")
+      expect(page).to have_css(".ui-search > .ui-key-tip")
     end
   end
 

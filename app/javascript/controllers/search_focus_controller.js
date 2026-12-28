@@ -7,12 +7,17 @@ export default class extends Controller {
   static targets = ["input", "field"]
 
   connect() {
+    this.composing = false
+    this.unanswered = false
+    this.forgetTypingOnLink = this.forgetTypingOnLink.bind(this)
+    this.element.addEventListener("click", this.forgetTypingOnLink)
     this.keepFocusOnRender = this.keepFocusOnRender.bind(this)
     this.element.addEventListener("turbo:before-frame-render", this.keepFocusOnRender)
   }
 
   disconnect() {
     this.element.removeEventListener("turbo:before-frame-render", this.keepFocusOnRender)
+    this.element.removeEventListener("click", this.forgetTypingOnLink)
     cancelAnimationFrame(this.resubmitFrame)
   }
 
@@ -20,10 +25,35 @@ export default class extends Controller {
   keepFocusOnRender(event) {
     const render = event.detail.render
     event.detail.render = (currentFrame, newFrame) => {
-      const live = this.focusedState()
+      const live = this.liveState()
       render(currentFrame, newFrame)
       if (live) this.restore(live)
     }
+
+    // Trocar o campo no meio de um acento o corromperia: a troca espera a composição
+    if (!this.composing) return
+
+    event.preventDefault()
+    const { resume } = event.detail
+    this.element.addEventListener("compositionend", () => setTimeout(resume), { once: true })
+  }
+
+  typed() {
+    this.unanswered = true
+    this.hideTip()
+  }
+
+  startComposition() {
+    this.composing = true
+  }
+
+  endComposition() {
+    this.composing = false
+  }
+
+  // Link da lista (limpar filtros, paginação): vale o que o servidor responder
+  forgetTypingOnLink(event) {
+    if (event.target.closest("a")) this.unanswered = false
   }
 
   // Esc só tira o foco: texto, filtro e seleção ficam
@@ -43,25 +73,33 @@ export default class extends Controller {
     delete this.fieldTarget.dataset.keyTip
   }
 
-  focusedState() {
-    if (!this.hasInputTarget || document.activeElement !== this.inputTarget) return null
+  // Com foco, ou com texto ainda sem resposta depois de Esc, Tab ou clique fora
+  liveState() {
+    if (!this.hasInputTarget) return null
 
-    const { value, selectionStart, selectionEnd, selectionDirection } = this.inputTarget
-    return { value, selectionStart, selectionEnd, selectionDirection }
+    const input = this.inputTarget
+    const focused = document.activeElement === input
+    if (!focused && !this.unanswered) return null
+
+    const { value, selectionStart, selectionEnd, selectionDirection } = input
+    return { focused, value, selectionStart, selectionEnd, selectionDirection }
   }
 
-  restore({ value, selectionStart, selectionEnd, selectionDirection }) {
+  restore({ focused, value, selectionStart, selectionEnd, selectionDirection }) {
     if (!this.hasInputTarget) return
 
     const input = this.inputTarget
     const answered = input.value
     input.value = value
-    input.focus({ preventScroll: true })
-    input.setSelectionRange(selectionStart, selectionEnd, selectionDirection)
+    if (focused) {
+      input.focus({ preventScroll: true })
+      input.setSelectionRange(selectionStart, selectionEnd, selectionDirection)
+    }
 
     // O envio agendado pelo formulário antigo se perde com ele: refaz no novo,
     // já conectado no próximo quadro
-    if (value.trim() === answered.trim()) return
+    this.unanswered = value.trim() !== answered.trim()
+    if (!this.unanswered) return
 
     this.resubmitFrame = requestAnimationFrame(() => {
       input.dispatchEvent(new Event("input", { bubbles: true }))

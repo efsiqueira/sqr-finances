@@ -38,7 +38,7 @@
                          data: {
                            shortcut_key: "/",
                            search_focus_target: "input",
-                           action: "input->filter-form#debounceSubmit input->search-focus#hideTip blur->search-focus#hideTip keyup.tab->search-focus#showTip keydown.esc->search-focus#leave"
+                           action: "input->filter-form#debounceSubmit compositionend->filter-form#debounceSubmit input->search-focus#typed compositionstart->search-focus#startComposition compositionend->search-focus#endComposition blur->search-focus#hideTip keyup.tab->search-focus#showTip keyup.shift+tab->search-focus#showTip keydown.esc->search-focus#leave"
                          },
                          class: ui_input_classes("pl-9 h-9 md:h-8 rounded-full text-xs md:text-xs") %>
         <span class="ui-key-tip ui-key-tip-single left-0 top-full mt-1.5" aria-hidden="true">
