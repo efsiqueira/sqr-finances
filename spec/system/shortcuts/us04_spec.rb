@@ -247,6 +247,26 @@ RSpec.describe "Atalhos: renomear o título pelo teclado (US-04)", type: :system
     expect(page).to have_focus_on("Condomínio")
   end
 
+  it "ao trocar de plano não leva o foco ao botão de outro plano" do
+    free = Plan.find_by(key: "free") || create(:plan, :free)
+    create(:plan, :pro) unless Plan.exists?(key: "pro")
+    create(:plan, :enterprise) unless Plan.exists?(key: "enterprise")
+    user.update!(plan: free)
+    visit plans_path
+
+    focus_element(find("#plans_grid a[href='#{review_plan_path('pro')}']"))
+    press :enter
+    confirm = find("#plan_change_drawer button[type=submit]")
+    focus_element(confirm)
+    press :enter
+
+    expect(page).to have_css("#plan_change_drawer[aria-hidden=true]", visible: :all)
+    expect(page).to have_css("#plans_grid button[disabled]", text: "Plano atual")
+    # O painel devolve o foco ao conteúdo depois da animação de fechar
+    expect(page).to have_css("#current_plan_card:focus, main h1:focus")
+    expect(page.evaluate_script("Boolean(document.activeElement.closest('#plans_grid'))")).to be(false)
+  end
+
   it "aparece na ajuda no Dashboard e em Recorrências" do
     [ root_path, recurrences_path ].each do |path|
       visit path
