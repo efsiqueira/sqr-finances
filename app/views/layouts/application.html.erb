@@ -19,6 +19,7 @@
         } else {
           document.documentElement.classList.remove('dark');
         }
+        document.documentElement.classList.toggle('shortcuts-off', localStorage.getItem('sqr_shortcuts_single_key') === 'off');
       })();
     </script>
 
@@ -38,7 +39,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="min-h-full flex flex-col bg-surface-canvas text-fg-primary selection:bg-brand-primary selection:text-white transition-colors duration-150">
+  <body class="min-h-full flex flex-col bg-surface-canvas text-fg-primary selection:bg-brand-primary selection:text-white transition-colors duration-150"<%= ' data-controller="shortcuts"'.html_safe if Current.user %>>
     <% if Current.user %>
       <div class="min-h-screen flex flex-col md:flex-row bg-surface-canvas">
         <!-- Desktop Left Sidebar -->
@@ -67,6 +68,8 @@
 
       <!-- Global Profile Modal Turbo Frame -->
       <%= turbo_frame_tag "modal" %>
+
+      <%= render "shared/shortcuts_dialog" %>
 
       <!-- Mobile Bottom Navigation Bar -->
       <%= render "shared/bottom_nav" %>

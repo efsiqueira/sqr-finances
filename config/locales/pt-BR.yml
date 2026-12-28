@@ -843,3 +843,35 @@ pt-BR:
     showing_html: "Exibindo %{from} a %{to} de %{total} registros"
     previous_html: "&larr; Anterior"
     next_html: "Próxima &rarr;"
+
+  shortcuts:
+    title: "Atalhos de teclado"
+    single_key:
+      label: "Atalhos de uma tecla"
+      on_description: "N, / e ?. Esc, Shift e Tab funcionam mesmo com esta opção desligada."
+      off_description: "Desligados: N, / e ? não fazem nada. Os demais continuam valendo."
+    "off": "Desligado"
+    menu_hint: "Também dá para abrir pelo menu: \"Atalhos de teclado\"."
+    groups:
+      anywhere: "Em qualquer tela"
+      dashboard: "Dashboard"
+      recurrences: "Recorrências"
+    rows:
+      open_help: "Abrir esta ajuda"
+      close: "Fechar o que está aberto"
+      new_transaction: "Nova movimentação"
+      new_rule: "Nova regra"
+      search_title: "Buscar por título"
+      search: "Buscar"
+      range: "Selecionar intervalo"
+      range_keyboard: "Intervalo pelo teclado"
+      clear_selection: "Limpar seleção"
+      rename: "Renomear"
+    keys:
+      click: "Clique"
+      space: "Espaço"
+      then: "depois"
+    edit_title: "Editar título %{name}"
+    selected_total: "%{count} selecionadas, total %{amount}"
+    selection_cleared: "Seleção limpa"
+    title_save_error: "Não foi possível salvar o título. Nada mudou."
