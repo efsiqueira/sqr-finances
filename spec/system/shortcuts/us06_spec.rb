@@ -139,6 +139,16 @@ RSpec.describe "Atalhos: ir para a busca com / (US-06)", type: :system do
     type_word_in_composition
   end
 
+  # Há teclados que encerram a composição sem avisar com compositionend
+  it "atualiza a lista mesmo se a composição ficar sem fim" do
+    search.click
+    execute_script("document.activeElement.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }))")
+    press "'"
+
+    expect(page).to have_current_path(/query=%27/, wait: 5)
+    expect(page).to have_css("[data-range-title]", count: 0, wait: 5)
+  end
+
   # Tablet com teclado físico e sem mouse
   it "não corrompe o acento pendente sem mouse" do
     type_accent_during_reload

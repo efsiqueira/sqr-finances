@@ -40,6 +40,7 @@ export default class extends Controller {
   }
 
   typed(event) {
+    this.composing = event.isComposing
     this.pendingText = event.data
     this.unanswered = true
     this.hideTip()

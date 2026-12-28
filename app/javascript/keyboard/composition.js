@@ -3,5 +3,5 @@
 // (PRD-003 §3.4). Decide pelo texto pendente, porque há celulares que se
 // declaram com mouse. Composições longas (chinês, japonês) não são seguradas.
 export function holdsComposition(text) {
-  return /^[´`^~¨'"]$/.test(text ?? "")
+  return /^[´`^~¨'"\u02C6\u02DC\u00B8]$/.test(text ?? "")
 }
