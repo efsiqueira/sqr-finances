@@ -1,6 +1,7 @@
-// Segurar a busca enquanto há texto em composição só faz sentido com mouse ou
-// trackpad e teclado físico (acento pendente). Teclados de toque, como o Gboard,
-// compõem a palavra inteira: ali a lista filtra durante a digitação (PRD-003 §3.4).
-export function holdsComposition() {
-  return window.matchMedia("(any-hover: hover) and (any-pointer: fine)").matches
+// Só um acento solto (tecla morta) segura a busca: trocar o campo nesse momento
+// daria "Caf´é". Palavras em composição, como no Gboard, seguem filtrando
+// (PRD-003 §3.4). Decide pelo texto pendente, porque há celulares que se
+// declaram com mouse. Composições longas (chinês, japonês) não são seguradas.
+export function holdsComposition(text) {
+  return /^[´`^~¨'"]$/.test(text ?? "")
 }

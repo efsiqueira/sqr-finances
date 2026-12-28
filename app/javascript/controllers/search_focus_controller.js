@@ -32,14 +32,15 @@ export default class extends Controller {
     }
 
     // Trocar o campo no meio de um acento o corromperia: a troca espera a composição
-    if (!this.composing || !holdsComposition()) return
+    if (!this.composing || !holdsComposition(this.pendingText)) return
 
     event.preventDefault()
     const { resume } = event.detail
     this.element.addEventListener("compositionend", () => setTimeout(resume), { once: true })
   }
 
-  typed() {
+  typed(event) {
+    this.pendingText = event.data
     this.unanswered = true
     this.hideTip()
   }

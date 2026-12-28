@@ -8,8 +8,8 @@ export default class extends Controller {
 
   debounceSubmit(event) {
     clearTimeout(this.timeout)
-    // Acento ou IME pendente: o compositionend envia o texto pronto
-    if (event?.isComposing && holdsComposition()) return
+    // Acento pendente: o compositionend envia o texto pronto
+    if (event?.isComposing && holdsComposition(event.data)) return
 
     this.timeout = setTimeout(() => {
       this.element.requestSubmit()

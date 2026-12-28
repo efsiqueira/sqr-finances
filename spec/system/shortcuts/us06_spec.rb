@@ -47,6 +47,35 @@ RSpec.describe "Atalhos: ir para a busca com / (US-06)", type: :system do
     JS
   end
 
+  def compose(text)
+    page.driver.browser.execute_cdp("Input.imeSetComposition",
+                                    text: text, selectionStart: text.length, selectionEnd: text.length)
+  end
+
+  def type_word_in_composition
+    search.click
+    compose "Merc"
+
+    expect(page).to have_current_path(/query=Merc/, wait: 5)
+    expect(page).to have_css("[data-range-title]", count: 1, wait: 5)
+    expect(state).to include("name" => "query", "value" => "Merc", "start" => 4)
+  end
+
+  def type_accent_during_reload
+    create(:transaction, :expense, user: user, title: "Café", occurred_at: Time.current.beginning_of_month + 1.day)
+    delay_responses(600)
+    press "/"
+    press "C", "a", "f"
+    sleep 0.5
+    compose "´"
+    sleep 1
+    page.driver.browser.execute_cdp("Input.insertText", text: "é")
+
+    expect(page).to have_current_path(/query=Caf%C3%A9/, wait: 5)
+    expect(page).to have_css("[data-range-title]", text: "Café", wait: 5)
+    expect(state).to include("name" => "query", "value" => "Café", "start" => 4)
+  end
+
   it "foca a busca com o texto selecionado, sem digitar a barra" do
     visit root_path(query: "merc")
     press "/"
@@ -107,12 +136,12 @@ RSpec.describe "Atalhos: ir para a busca com / (US-06)", type: :system do
 
   # Sem ponteiro, como no celular: o Gboard compõe a palavra inteira até o espaço
   it "filtra enquanto a palavra ainda está em composição no toque" do
-    search.click
-    page.driver.browser.execute_cdp("Input.imeSetComposition", text: "Merc", selectionStart: 4, selectionEnd: 4)
+    type_word_in_composition
+  end
 
-    expect(page).to have_current_path(/query=Merc/, wait: 5)
-    expect(page).to have_css("[data-range-title]", count: 1, wait: 5)
-    expect(state).to include("name" => "query", "value" => "Merc", "start" => 4)
+  # Tablet com teclado físico e sem mouse
+  it "não corrompe o acento pendente sem mouse" do
+    type_accent_during_reload
   end
 
   { "Esc" => :escape, "Tab" => :tab }.each do |name, key|
@@ -214,18 +243,12 @@ RSpec.describe "Atalhos: ir para a busca com / (US-06)", type: :system do
     end
 
     it "não corrompe o acento pendente quando a lista atualiza" do
-      create(:transaction, :expense, user: user, title: "Café", occurred_at: Time.current.beginning_of_month + 1.day)
-      delay_responses(600)
-      press "/"
-      press "C", "a", "f"
-      sleep 0.5
-      page.driver.browser.execute_cdp("Input.imeSetComposition", text: "´", selectionStart: 1, selectionEnd: 1)
-      sleep 1
-      page.driver.browser.execute_cdp("Input.insertText", text: "é")
+      type_accent_during_reload
+    end
 
-      expect(page).to have_current_path(/query=Caf%C3%A9/, wait: 5)
-      expect(page).to have_css("[data-range-title]", text: "Café", wait: 5)
-      expect(state).to include("name" => "query", "value" => "Café", "start" => 4)
+    # Alguns celulares se declaram com mouse: a palavra em composição filtra mesmo assim
+    it "filtra enquanto a palavra ainda está em composição" do
+      type_word_in_composition
     end
 
     it "mostra a dica ao chegar por Shift+Tab, soltando Tab antes de Shift" do
