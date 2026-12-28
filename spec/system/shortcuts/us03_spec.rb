@@ -33,6 +33,11 @@ RSpec.describe "Atalhos: limpar a seleção com Esc (US-03)", type: :system do
     page.driver.browser.action.send_keys(:escape).perform
   end
 
+  # O Esc segurado chega como novos keydown com repeat
+  def held_escape
+    execute_script("document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', repeat: true, bubbles: true, cancelable: true }))")
+  end
+
   def have_selection
     have_css("[data-bulk-selection-target=count]", text: "2 selecionados")
   end
@@ -140,6 +145,46 @@ RSpec.describe "Atalhos: limpar a seleção com Esc (US-03)", type: :system do
 
     escape
     expect_cleared
+  end
+
+  it "segurar Esc com o calendário aberto não fecha o painel" do
+    open_drawer
+    find("#transaction_drawer_container input.flatpickr-input + input").click
+    expect(page).to have_css(".flatpickr-calendar.open")
+
+    escape
+    3.times { held_escape }
+
+    expect(page).to have_no_css(".flatpickr-calendar.open")
+    expect(page).to have_css("#transaction_drawer_container[aria-hidden=false]")
+    expect_kept
+  end
+
+  it "segurar Esc com o calendário aberto não fecha o período personalizado" do
+    click_button "Personalizado"
+    find("[data-dropdown-target=menu] input.flatpickr-input + input", match: :first).click
+    expect(page).to have_css(".flatpickr-calendar.open")
+
+    escape
+    3.times { held_escape }
+
+    expect(page).to have_no_css(".flatpickr-calendar.open")
+    expect(page).to have_css("[data-dropdown-target=menu] input.flatpickr-input + input")
+    expect_kept
+  end
+
+  it "segurar Esc com a lista aberta não fecha o painel" do
+    create(:recurrence, user: user)
+    visit recurrences_path
+    find("a[aria-label='Editar']", match: :first).click
+    find("#recurrence_drawer_container [data-custom-select-target=button]").click
+    expect(page).to have_css("[data-custom-select-target=menu]")
+
+    escape
+    3.times { held_escape }
+
+    expect(page).to have_no_css("[data-custom-select-target=menu]")
+    expect(page).to have_css("#recurrence_drawer_container[aria-hidden=false]")
   end
 
   it "fecha só a lista de dentro do painel antes do painel" do

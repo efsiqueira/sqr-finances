@@ -25,7 +25,7 @@ export default class extends Controller {
 
   closeWithKeyboard(event) {
     if (event.key === "Escape") {
-      if (event.defaultPrevented || ["dialog", "calendar", "menu"].includes(openLayer())) return
+      if (event.repeat || event.defaultPrevented || ["dialog", "calendar", "menu"].includes(openLayer())) return
 
       this.close(event)
     }

@@ -64,7 +64,7 @@ export default class extends Controller {
 
   handleKeydown(event) {
     if (!this.isOpen()) return
-    if (event.key === "Escape" && !event.defaultPrevented) {
+    if (event.key === "Escape" && !event.repeat && !event.defaultPrevented) {
       if (document.querySelector(".flatpickr-calendar.open")) return
       event.preventDefault()
       this.close()
