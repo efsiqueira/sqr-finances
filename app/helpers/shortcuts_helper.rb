@@ -27,11 +27,13 @@ module ShortcutsHelper
 
       # US-02
       shortcut_row(:dashboard, "range", "Shift", t("shortcuts.keys.click"), joiner: :plus),
-      shortcut_row(:dashboard, "range_keyboard", "Shift", t("shortcuts.keys.space"), joiner: :plus)
+      shortcut_row(:dashboard, "range_keyboard", "Shift", t("shortcuts.keys.space"), joiner: :plus),
 
       # US-03
 
       # US-04
+      shortcut_row(:dashboard, "rename", "Tab", "Enter", joiner: :then),
+      shortcut_row(:recurrences, "rename", "Tab", "Enter", joiner: :then)
     ]
   end
 

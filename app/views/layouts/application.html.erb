@@ -51,6 +51,9 @@
         <!-- Main Application Content Column -->
         <div class="flex-1 min-w-0 flex flex-col">
           <main class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-28 md:pb-8 flex-1">
+            <template id="title_error_toast">
+              <%= render "shared/ui/flash_toast", type: :alert, message: t("shortcuts.title_save_error") %>
+            </template>
             <!-- Non-intrusive Fixed Toast Container -->
             <div id="flash_messages" aria-live="polite" class="fixed top-16 md:top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 space-y-2 pointer-events-none">
               <% if flash[:notice].present? %>

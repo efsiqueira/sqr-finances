@@ -58,7 +58,9 @@ class TransactionsController < ApplicationController
       respond_to do |format|
         format.turbo_stream do
           if params[:inline]
-            render turbo_stream: turbo_stream.replace(dom_id(@transaction), partial: "transactions/row", locals: { transaction: @transaction.reload }), status: :unprocessable_content
+            streams = [ turbo_stream.replace(dom_id(@transaction), partial: "transactions/row", locals: { transaction: @transaction.reload }) ]
+            streams << turbo_stream.prepend("flash_messages", partial: "shared/ui/flash_toast", locals: { type: :alert, message: I18n.t("shortcuts.title_save_error") }) if params[:transaction].key?(:title)
+            render turbo_stream: streams, status: :unprocessable_content
           else
             render turbo_stream: turbo_stream.update("transaction_form_container", partial: "transactions/form", locals: { transaction: @transaction }), status: :unprocessable_content
           end

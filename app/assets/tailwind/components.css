@@ -79,6 +79,13 @@
     box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--brand-primary);
   }
 
+  /* Título renomeável (US-04): sem mudança em repouso */
+  .ui-title-button:focus-visible {
+    outline: none;
+    background-color: var(--surface-subtle);
+    box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--brand-primary);
+  }
+
   .ui-pill-btn:focus-visible {
     outline: none;
     box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--brand-primary);

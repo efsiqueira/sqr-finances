@@ -23,25 +23,27 @@
 
     <!-- Título (com Edição Inline sem layout shift) -->
     <div role="cell" class="min-w-0 flex-1" data-controller="inline-edit">
-      <div data-inline-edit-target="display"
+      <button type="button"
+           data-inline-edit-target="display"
            data-action="click->inline-edit#start"
            data-range-title
-           class="group/edit h-8 inline-flex items-center gap-1.5 cursor-pointer rounded-lg px-2 -mx-2 hover:bg-surface-subtle transition-colors max-w-full"
+           aria-label="<%= t('shortcuts.edit_title', name: transaction.title) %>"
+           class="ui-title-button group/edit h-8 inline-flex items-center gap-1.5 cursor-pointer rounded-lg px-2 -mx-2 hover:bg-surface-subtle transition-colors max-w-full"
            title="<%= t('transactions.row.edit_title_tooltip') %>">
         <span data-inline-edit-target="text" class="text-sm font-semibold text-fg-primary truncate block">
           <%= transaction.title %>
         </span>
-        <svg class="w-3.5 h-3.5 text-fg-muted opacity-0 group-hover/edit:opacity-100 transition-opacity shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+        <svg class="w-3.5 h-3.5 text-fg-muted opacity-0 group-hover/edit:opacity-100 group-focus-visible/edit:opacity-100 transition-opacity shrink-0" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Z" />
         </svg>
-      </div>
+      </button>
 
       <%= form_with(model: transaction,
                     url: transaction_path(transaction, inline: true),
                     method: :patch,
                     data: {
                       inline_edit_target: "form",
-                      action: "turbo:submit-end->inline-edit#handleSubmitEnd"
+                      action: "turbo:before-fetch-response->inline-edit#handleResponse turbo:submit-end->inline-edit#handleSubmitEnd"
                     },
                     class: "hidden h-8 items-center w-full max-w-[280px]") do |f| %>
         <%= f.text_field :title,
