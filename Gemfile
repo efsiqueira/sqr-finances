@@ -73,5 +73,5 @@ gem "flipper", "~> 1.4"
 gem "flipper-active_record", "~> 1.4"
 
 # Observability and Telemetry
-gem "lograge", "~> 0.14"
+gem "lograge", "~> 0.16"
 gem "posthog-ruby", "~> 2.4"
