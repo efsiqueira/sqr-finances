@@ -68,9 +68,11 @@ export default class extends Controller {
   }
 
   handleKeydown(event) {
-    if (event.key === "Escape") {
-      this.close()
-    }
+    if (event.key !== "Escape" || event.defaultPrevented || this.menuTarget.classList.contains("hidden")) return
+
+    event.preventDefault()
+    this.close()
+    this.buttonTarget.focus({ preventScroll: true })
   }
 
   select() {

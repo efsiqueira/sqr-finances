@@ -27,9 +27,10 @@ module ShortcutsHelper
 
       # US-02
       shortcut_row(:dashboard, "range", "Shift", t("shortcuts.keys.click"), joiner: :plus),
-      shortcut_row(:dashboard, "range_keyboard", "Shift", t("shortcuts.keys.space"), joiner: :plus)
+      shortcut_row(:dashboard, "range_keyboard", "Shift", t("shortcuts.keys.space"), joiner: :plus),
 
       # US-03
+      shortcut_row(:dashboard, "clear_selection", "Esc")
 
       # US-04
     ]

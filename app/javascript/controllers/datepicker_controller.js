@@ -50,6 +50,8 @@ const Portuguese = {
 
 export default class extends Controller {
   connect() {
+    this.closeOnEscape = this.handleEscape.bind(this)
+    document.addEventListener("keydown", this.closeOnEscape)
     const isEnglish = document.documentElement.lang === "en"
     this.fp = flatpickr(this.element, {
       locale: isEnglish ? "default" : Portuguese,
@@ -68,8 +70,18 @@ export default class extends Controller {
   }
 
   disconnect() {
+    document.removeEventListener("keydown", this.closeOnEscape)
     if (this.fp) {
       this.fp.destroy()
     }
+  }
+
+  // Com digitação liberada (allowInput), o flatpickr não fecha no Esc sozinho
+  handleEscape(event) {
+    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || !this.fp?.isOpen) return
+
+    event.preventDefault()
+    if (this.fp.calendarContainer.contains(document.activeElement)) this.fp.altInput.focus()
+    this.fp.close()
   }
 }

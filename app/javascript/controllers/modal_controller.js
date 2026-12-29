@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { openLayer } from "keyboard/layers"
 
 export default class extends Controller {
   static targets = ["dialog"]
@@ -24,6 +25,8 @@ export default class extends Controller {
 
   closeWithKeyboard(event) {
     if (event.key === "Escape") {
+      if (event.repeat || event.defaultPrevented || ["dialog", "calendar", "menu"].includes(openLayer())) return
+
       this.close(event)
     }
   }
