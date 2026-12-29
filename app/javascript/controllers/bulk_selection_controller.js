@@ -15,7 +15,13 @@ export default class extends Controller {
     "announcer"
   ]
 
+  initialize() {
+    this.selectedIds = new Set()
+    this.listening = false
+  }
+
   connect() {
+    this.listening = true
     // Ponto de partida do intervalo (Shift). Filtro, página e período recriam
     // a lista, então ele zera junto com o controller.
     this.anchorId = null
@@ -27,8 +33,21 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.listening = false
     document.removeEventListener("keydown", this.clearOnEscape, true)
     this.toggleFabVisibility(false)
+  }
+
+  // Linha renomeada volta do servidor desmarcada: remarca e confere o contador
+  checkboxTargetConnected(checkbox) {
+    if (!this.listening) return
+
+    if (this.selectedIds.has(checkbox.value)) checkbox.checked = true
+    this.updateUI({ remember: false })
+  }
+
+  checkboxTargetDisconnected() {
+    if (this.listening) this.updateUI({ remember: false })
   }
 
   toggleAll(event) {
@@ -172,7 +191,8 @@ export default class extends Controller {
     }
   }
 
-  updateUI() {
+  // Na troca de linha a lista muda antes de a nova caixa chegar: não esquece
+  updateUI({ remember = true } = {}) {
     const totalBoxes = this.checkboxTargets.length
     const selected = this.checkboxTargets.filter((checkbox) => checkbox.checked)
     const count = selected.length
@@ -206,6 +226,7 @@ export default class extends Controller {
     }
 
     const ids = selected.map((checkbox) => checkbox.value)
+    if (remember) this.selectedIds = new Set(ids)
     this.syncHiddenIds(this.hasUpdateIdsTarget ? this.updateIdsTarget : null, ids)
     this.syncHiddenIds(this.hasDestroyIdsTarget ? this.destroyIdsTarget : null, ids)
   }

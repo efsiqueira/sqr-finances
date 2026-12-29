@@ -378,6 +378,13 @@ RSpec.describe "Transactions CRUD and Hotwire Reactivity (TransactionsController
             expect(transaction.reload.title).to eq("Supermercado Semanal")
           end
 
+          it "adds the title error toast when the inline title is rejected" do
+            patch transaction_path(transaction), params: { inline: true, transaction: { title: "a" * 121 } }, as: :turbo_stream
+
+            expect(response).to have_http_status(:unprocessable_content)
+            expect(response.body).to include('<turbo-stream action="prepend" target="flash_messages">', I18n.t("shortcuts.title_save_error"))
+          end
+
           it "updates payment method inline" do
             patch transaction_path(transaction), params: {
               inline: true,
