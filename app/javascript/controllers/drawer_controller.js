@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { openLayer } from "keyboard/layers"
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -182,6 +183,10 @@ export default class extends Controller {
     if (!this.isOpen) return
 
     if (event.key === "Escape") {
+      // Menu ou calendário de dentro do painel fecham primeiro, sozinhos.
+      // Tecla segurada não desce para a camada seguinte.
+      if (event.repeat || event.defaultPrevented || ["dialog", "calendar", "menu", "title"].includes(openLayer())) return
+
       event.preventDefault()
       this.close()
       return

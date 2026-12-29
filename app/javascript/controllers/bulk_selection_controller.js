@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { openLayer } from "keyboard/layers"
 
 export default class extends Controller {
   static targets = [
@@ -24,12 +25,16 @@ export default class extends Controller {
     // Ponto de partida do intervalo (Shift). Filtro, página e período recriam
     // a lista, então ele zera junto com o controller.
     this.anchorId = null
+    // Na captura as camadas ainda estão abertas: um Esc fecha uma camada só
+    this.clearOnEscape = this.clearOnEscape.bind(this)
+    document.addEventListener("keydown", this.clearOnEscape, true)
     this.syncPaymentMethodState()
     this.updateUI()
   }
 
   disconnect() {
     this.listening = false
+    document.removeEventListener("keydown", this.clearOnEscape, true)
     this.toggleFabVisibility(false)
   }
 
@@ -166,6 +171,20 @@ export default class extends Controller {
     this.updateUI()
   }
 
+  // A seleção é a última camada (PRD-003 §3.2)
+  clearOnEscape(event) {
+    if (event.key !== "Escape" || event.defaultPrevented || event.repeat || event.isComposing) return
+
+    const selected = this.checkboxTargets.filter((checkbox) => checkbox.checked)
+    if (selected.length === 0 || openLayer()) return
+
+    event.preventDefault()
+    const focusWasInDock = this.hasDockTarget && this.dockTarget.contains(document.activeElement)
+    this.clear()
+    if (focusWasInDock) selected[0].focus()
+    if (this.hasAnnouncerTarget) this.announcerTarget.textContent = this.announcerTarget.dataset.cleared
+  }
+
   handleSubmitEnd(event) {
     if (event.detail?.success) {
       this.clear()
@@ -177,6 +196,11 @@ export default class extends Controller {
     const totalBoxes = this.checkboxTargets.length
     const selected = this.checkboxTargets.filter((checkbox) => checkbox.checked)
     const count = selected.length
+
+    // Sem apagar, um segundo "Seleção limpa" não seria anunciado
+    if (count > 0 && this.hasAnnouncerTarget && this.announcerTarget.textContent === this.announcerTarget.dataset.cleared) {
+      this.announcerTarget.textContent = ""
+    }
 
     this.selectAllTargets.forEach((selectAll) => {
       selectAll.checked = totalBoxes > 0 && count === totalBoxes

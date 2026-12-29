@@ -54,7 +54,7 @@ RSpec.describe "Atalhos: ajuda e opção de desligar (US-01)", type: :system do
     expect(focused(".getAttribute('aria-label')")).to eq("Fechar")
     within("dialog") do
       expect(page).to have_css("h2#shortcuts_dialog_title", text: "Atalhos de teclado")
-      expect(page).to have_css(".ui-shortcut-row", count: 7)
+      expect(page).to have_css(".ui-shortcut-row", count: 8)
       expect(page).to have_css("h3", text: /em qualquer tela/i)
     end
 
